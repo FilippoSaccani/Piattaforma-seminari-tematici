@@ -13,6 +13,7 @@ import AggiungiSeminario from "./pages/AggiungiSeminario";
 import ModificaSeminario from "./pages/ModificaSeminario";
 import StatisticheDocente from "./pages/StatisticheDocente";
 import StatisticheAdmin from "./pages/StatisticheAdmin";
+import PaginaNonTrovata from "./pages/PaginaNonTrovata";
 
 function App() {
     const [utente, setUtente] = useState(null);
@@ -104,6 +105,8 @@ function App() {
                                 : <Navigate to="/" replace />
                         }
                     />
+
+                    <Route path="*" element={<PaginaNonTrovata />} />
                 </Route>
             </Routes>
         </BrowserRouter>

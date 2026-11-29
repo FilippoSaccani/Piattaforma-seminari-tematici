@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import api from "../services/api";
 import Pulsante from "./Pulsante";
 import { calcolaOraFine } from "../utils/date";
 
@@ -13,6 +14,13 @@ function GestioneDisponibilita({
 }) {
     const [erroriDate, setErroriDate] = useState({});
     const [erroriFasce, setErroriFasce] = useState({});
+    const [impostazioni, setImpostazioni] = useState(null);
+
+    useEffect(() => {
+        api.get("/impostazioni").then(risposta => {
+            setImpostazioni(risposta.data);
+        });
+    }, []);
 
     function fasceSovrapposte(oraInizio1, oraInizio2) {
         const [ore1, minuti1] = oraInizio1.split(":").map(Number);
@@ -28,8 +36,14 @@ function GestioneDisponibilita({
     }
 
     function calcolaDataMinima() {
+        if (!impostazioni) {
+            return "";
+        }
+
         const dataMinima = new Date();
-        dataMinima.setDate(dataMinima.getDate() + 14);
+        dataMinima.setDate(
+            dataMinima.getDate() + impostazioni.giorniPreavvisoPrenotazione
+        );
 
         const anno = dataMinima.getFullYear();
         const mese = String(dataMinima.getMonth() + 1).padStart(2, "0");
@@ -39,17 +53,18 @@ function GestioneDisponibilita({
     }
 
     function calcolaUltimoOrarioInizio() {
-        if (!durata || Number(durata) <= 0) {
-            return "18:00";
+        if (!impostazioni || !durata || Number(durata) <= 0) {
+            return "";
         }
 
-        const minutiTotali = 18 * 60 - Number(durata);
+        const [ore, minuti] = impostazioni.oraFineDisponibilita
+            .split(":")
+            .map(Number);
 
-        const ore = Math.floor(minutiTotali / 60);
-        const minuti = minutiTotali % 60;
+        const minutiTotali = ore * 60 + minuti - Number(durata);
 
-        const oreFormattate = String(ore).padStart(2, "0");
-        const minutiFormattati = String(minuti).padStart(2, "0");
+        const oreFormattate = String(Math.floor(minutiTotali / 60)).padStart(2, "0");
+        const minutiFormattati = String(minutiTotali % 60).padStart(2, "0");
 
         return `${oreFormattate}:${minutiFormattati}`;
     }
@@ -146,6 +161,15 @@ function GestioneDisponibilita({
         const elemento = dateProposte[indiceData];
 
         if (data) {
+            if (data < calcolaDataMinima()) {
+                setErroriDate(precedenti => ({
+                    ...precedenti,
+                    [elemento.idTemporaneo]:
+                        `La data deve rispettare un preavviso minimo di ${impostazioni.giorniPreavvisoPrenotazione} giorni.`
+                }));
+                return;
+            }
+
             const dataSelezionata = new Date(`${data}T12:00:00`);
 
             if (dataSelezionata.getDay() === 0) {
@@ -207,7 +231,25 @@ function GestioneDisponibilita({
             const minutiInizio = ore * 60 + minuti;
             const minutiFine = minutiInizio + Number(durata);
 
-            if (minutiInizio < 8 * 60 || minutiFine > 18 * 60) {
+            const [oreMinime, minutiMinimi] =
+                impostazioni.oraInizioDisponibilita.split(":").map(Number);
+
+            const inizioConsentito = oreMinime * 60 + minutiMinimi;
+
+            const [oreMassime, minutiMassimi] =
+                impostazioni.oraFineDisponibilita.split(":").map(Number);
+
+            const fineConsentita = oreMassime * 60 + minutiMassimi;
+
+            if (
+                minutiInizio < inizioConsentito ||
+                minutiFine > fineConsentita
+            ) {
+                setErroriFasce(precedenti => ({
+                    ...precedenti,
+                    [fascia.idTemporaneo]:
+                        `La fascia oraria deve svolgersi tra le ${impostazioni.oraInizioDisponibilita} e le ${impostazioni.oraFineDisponibilita}, considerando la durata del seminario.`
+                }));
                 return;
             }
 
@@ -243,7 +285,8 @@ function GestioneDisponibilita({
             if (sovrapposta) {
                 setErroriFasce(precedenti => ({
                     ...precedenti,
-                    [fascia.idTemporaneo]: "Questa fascia oraria si sovrappone a un'altra."
+                    [fascia.idTemporaneo]:
+                        "Questa fascia oraria si sovrappone a un'altra."
                 }));
                 return;
             }
@@ -279,7 +322,6 @@ function GestioneDisponibilita({
                     key={elemento.idTemporaneo}
                     className="flex-column gap-1 border rounded padding-1"
                 >
-
                     <div className="flex-between flex-align-center">
                         <h3>Data {indiceData + 1}</h3>
 
@@ -307,6 +349,7 @@ function GestioneDisponibilita({
                             }
                             className="border rounded padding-05-1"
                             required
+                            disabled={!impostazioni}
                         />
 
                         {erroriDate[elemento.idTemporaneo] && (
@@ -343,7 +386,7 @@ function GestioneDisponibilita({
                                             id={`ora_inizio_${indiceData}_${indiceFascia}`}
                                             name={`fascia_${indiceData}_${indiceFascia}`}
                                             type="time"
-                                            min="08:00"
+                                            min={impostazioni?.oraInizioDisponibilita}
                                             max={calcolaUltimoOrarioInizio()}
                                             value={fascia.oraInizio}
                                             onChange={event =>
@@ -355,6 +398,7 @@ function GestioneDisponibilita({
                                             }
                                             className="border rounded padding-05-1"
                                             required
+                                            disabled={!impostazioni}
                                         />
 
                                         {erroriFasce[fascia.idTemporaneo] && (
@@ -418,7 +462,6 @@ function GestioneDisponibilita({
                             onClick={() => aggiungiFascia(indiceData)}
                         />
                     </div>
-
                 </div>
             ))}
 
@@ -433,7 +476,6 @@ function GestioneDisponibilita({
                     Inserisci la durata del seminario per poter aggiungere le date e le fasce orarie.
                 </span>
             )}
-
         </div>
     );
 }

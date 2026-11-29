@@ -91,7 +91,7 @@ function PrenotazioniScuola() {
                 )
                 .filter(p =>
                     p.id !== prenotazione.id ||
-                    p.dateProposte.length > 0
+                    (p.dateProposte || []).length > 0
                 )
         );
 

@@ -94,7 +94,26 @@ function PrenotazioniDocente() {
     });
 
     const accettaData = (prenotazione, proposta) => {
-    // TODO: chiamare l'API per accettare la data proposta.
+        // TODO: chiamare l'API per accettare la data proposta.
+
+        setPrenotazioni(precedenti =>
+            precedenti.map(elemento =>
+                elemento.id === prenotazione.id
+                    ? {
+                        ...elemento,
+                        stato: "Prenotato",
+                        idDataAccettata: proposta.id,
+                        data: proposta.data,
+                        oraInizio: proposta.oraInizio,
+                        dateProposte: elemento.dateProposte.map(data =>
+                            data.id === proposta.id
+                                ? { ...data, stato: "Accettata" }
+                                : { ...data, stato: "Rifiutata" }
+                        )
+                    }
+                    : elemento
+            )
+        );
 
         setStatoSelezionato("Prenotato");
     };

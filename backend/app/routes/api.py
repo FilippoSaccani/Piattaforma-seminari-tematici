@@ -106,11 +106,10 @@ MODALITA_SEMINARIO = [
 # Impostazioni della piattaforma (in futuro modificabili dall'amministrazione)
 
 IMPOSTAZIONI = {
-    # Giorni di anticipo minimo con cui una scuola può prenotare o confermare una fascia
     "giorniPreavvisoPrenotazione": 14,
-
-    # Giorni di anticipo minimo con cui una scuola può disdire una prenotazione
-    "giorniTermineDisdetta": 2
+    "giorniTermineDisdetta": 2,
+    "oraInizioDisponibilita": "08:00",
+    "oraFineDisponibilita": "18:00"
 }
 
 
@@ -828,6 +827,25 @@ def calcola_fine(data, ora_inizio, durata):
     inizio = datetime.strptime(f"{data} {ora_inizio}", "%Y-%m-%d %H:%M")
     return inizio + timedelta(minutes=durata)
 
+def calcola_stato_prenotazione(elemento, data_accettata, durata, adesso):
+    stato = elemento["stato"]
+
+    # Questi stati dipendono dal flusso della prenotazione
+    if stato in ("Da confermare", "In attesa di conferma", "Disdetto"):
+        return stato
+
+    # Se non esiste ancora una data accettata, mantiene lo stato attuale
+    if data_accettata is None:
+        return stato
+
+    fine = calcola_fine(
+        data_accettata["data"],
+        data_accettata["oraInizio"],
+        durata
+    )
+
+    return "Concluso" if fine <= adesso else "Prenotato"
+
 def trova_seminario(id_seminario):
     return next((s for s in SEMINARI if s["id"] == id_seminario), None)
 
@@ -919,6 +937,13 @@ def prenotazioni_scuola(scuola, adesso):
                 None
             )
 
+        stato = calcola_stato_prenotazione(
+            elemento,
+            data_accettata,
+            seminario["durata"],
+            adesso
+        )
+
         risultato.append({
             "id": elemento["id"],
             "idSeminario": seminario["id"],
@@ -940,7 +965,7 @@ def prenotazioni_scuola(scuola, adesso):
             ],
             "idDataAccettata": elemento["idDataAccettata"],
             "dataCreazione": elemento["dataCreazione"],
-            "stato": elemento["stato"],
+            "stato": stato,
             "recensione": recensione,
             
         })
@@ -949,7 +974,7 @@ def prenotazioni_scuola(scuola, adesso):
 
 
 # Prenotazioni ricevute dal docente collegato
-def recupera_prenotazioni_docente(id_docente):
+def recupera_prenotazioni_docente(id_docente, adesso):
     risultato = []
 
     for elemento in PRENOTAZIONI:
@@ -996,6 +1021,13 @@ def recupera_prenotazioni_docente(id_docente):
                 ),
                 None
             )
+
+        stato = calcola_stato_prenotazione(
+            elemento,
+            data_accettata,
+            seminario["durata"],
+            adesso
+        )
         
         risultato.append({
             "id": elemento["id"],
@@ -1020,7 +1052,7 @@ def recupera_prenotazioni_docente(id_docente):
             ],
             "idDataAccettata": elemento["idDataAccettata"],
             "dataCreazione": elemento["dataCreazione"],
-            "stato": elemento["stato"],
+            "stato": stato,
             "recensione": recensione
         })
 
@@ -1052,7 +1084,7 @@ def dipartimenti():
 
 @api_bp.get("/stati-prenotazioni")
 def stati_prenotazioni():
-    ruolo = request.headers.get("X-Ruolo")
+    ruolo = request.headers.get("X-Ruolo", "Docente")
 
     if ruolo == "Docente":
         return jsonify([
@@ -1102,7 +1134,10 @@ def prenotazioni():
 @api_bp.get("/prenotazioni-docente")
 def prenotazioni_docente():
     return jsonify(
-        recupera_prenotazioni_docente(UTENTE_DOCENTE["id"])
+        recupera_prenotazioni_docente(
+            UTENTE_DOCENTE["id"],
+            datetime.now()
+        )
     )
 
 
@@ -1128,11 +1163,6 @@ def proposte():
 
 
 def statistiche_admin(adesso):
-    seminari_completi = [
-        componi_seminario(seminario, adesso)
-        for seminario in SEMINARI
-    ]
-
     # Individua l'anno accademico corrente (settembre-agosto)
     anno_inizio = adesso.year if adesso.month >= 9 else adesso.year - 1
     inizio_anno_accademico = datetime(anno_inizio, 9, 1)
@@ -1140,84 +1170,97 @@ def statistiche_admin(adesso):
     anno_corrente = f"{anno_inizio}/{anno_inizio + 1}"
 
     riepilogo = {
-        # Seminari ancora in corso: pubblicati, con o senza prenotazioni
-        "seminariAttivi": sum(
-            s["stato"] != "Concluso" for s in seminari_completi
-        ),
-        "docentiAttivi": len({
-            s["idDocente"]
-            for s in seminari_completi
-            if s["stato"] != "Concluso"
-        }),
-        "seminariConclusi": sum(
-            s["stato"] == "Concluso" for s in seminari_completi
-        ),
+        "seminariPubblicati": len(SEMINARI),
+        "docentiAttivi": len({s["idDocente"] for s in SEMINARI}),
         "studentiCoinvolti": 0
     }
 
-    # Conteggi complessivi
     prenotazioni = {
         "completate": 0,
         "prenotate": 0,
         "disdette": 0
     }
 
-    # Conteggi del solo anno accademico corrente
     prenotazioni_anno_corrente = {
         "completati": 0,
         "prenotati": 0,
         "disdette": 0
     }
 
-    richieste_seminari = {}
+    richieste_seminari = {
+        seminario["id"]: 0
+        for seminario in SEMINARI
+    }
 
-    for seminario in SEMINARI:
-        richieste_seminari[seminario["id"]] = 0
+    for elemento in PRENOTAZIONI:
+        seminario = trova_seminario(elemento["idSeminario"])
 
-        for disponibilita in seminario["disponibilita"]:
-            data_prenotazione = datetime.strptime(
-                disponibilita["data"], "%Y-%m-%d"
+        if seminario is None:
+            continue
+
+        # Le richieste non disdette contribuiscono alla popolarità
+        richieste_seminari[seminario["id"]] += (
+            elemento["stato"] != "Disdetto"
+        )
+
+        # Recupera l'eventuale data accettata
+        data_accettata = None
+
+        if elemento["idDataAccettata"] is not None:
+            data_accettata = next(
+                (
+                    proposta for proposta in elemento["dateProposte"]
+                    if proposta["id"] == elemento["idDataAccettata"]
+                ),
+                None
+            )
+
+        stato = calcola_stato_prenotazione(
+            elemento,
+            data_accettata,
+            seminario["durata"],
+            adesso
+        )
+
+        # Per l'anno accademico considera la data di creazione
+        # oppure, per le prenotazioni storiche, la data accettata
+        data_riferimento = elemento["dataCreazione"]
+
+        if data_riferimento is None and data_accettata is not None:
+            data_riferimento = data_accettata["data"]
+
+        nell_anno_corrente = False
+
+        if data_riferimento is not None:
+            data_riferimento = datetime.strptime(
+                data_riferimento, "%Y-%m-%d"
             )
 
             nell_anno_corrente = (
-                inizio_anno_accademico <= data_prenotazione
+                inizio_anno_accademico <= data_riferimento
                 < fine_anno_accademico
             )
 
-            for fascia_oraria in disponibilita["fasceOrarie"]:
-                prenotazione_fascia = fascia_oraria["prenotazione"]
+        if stato == "Disdetto":
+            prenotazioni["disdette"] += 1
 
-                if prenotazione_fascia is None:
-                    continue
+            if nell_anno_corrente:
+                prenotazioni_anno_corrente["disdette"] += 1
 
-                if prenotazione_fascia["disdetta"]:
-                    prenotazioni["disdette"] += 1
+        elif stato == "Concluso":
+            prenotazioni["completate"] += 1
+            riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
 
-                    if nell_anno_corrente:
-                        prenotazioni_anno_corrente["disdette"] += 1
+            if nell_anno_corrente:
+                prenotazioni_anno_corrente["completati"] += 1
 
-                    continue
+        elif stato == "Prenotato":
+            prenotazioni["prenotate"] += 1
 
-                fine = calcola_fine(
-                    disponibilita["data"],
-                    fascia_oraria["oraInizio"],
-                    seminario["durata"]
-                )
+            if nell_anno_corrente:
+                prenotazioni_anno_corrente["prenotati"] += 1
 
-                if fine <= adesso:
-                    prenotazioni["completate"] += 1
-                    if nell_anno_corrente:
-                        prenotazioni_anno_corrente["completati"] += 1
-
-                    # Come nelle statistiche del docente, contano solo gli incontri già svolti
-                    riepilogo["studentiCoinvolti"] += prenotazione_fascia["numeroStudenti"]
-                else:
-                    prenotazioni["prenotate"] += 1
-                    if nell_anno_corrente:
-                        prenotazioni_anno_corrente["prenotati"] += 1
-
-                richieste_seminari[seminario["id"]] += 1
-
+    # Seminari più richiesti
     seminari_piu_richiesti = []
 
     for seminario in SEMINARI:
@@ -1270,7 +1313,10 @@ def get_proposte_prenotazione():
     ruolo = request.headers.get("X-Ruolo")
 
     if ruolo == "Docente":
-        proposte = recupera_prenotazioni_docente(UTENTE_DOCENTE["id"])
+        proposte = recupera_prenotazioni_docente(
+            UTENTE_DOCENTE["id"],
+            datetime.now()
+        )
 
     elif ruolo == "Scuola":
         proposte = prenotazioni_scuola(

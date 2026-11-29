@@ -19,9 +19,15 @@ function CardPrenotazioneAttesa({
     const [mostraConfermaAnnullamento, setMostraConfermaAnnullamento] = useState(false);
     const [propostaDaEliminare, setPropostaDaEliminare] = useState(null);
 
+    const dateOrdinate = [...prenotazione.dateProposte].sort((a, b) => {
+        if (a.stato === "In attesa" && b.stato !== "In attesa") return -1;
+        if (a.stato !== "In attesa" && b.stato === "In attesa") return 1;
+        return 0;
+    });
+
     const dateVisibili = mostraTutte
-        ? prenotazione.dateProposte
-        : prenotazione.dateProposte.slice(0, 3);
+        ? dateOrdinate
+        : dateOrdinate.slice(0, 3);
 
     return (
         <div className="background-white border rounded padding-1 shadow flex-column gap-1">
@@ -80,16 +86,18 @@ function CardPrenotazioneAttesa({
                         </span>
 
                         <div className="flex-align-center">
-                            {utente === "Docente" ? (
-                                <Pulsante
-                                    testo="Accetta"
-                                    onClick={() => onAccetta(prenotazione, proposta)}
-                                />
-                            ) : (
-                                <Pulsante
-                                    testo="Elimina"
-                                    onClick={() => setPropostaDaEliminare(proposta)}
-                                />
+                            {proposta.stato === "In attesa" && (
+                                utente === "Docente" ? (
+                                    <Pulsante
+                                        testo="Accetta"
+                                        onClick={() => onAccetta(prenotazione, proposta)}
+                                    />
+                                ) : (
+                                    <Pulsante
+                                        testo="Elimina"
+                                        onClick={() => setPropostaDaEliminare(proposta)}
+                                    />
+                                )
                             )}
                         </div>
                     </div>

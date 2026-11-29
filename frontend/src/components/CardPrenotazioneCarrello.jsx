@@ -101,6 +101,7 @@
                 ...datiProposta,
                 dateProposte: datiProposta.dateProposte.flatMap(giorno =>
                     giorno.fasceOrarie.map(fascia => ({
+                        id: crypto.randomUUID(),
                         data: giorno.data,
                         oraInizio: fascia.oraInizio,
                         stato: "In attesa"
