@@ -15,6 +15,22 @@ function FormSeminario({
 }) {
     const [mostraErrori, setMostraErrori] = useState(false);
 
+    // Con richieste o prenotazioni ancora attive non si possono cambiare la durata,
+    // togliere le classi già previste o togliere le modalità scelte dalle scuole.
+    // Le classi iniziali si ricordano all'apertura del form.
+    const haPrenotazioniAttive = Boolean(seminario.haPrenotazioniAttive);
+    const [classiIniziali] = useState(seminario.anni);
+    const [durataIniziale] = useState(seminario.durata);
+    const modalitaPrenotate = seminario.modalitaPrenotate ?? [];
+
+    function classeBloccata(anno) {
+        return haPrenotazioniAttive && classiIniziali.includes(anno) && seminario.anni.includes(anno);
+    }
+
+    function modalitaBloccata(modalita) {
+        return modalitaPrenotate.includes(modalita) && seminario.modalita.includes(modalita);
+    }
+
     function aggiornaCampo(event) {
         const { name, value } = event.target;
 
@@ -77,16 +93,22 @@ function FormSeminario({
         // Classi e modalità
         if (seminario.anni.length === 0) {
             errori.anni = "Seleziona almeno una classe destinataria.";
+        } else if (haPrenotazioniAttive && classiIniziali.some(anno => !seminario.anni.includes(anno))) {
+            errori.anni = "Non puoi togliere classi a un seminario con prenotazioni attive.";
         }
 
         // Modalità
         if (seminario.modalita.length === 0) {
             errori.modalita = "Seleziona almeno una modalità.";
+        } else if (modalitaPrenotate.some(modalita => !seminario.modalita.includes(modalita))) {
+            errori.modalita = "Non puoi togliere una modalità scelta in prenotazioni attive.";
         }
 
         // Valori numerici
         if (!durataValida) {
             errori.durata = "Inserisci una durata valida (almeno 30 minuti e multipla di 5).";
+        } else if (haPrenotazioniAttive && durata !== Number(durataIniziale)) {
+            errori.durata = "La durata non si può modificare perché il seminario ha prenotazioni attive.";
         }
 
         if (!Number.isInteger(limite) || limite <= 0) {
@@ -307,6 +329,7 @@ function FormSeminario({
                                             type="checkbox"
                                             checked={seminario.anni.includes(anno)}
                                             onChange={() => aggiornaAnno(anno)}
+                                            disabled={classeBloccata(anno)}
                                             className="checkbox-custom"
                                         />
                                         {anno}° anno
@@ -321,6 +344,7 @@ function FormSeminario({
                                             type="checkbox"
                                             checked={seminario.anni.includes(anno)}
                                             onChange={() => aggiornaAnno(anno)}
+                                            disabled={classeBloccata(anno)}
                                             className="checkbox-custom"
                                         />
                                         {anno}° anno
@@ -328,6 +352,12 @@ function FormSeminario({
                                 ))}
                             </div>
                         </div>
+
+                        {haPrenotazioniAttive && (
+                            <span className="info-label">
+                                Con prenotazioni attive si possono aggiungere classi, ma non togliere quelle già previste.
+                            </span>
+                        )}
 
                         {mostraErrori && errori.anni && (
                             <span className="color-red">{errori.anni}</span>
@@ -346,6 +376,7 @@ function FormSeminario({
                                     type="checkbox"
                                     checked={seminario.modalita.includes("In presenza")}
                                     onChange={() => aggiornaModalita("In presenza")}
+                                    disabled={modalitaBloccata("In presenza")}
                                     className="checkbox-custom"
                                 />
                                 In presenza
@@ -356,11 +387,18 @@ function FormSeminario({
                                     type="checkbox"
                                     checked={seminario.modalita.includes("A distanza")}
                                     onChange={() => aggiornaModalita("A distanza")}
+                                    disabled={modalitaBloccata("A distanza")}
                                     className="checkbox-custom"
                                 />
                                 A distanza
                             </label>
                         </div>
+
+                        {modalitaPrenotate.length > 0 && (
+                            <span className="info-label">
+                                Le modalità scelte dalle scuole nelle prenotazioni attive non si possono togliere.
+                            </span>
+                        )}
 
                         {mostraErrori && errori.modalita && (
                             <span className="color-red">{errori.modalita}</span>
@@ -386,8 +424,15 @@ function FormSeminario({
                             onChange={aggiornaCampo}
                             placeholder="Es. 60"
                             className={`border rounded padding-05-1 ${mostraErrori && errori.durata ? "border-red" : ""}`}
+                            disabled={haPrenotazioniAttive}
                             required
                         />
+
+                        {haPrenotazioniAttive && (
+                            <span className="info-label">
+                                La durata non si può modificare perché il seminario ha prenotazioni attive.
+                            </span>
+                        )}
 
                         {mostraErrori && errori.durata && (
                             <span className="color-red">{errori.durata}</span>

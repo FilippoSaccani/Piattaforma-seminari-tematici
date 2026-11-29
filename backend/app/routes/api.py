@@ -66,6 +66,21 @@ SCUOLE = [
         "nome": "Istituto Tecnico Blaise Pascal",
         "indirizzo": "Via Makallè 15, Reggio Emilia",
         "email": "segreteria.pascal@example.com"
+    },
+    {
+        "nome": "Liceo delle Scienze Applicate",
+        "indirizzo": "Viale Monte Kosica 30, Modena",
+        "email": "segreteria.scienzeapplicate@example.com"
+    },
+    {
+        "nome": "Liceo Classico Ariosto",
+        "indirizzo": "Via Gabriele D'Annunzio 4, Reggio Emilia",
+        "email": "segreteria.ariosto@example.com"
+    },
+    {
+        "nome": "Istituto Professionale Galvani",
+        "indirizzo": "Via Emilia Est 52, Modena",
+        "email": "segreteria.galvani@example.com"
     }
 ]
 
@@ -757,11 +772,30 @@ def prenotazioni_seminario(seminario, adesso):
     return sorted(risultato, key=lambda p: (p["data"], p["oraInizio"]))
 
 
+# Richieste in attesa di conferma e prenotazioni ancora da svolgere del seminario
+def richieste_attive(seminario, adesso):
+    attive = []
+
+    for elemento in PRENOTAZIONI:
+        if elemento["idSeminario"] != seminario["id"]:
+            continue
+
+        stato = calcola_stato_prenotazione(
+            elemento, trova_data_accettata(elemento), seminario["durata"], adesso
+        )
+
+        if stato in ("In attesa di conferma", "Prenotato"):
+            attive.append(elemento)
+
+    return attive
+
+
 # Aggiunge al seminario i dati calcolati: docente, recensioni e prenotazioni
 def componi_seminario(seminario):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
     voti = [r["voto"] for r in recensioni]
+    attive = richieste_attive(seminario, datetime.now())
 
     return {
         **seminario,
@@ -770,7 +804,11 @@ def componi_seminario(seminario):
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
         "recensioni": recensioni,
-        "prenotazioni": prenotazioni_seminario(seminario, datetime.now())
+        "prenotazioni": prenotazioni_seminario(seminario, datetime.now()),
+
+        # Servono al form di modifica per bloccare durata, classi e modalità già prenotate
+        "haPrenotazioniAttive": len(attive) > 0,
+        "modalitaPrenotate": sorted({elemento["modalita"] for elemento in attive})
     }
 
 
@@ -1152,7 +1190,6 @@ def statistiche_admin(adesso):
 
         elif stato == "Prenotato":
             prenotazioni["prenotate"] += 1
-            riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
             docenti_attivi.add(seminario["idDocente"])
 
             if nell_anno_corrente:

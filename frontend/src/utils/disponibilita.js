@@ -1,12 +1,15 @@
 import { calcolaOraFine, convertiDataOra } from "./date";
 
 // Impostazioni lette dal server all'avvio dell'app (vedi App.jsx)
-const impostazioni = {
-    giorniTermineDisdetta: null
-};
+let impostazioni = null;
 
 export function salvaImpostazioni(dati) {
-    impostazioni.giorniTermineDisdetta = dati.giorniTermineDisdetta;
+    impostazioni = dati;
+}
+
+// Tutte le impostazioni della piattaforma (preavviso, termine di disdetta, orari consentiti)
+export function leggiImpostazioni() {
+    return impostazioni;
 }
 
 // Giorni di anticipo minimo con cui una scuola può disdire una prenotazione

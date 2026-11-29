@@ -82,21 +82,28 @@ function PrenotazioniScuola() {
 
     function eliminaDataProposta(prenotazione, proposta) {
         setPrenotazioni(precedenti =>
-            precedenti
-                .map(p =>
-                    p.id === prenotazione.id
-                        ? {
-                            ...p,
-                            dateProposte: (p.dateProposte || []).filter(
-                                data => data.id !== proposta.id
-                            )
-                        }
-                        : p
-                )
-                .filter(p =>
-                    p.id !== prenotazione.id ||
-                    (p.dateProposte || []).length > 0
-                )
+            precedenti.map(p => {
+                if (p.id !== prenotazione.id) {
+                    return p;
+                }
+
+                const dateProposte = (p.dateProposte || []).filter(
+                    data => data.id !== proposta.id
+                );
+
+                // Se non resta nessuna data da valutare, la richiesta torna nel carrello
+                // e la scuola può proporre nuove date (quelle rifiutate restano come storico)
+                if (!dateProposte.some(data => data.stato === "In attesa")) {
+                    return {
+                        ...p,
+                        dateProposte,
+                        storicoDateProposte: dateProposte.filter(data => data.stato === "Rifiutata"),
+                        stato: "Da confermare"
+                    };
+                }
+
+                return { ...p, dateProposte };
+            })
         );
 
         // TODO: fetch DELETE per eliminare la data proposta

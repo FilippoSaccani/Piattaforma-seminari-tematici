@@ -1,10 +1,10 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
-import api from "../services/api";
 import Pulsante from "./Pulsante";
 import { calcolaOraFine } from "../utils/date";
+import { leggiImpostazioni } from "../utils/disponibilita";
 
-function GestioneDisponibilita({
+function InserimentoProposte({
     dateProposte,
     durata,
     storicoDateProposte = [],
@@ -13,13 +13,8 @@ function GestioneDisponibilita({
 }) {
     const [erroriDate, setErroriDate] = useState({});
     const [erroriFasce, setErroriFasce] = useState({});
-    const [impostazioni, setImpostazioni] = useState(null);
-
-    useEffect(() => {
-        api.get("/impostazioni").then(risposta => {
-            setImpostazioni(risposta.data);
-        });
-    }, []);
+    // Impostazioni già caricate dall'app all'avvio
+    const impostazioni = leggiImpostazioni();
 
     function fasceSovrapposte(oraInizio1, oraInizio2) {
         const [ore1, minuti1] = oraInizio1.split(":").map(Number);
@@ -54,7 +49,8 @@ function GestioneDisponibilita({
         return `${anno}-${mese}-${giorno}`;
     }
 
-    const dataMinima = calcolaDataMinima();
+    // Calcolata una volta sola all'apertura della card
+    const [dataMinima] = useState(calcolaDataMinima);
 
     function calcolaUltimoOrarioInizio() {
         if (!impostazioni || !durata || Number(durata) <= 0) {
@@ -165,7 +161,7 @@ function GestioneDisponibilita({
         const elemento = dateProposte[indiceData];
 
         if (data) {
-            if (data < calcolaDataMinima()) {
+            if (data < dataMinima) {
                 setErroriDate(precedenti => ({
                     ...precedenti,
                     [elemento.idTemporaneo]:
@@ -478,4 +474,4 @@ function GestioneDisponibilita({
     );
 }
 
-export default GestioneDisponibilita;
+export default InserimentoProposte;

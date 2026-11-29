@@ -2,7 +2,7 @@
 
     import { calcolaOraFine, formattaData } from "../utils/date";
 
-    import GestioneDisponibilita from "./GestioneDisponibilita";
+    import InserimentoProposte from "./InserimentoProposte";
     import Pulsante from "./Pulsante";
 
     export const MAX_STUDENTI = 1000;
@@ -173,7 +173,7 @@
                     </div>
                 )}
 
-                <GestioneDisponibilita
+                <InserimentoProposte
                     dateProposte={datiProposta.dateProposte}
                     durata={seminario.durata}
                     storicoDateProposte={storicoDateProposte}
