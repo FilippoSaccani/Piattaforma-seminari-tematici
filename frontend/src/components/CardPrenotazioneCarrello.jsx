@@ -5,7 +5,7 @@ import { calcolaOraFine, formattaData } from "../utils/date";
 import InserimentoProposte from "./InserimentoProposte";
 import Pulsante from "./Pulsante";
 
-export const MAX_STUDENTI = 1000;
+const MAX_STUDENTI = 1000;
 
 function CardPrenotazioneCarrello({
     seminario,

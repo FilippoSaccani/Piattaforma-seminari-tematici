@@ -439,7 +439,7 @@ PRENOTAZIONI = [
         "id": 102,
         "idSeminario": 3,
         "scuola": "Liceo Scientifico Aldo Moro",
-        "numeroStudenti": 22,
+        "numeroStudenti": None,
         "modalita": "In presenza",
         "stato": "Da confermare",
         "dateProposte": [],
@@ -450,7 +450,7 @@ PRENOTAZIONI = [
         "id": 103,
         "idSeminario": 4,
         "scuola": "Liceo Scientifico Aldo Moro",
-        "numeroStudenti": 20,
+        "numeroStudenti": None,
         "modalita": "A distanza",
         "stato": "Da confermare",
         "dateProposte": [],
@@ -460,16 +460,16 @@ PRENOTAZIONI = [
 
     # Richiesta in attesa di conferma del docente
     {
-        "id": 1,
+        "id": 104,
         "idSeminario": 1,
         "scuola": "Liceo Scientifico Aldo Moro",
         "numeroStudenti": 25,
         "modalita": "In presenza",
         "stato": "In attesa di conferma",
         "dateProposte": [
-            {"id": 1, "data": "2027-01-15", "oraInizio": "09:00", "stato": "In attesa"},
-            {"id": 2, "data": "2027-01-19", "oraInizio": "10:00", "stato": "In attesa"},
-            {"id": 3, "data": "2027-01-21", "oraInizio": "14:00", "stato": "In attesa"}
+            {"id": 1, "data": "2027-01-18", "oraInizio": "09:00", "stato": "In attesa"},
+            {"id": 2, "data": "2027-01-20", "oraInizio": "11:00", "stato": "In attesa"},
+            {"id": 3, "data": "2027-01-22", "oraInizio": "14:00", "stato": "In attesa"}
         ],
         "idDataAccettata": None,
         "dataCreazione": "2026-11-28"
@@ -1009,7 +1009,6 @@ def prenotazioni_scuola(scuola, adesso):
 
         risultato.append({
             "id": elemento["id"],
-            "idSeminario": seminario["id"],
             "titolo": seminario["titolo"],
             "dipartimento": seminario["dipartimento"],
             "docente": docente["nome"],
@@ -1027,7 +1026,6 @@ def prenotazioni_scuola(scuola, adesso):
                 if proposta["stato"] == "Rifiutata"
             ],
             "idDataAccettata": elemento["idDataAccettata"],
-            "dataCreazione": elemento["dataCreazione"],
             "stato": stato,
             "recensione": recensione
         })
@@ -1050,8 +1048,6 @@ def recupera_prenotazioni_docente(id_docente, adesso):
             or elemento["stato"] in ("Da confermare", "Disdetto")
         ):
             continue
-            
-        docente = trova_docente(seminario["idDocente"])
 
         scuola = next(
             (s for s in SCUOLE if s["nome"] == elemento["scuola"]),
@@ -1084,11 +1080,8 @@ def recupera_prenotazioni_docente(id_docente, adesso):
         
         risultato.append({
             "id": elemento["id"],
-            "idSeminario": seminario["id"],
             "titolo": seminario["titolo"],
             "dipartimento": seminario["dipartimento"],
-            "docente": docente["nome"],
-            "email": docente["email"],
             "scuola": elemento["scuola"],
             "indirizzoScuola": scuola.get("indirizzo", ""),
             "emailScuola": scuola.get("email", ""),
@@ -1097,14 +1090,12 @@ def recupera_prenotazioni_docente(id_docente, adesso):
             "durata": seminario["durata"],
             "numeroStudenti": elemento["numeroStudenti"],
             "modalita": elemento["modalita"],
-            "modalitaDisponibili": seminario["modalita"],
             "dateProposte": [
                 proposta
                 for proposta in elemento["dateProposte"]
                 if proposta["stato"] == "In attesa"
             ],
             "idDataAccettata": elemento["idDataAccettata"],
-            "dataCreazione": elemento["dataCreazione"],
             "stato": stato,
             "recensione": recensione
         })
@@ -1223,12 +1214,6 @@ def statistiche_admin(adesso):
         "totaleRecensioni": len(RECENSIONI)
     }
 
-    prenotazioni = {
-        "completate": 0,
-        "prenotate": 0,
-        "disdette": 0
-    }
-
     prenotazioni_anno_corrente = {
         "completati": 0,
         "prenotati": 0,
@@ -1284,13 +1269,10 @@ def statistiche_admin(adesso):
             )
 
         if stato == "Disdetto":
-            prenotazioni["disdette"] += 1
-
             if nell_anno_corrente:
                 prenotazioni_anno_corrente["disdette"] += 1
 
         elif stato == "Concluso":
-            prenotazioni["completate"] += 1
             riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
             docenti_attivi.add(seminario["idDocente"])
 
@@ -1298,7 +1280,6 @@ def statistiche_admin(adesso):
                 prenotazioni_anno_corrente["completati"] += 1
 
         elif stato == "Prenotato":
-            prenotazioni["prenotate"] += 1
             docenti_attivi.add(seminario["idDocente"])
 
             if nell_anno_corrente:
@@ -1337,7 +1318,6 @@ def statistiche_admin(adesso):
 
     return {
         "riepilogo": riepilogo,
-        "prenotazioni": prenotazioni,
         "annoCorrente": anno_corrente,
         "prenotazioniAnnoCorrente": prenotazioni_anno_corrente,
         "seminariPiuRichiesti": seminari_piu_richiesti,

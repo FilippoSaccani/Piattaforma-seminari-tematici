@@ -12,6 +12,7 @@ function CardPrenotazioneAttesa({
     onRifiutaTutte,
     onEliminaData,
     onAnnullaRichiesta,
+    dataOccupata = () => false,
     utente
 }) {
     const [mostraTutte, setMostraTutte] = useState(false);
@@ -88,10 +89,16 @@ function CardPrenotazioneAttesa({
                         <div className="flex-align-center">
                             {proposta.stato === "In attesa" && (
                                 utente === "Docente" ? (
-                                    <Pulsante
-                                        testo="Accetta"
-                                        onClick={() => onAccetta(prenotazione, proposta)}
-                                    />
+                                    dataOccupata(proposta) ? (
+                                        <span className="info-label">
+                                            Hai già un incontro in questa fascia
+                                        </span>
+                                    ) : (
+                                        <Pulsante
+                                            testo="Accetta"
+                                            onClick={() => onAccetta(prenotazione, proposta)}
+                                        />
+                                    )
                                 ) : (
                                     <Pulsante
                                         testo="Elimina"

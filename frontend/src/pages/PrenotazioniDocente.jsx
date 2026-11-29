@@ -6,7 +6,8 @@ import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
-import { formattaDecimale } from "../utils/statistiche";
+import { convertiDataOra } from "../utils/date";
+import { calcolaMediaRecensioni, formattaDecimale } from "../utils/statistiche";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
@@ -48,24 +49,10 @@ function PrenotazioniDocente() {
         });
 
         api.get("/miei-seminari").then(risposta => {
-            const seminari = risposta.data;
+            // Media calcolata dai voti, come nelle statistiche
+            const recensioni = risposta.data.flatMap(seminario => seminario.recensioni);
 
-            const numeroRecensioni = seminari.reduce(
-                (totale, seminario) => totale + seminario.numeroRecensioni,
-                0
-            );
-
-            const sommaVoti = seminari.reduce(
-                (totale, seminario) =>
-                    totale + seminario.mediaRecensioni * seminario.numeroRecensioni,
-                0
-            );
-
-            setMediaRecensioni(
-                numeroRecensioni > 0
-                    ? sommaVoti / numeroRecensioni
-                    : 0
-            );
+            setMediaRecensioni(calcolaMediaRecensioni(recensioni) ?? 0);
         });
     }, []);
 
@@ -99,7 +86,23 @@ function PrenotazioniDocente() {
         return corrispondeStato && corrispondeRicerca;
     });
 
+    // Indica se una data proposta si sovrappone a un incontro già prenotato del docente
+    function dataOccupata(prenotazione, proposta) {
+        const inizio = convertiDataOra(proposta.data, proposta.oraInizio, 0);
+        const fine = convertiDataOra(proposta.data, proposta.oraInizio, prenotazione.durata);
+
+        return prenotazioni.some(altra =>
+            altra.stato === "Prenotato" &&
+            convertiDataOra(altra.data, altra.oraInizio, 0) < fine &&
+            inizio < convertiDataOra(altra.data, altra.oraInizio, altra.durata)
+        );
+    }
+
     const accettaData = (prenotazione, proposta) => {
+        if (dataOccupata(prenotazione, proposta)) {
+            return;
+        }
+
         // TODO: chiamare l'API per accettare la data proposta.
 
         setPrenotazioni(precedenti =>
@@ -215,6 +218,7 @@ function PrenotazioniDocente() {
                                         prenotazione={prenotazione}
                                         onAccetta={accettaData}
                                         onRifiutaTutte={rifiutaTutte}
+                                        dataOccupata={proposta => dataOccupata(prenotazione, proposta)}
                                         utente={utente}
                                     />
                                 ) : prenotazione.stato === "Prenotato" ||
