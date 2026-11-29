@@ -30,7 +30,7 @@ function Home() {
         if (utente === "Docente") {
             api.get("/utente").then(risposta => setIdDocente(risposta.data.id));
         }
-    }, []);
+    }, [utente]);
 
     const seminariVisualizzati = utente === "Docente"
         ? seminari.filter(seminario =>
