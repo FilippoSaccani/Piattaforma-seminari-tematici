@@ -89,6 +89,12 @@ DIPARTIMENTI = [
     "Educazione e Scienze Umane"
 ]
 
+STATI_SEMINARI = [
+    "Pubblicato",
+    "Prenotato",
+    "Concluso"
+]
+
 STATI_PRENOTAZIONI = [
     "Da confermare",
     "In attesa di conferma",
@@ -859,8 +865,6 @@ def recensioni_seminario(id_seminario):
 
 
 # Aggiunge al seminario i dati calcolati: docente, recensioni, media e stato
-
-# Aggiunge al seminario i dati calcolati: docente e recensioni
 def componi_seminario(seminario, adesso):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
@@ -872,7 +876,8 @@ def componi_seminario(seminario, adesso):
         "email": docente["email"],
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
-        "recensioni": recensioni
+        "recensioni": recensioni,
+        "stato": calcola_stato_seminario(seminario, adesso)
     }
 
 
@@ -888,6 +893,7 @@ def riassumi_seminario(seminario, adesso):
         "dipartimento": completo["dipartimento"],
         "mediaRecensioni": completo["mediaRecensioni"],
         "numeroRecensioni": completo["numeroRecensioni"],
+        "stato": completo["stato"],
         "idDocente": seminario["idDocente"],
         "docente": completo["docente"]
     }
@@ -1080,6 +1086,11 @@ def categorie():
 @api_bp.get("/dipartimenti")
 def dipartimenti():
     return jsonify(DIPARTIMENTI)
+
+
+@api_bp.get("/stati-seminari")
+def stati_seminari():
+    return jsonify(STATI_SEMINARI)
 
 
 @api_bp.get("/stati-prenotazioni")

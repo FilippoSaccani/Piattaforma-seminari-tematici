@@ -32,15 +32,23 @@ ENDPOINT = [
     "categorie",
     "dipartimenti",
     "stati-seminari",
-    "stati-prenotazioni",
     "modalita-seminario",
     "seminari",
     "prenotazioni",
+    "prenotazioni-docente",
     "miei-seminari",
     "recensioni",
     "proposte",
     "docenti",
     "statistiche-admin"
+]
+
+# Endpoint la cui risposta cambia in base al ruolo: si salva un file per ruolo,
+# per esempio utente-docente.json e stati-prenotazioni-scuola.json
+# (devono corrispondere all'elenco ENDPOINT_PER_RUOLO in frontend/src/services/api.js)
+ENDPOINT_PER_RUOLO = [
+    "utente",
+    "stati-prenotazioni"
 ]
 
 
@@ -80,9 +88,10 @@ def esporta_api():
     for seminario in SEMINARI:
         salva_json(f"seminari/{seminario['id']}", leggi(f"seminari/{seminario['id']}"))
 
-    # Un file per ogni ruolo del selettore: utente-docente, utente-scuola, utente-admin
-    for ruolo in UTENTI:
-        salva_json(f"utente-{ruolo.lower()}", leggi("utente", {"X-Ruolo": ruolo}))
+    # Un file per ogni ruolo del selettore
+    for percorso in ENDPOINT_PER_RUOLO:
+        for ruolo in UTENTI:
+            salva_json(f"{percorso}-{ruolo.lower()}", leggi(percorso, {"X-Ruolo": ruolo}))
 
 
 def scrivi_redirects():

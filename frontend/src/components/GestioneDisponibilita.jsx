@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import Pulsante from "./Pulsante";
 import { calcolaOraFine } from "../utils/date";
+import { giorniPreavviso } from "../utils/disponibilita";
 
 function GestioneDisponibilita({
     dateProposte,
@@ -34,6 +35,12 @@ function GestioneDisponibilita({
 
         return inizio1 < fine2 && inizio2 < fine1;
     }
+
+    // Prefisso unico per gli id dei campi: nella pagina possono esserci più card del carrello
+    const prefissoId = useId();
+
+    // Prima data proponibile, calcolata una volta sola con il preavviso deciso dal server
+    const [dataMinima] = useState(calcolaDataMinima);
 
     function calcolaDataMinima() {
         if (!impostazioni) {
@@ -334,15 +341,15 @@ function GestioneDisponibilita({
                     </div>
 
                     <div className="flex-column gap-05">
-                        <label htmlFor={`data_${indiceData}`}>
+                        <label htmlFor={`${prefissoId}data_${indiceData}`}>
                             Data del seminario
                         </label>
 
                         <input
-                            id={`data_${indiceData}`}
+                            id={`${prefissoId}data_${indiceData}`}
                             name={`data_${indiceData}`}
                             type="date"
-                            min={calcolaDataMinima()}
+                            min={dataMinima}
                             value={elemento.data}
                             onChange={event =>
                                 aggiornaData(indiceData, event.target.value)
@@ -376,14 +383,14 @@ function GestioneDisponibilita({
                                 <div className="grid-2 width-80">
                                     <div className="flex-column gap-05">
                                         <label
-                                            htmlFor={`ora_inizio_${indiceData}_${indiceFascia}`}
+                                            htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
                                             className="info-label"
                                         >
                                             Ora di inizio
                                         </label>
 
                                         <input
-                                            id={`ora_inizio_${indiceData}_${indiceFascia}`}
+                                            id={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
                                             name={`fascia_${indiceData}_${indiceFascia}`}
                                             type="time"
                                             min={impostazioni?.oraInizioDisponibilita}
@@ -416,14 +423,14 @@ function GestioneDisponibilita({
 
                                     <div className="flex-column gap-05">
                                         <label
-                                            htmlFor={`ora_fine_${indiceData}_${indiceFascia}`}
+                                            htmlFor={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
                                             className="info-label"
                                         >
                                             Ora di fine
                                         </label>
 
                                         <input
-                                            id={`ora_fine_${indiceData}_${indiceFascia}`}
+                                            id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
                                             type="text"
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
                                             placeholder="Calcolata automaticamente"

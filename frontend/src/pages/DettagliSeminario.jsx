@@ -213,7 +213,7 @@ function DettagliSeminario() {
                 <PopupConferma
                     titolo="Seminario aggiunto al carrello"
                     messaggio="Ricordati di compilare il modulo di prenotazione nel carrello, indicando una o più date e fasce orarie alternative."
-                    testoAnnulla="Annulla"
+                    testoAnnulla="Chiudi"
                     testoConferma="Vai al carrello"
                     onAnnulla={() => setMostraPopupCarrello(false)}
                     onConferma={() =>
@@ -227,7 +227,7 @@ function DettagliSeminario() {
             {mostraPopupElimina && (
                 <PopupConferma
                     titolo="Eliminare il seminario?"
-                    messaggio="Sei sicuro di voler eliminare questo seminario?"
+                    messaggio="Vuoi davvero eliminare questo seminario?"
                     testoAnnulla="Annulla"
                     testoConferma="Elimina"
                     onAnnulla={() => setMostraPopupElimina(false)}

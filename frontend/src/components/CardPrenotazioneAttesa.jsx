@@ -133,7 +133,7 @@ function CardPrenotazioneAttesa({
             {mostraConfermaRifiuto && (
                 <PopupConferma
                     titolo="Rifiuta tutte le date"
-                    messaggio={`Sei sicura che nessuna delle date proposte per "${prenotazione.titolo}" vada bene?`}
+                    messaggio={`Vuoi davvero rifiutare tutte le date proposte per "${prenotazione.titolo}"?`}
                     testoConferma="Rifiuta tutte"
                     onConferma={() => {
                         onRifiutaTutte(prenotazione);
@@ -161,7 +161,7 @@ function CardPrenotazioneAttesa({
             {propostaDaEliminare && (
                 <PopupConferma
                     titolo="Elimina data proposta"
-                    messaggio={`Sei sicura di voler eliminare la data del ${formattaData(propostaDaEliminare.data)} alle ${propostaDaEliminare.oraInizio}?`}
+                    messaggio={`Vuoi davvero eliminare la data del ${formattaData(propostaDaEliminare.data)} alle ${propostaDaEliminare.oraInizio}?`}
                     testoConferma="Elimina data"
                     onConferma={() => {
                         onEliminaData(prenotazione, propostaDaEliminare);

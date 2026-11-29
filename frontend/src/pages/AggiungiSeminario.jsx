@@ -44,7 +44,8 @@ function AggiungiSeminario() {
 
         // TODO: invio dei dati al backend tramite fetch
 
-        navigate("/miei-seminari?stato=Pubblicati");
+        // I seminari del docente ora si vedono nella Home (vista "I miei seminari")
+        navigate("/");
     }
 
     return (
