@@ -118,8 +118,6 @@ function PrenotazioniDocente() {
                     : elemento
             )
         );
-
-        setStatoSelezionato("Prenotato");
     };
 
     const rifiutaTutte = (prenotazione) => {
@@ -128,8 +126,6 @@ function PrenotazioniDocente() {
         setPrenotazioni(precedenti =>
             precedenti.filter(elemento => elemento.id !== prenotazione.id)
         );
-
-        setStatoSelezionato("In attesa di conferma");
     };
 
     function disdiciPrenotazione(prenotazione) {
