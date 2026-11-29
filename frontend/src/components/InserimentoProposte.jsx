@@ -13,9 +13,10 @@ function InserimentoProposte({
 }) {
     const [erroriDate, setErroriDate] = useState({});
     const [erroriFasce, setErroriFasce] = useState({});
-    // Impostazioni già caricate dall'app all'avvio
+    // Impostazioni già caricate dall'app all'avvio (App.jsx aspetta di averle)
     const impostazioni = leggiImpostazioni();
 
+    // Indica se due fasce che iniziano a questi orari si sovrappongono
     function fasceSovrapposte(oraInizio1, oraInizio2) {
         const [ore1, minuti1] = oraInizio1.split(":").map(Number);
         const [ore2, minuti2] = oraInizio2.split(":").map(Number);
@@ -33,10 +34,6 @@ function InserimentoProposte({
     const prefissoId = useId();
 
     function calcolaDataMinima() {
-        if (!impostazioni) {
-            return "";
-        }
-
         const dataMinima = new Date();
         dataMinima.setDate(
             dataMinima.getDate() + impostazioni.giorniPreavvisoPrenotazione
@@ -53,7 +50,7 @@ function InserimentoProposte({
     const [dataMinima] = useState(calcolaDataMinima);
 
     function calcolaUltimoOrarioInizio() {
-        if (!impostazioni || !durata || Number(durata) <= 0) {
+        if (!durata || Number(durata) <= 0) {
             return "";
         }
 
@@ -69,14 +66,8 @@ function InserimentoProposte({
         return `${oreFormattate}:${minutiFormattati}`;
     }
 
-    function aggiornaDateProposte(aggiornamento) {
-        setDateProposte(precedenti =>
-            aggiornamento(precedenti)
-        );
-    }
-
     function aggiungiData() {
-        aggiornaDateProposte(precedenti => [
+        setDateProposte(precedenti => [
             ...precedenti,
             {
                 idTemporaneo: crypto.randomUUID(),
@@ -110,13 +101,13 @@ function InserimentoProposte({
             return aggiornati;
         });
 
-        aggiornaDateProposte(precedenti =>
+        setDateProposte(precedenti =>
             precedenti.filter((_, indice) => indice !== indiceData)
         );
     }
 
     function aggiungiFascia(indiceData) {
-        aggiornaDateProposte(precedenti =>
+        setDateProposte(precedenti =>
             precedenti.map((elemento, indice) =>
                 indice === indiceData
                     ? {
@@ -143,7 +134,7 @@ function InserimentoProposte({
             return aggiornati;
         });
 
-        aggiornaDateProposte(precedenti =>
+        setDateProposte(precedenti =>
             precedenti.map((giorno, indice) =>
                 indice === indiceData
                     ? {
@@ -213,7 +204,7 @@ function InserimentoProposte({
             [elemento.idTemporaneo]: ""
         }));
 
-        aggiornaDateProposte(precedenti =>
+        setDateProposte(precedenti =>
             precedenti.map((giorno, indice) =>
                 indice === indiceData
                     ? { ...giorno, data }
@@ -267,20 +258,11 @@ function InserimentoProposte({
                 return;
             }
 
-            const sovrapposta = elemento.fasceOrarie.some((altraFascia, indice) => {
-                if (indice === indiceFascia || !altraFascia.oraInizio) {
-                    return false;
-                }
-
-                const [oreAltra, minutiAltra] = altraFascia.oraInizio
-                    .split(":")
-                    .map(Number);
-
-                const inizioAltro = oreAltra * 60 + minutiAltra;
-                const fineAltro = inizioAltro + Number(durata);
-
-                return minutiInizio < fineAltro && inizioAltro < minutiFine;
-            });
+            const sovrapposta = elemento.fasceOrarie.some((altraFascia, indice) =>
+                indice !== indiceFascia &&
+                altraFascia.oraInizio &&
+                fasceSovrapposte(valore, altraFascia.oraInizio)
+            );
 
             if (sovrapposta) {
                 setErroriFasce(precedenti => ({
@@ -297,7 +279,7 @@ function InserimentoProposte({
             [fascia.idTemporaneo]: ""
         }));
 
-        aggiornaDateProposte(precedenti =>
+        setDateProposte(precedenti =>
             precedenti.map((giorno, indice) =>
                 indice === indiceData
                     ? {
@@ -314,7 +296,7 @@ function InserimentoProposte({
     }
 
     return (
-        <div className={`flex-column ${durata > 0 ? "gap-1" : ""}`}>
+        <div className="flex-column gap-1">
             <p>Date proposte <span className="color-red">*</span></p>
 
             {dateProposte.map((elemento, indiceData) => (
@@ -349,7 +331,6 @@ function InserimentoProposte({
                             }
                             className="border rounded padding-05-1"
                             required
-                            disabled={!impostazioni}
                         />
 
                         {erroriDate[elemento.idTemporaneo] && (
@@ -386,7 +367,7 @@ function InserimentoProposte({
                                             id={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
                                             name={`fascia_${indiceData}_${indiceFascia}`}
                                             type="time"
-                                            min={impostazioni?.oraInizioDisponibilita}
+                                            min={impostazioni.oraInizioDisponibilita}
                                             max={calcolaUltimoOrarioInizio()}
                                             value={fascia.oraInizio}
                                             onChange={event =>
@@ -398,7 +379,6 @@ function InserimentoProposte({
                                             }
                                             className="border rounded padding-05-1"
                                             required
-                                            disabled={!impostazioni}
                                         />
 
                                         {erroriFasce[fascia.idTemporaneo] && (
@@ -427,7 +407,7 @@ function InserimentoProposte({
                                             type="text"
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
                                             placeholder="Calcolata automaticamente"
-                                            className="border rounded padding-05-1 background-light color-grey"
+                                            className="border rounded padding-05-1 color-grey"
                                             readOnly
                                             disabled
                                         />

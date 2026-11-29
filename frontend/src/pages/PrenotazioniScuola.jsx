@@ -76,8 +76,6 @@ function PrenotazioniScuola() {
                     : p
             )
         );
-
-        setStatoSelezionato("In attesa di conferma");
     }
 
     function eliminaDataProposta(prenotazione, proposta) {

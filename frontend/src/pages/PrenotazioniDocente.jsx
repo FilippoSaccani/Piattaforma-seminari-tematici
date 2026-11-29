@@ -6,6 +6,7 @@ import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
+import { formattaDecimale } from "../utils/statistiche";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
@@ -75,10 +76,11 @@ function PrenotazioniDocente() {
     ).length;
 
     const riepiloghi = [
-        { numero: numeroPrenotazioni, testo: "Prenotazioni totali" },
+        // Le disdette non arrivano dal backend: contano le richieste da accettare e quelle confermate
+        { numero: numeroPrenotazioni, testo: "Prenotazioni ricevute" },
         { numero: numeroConclusi, testo: "Prenotazioni concluse" },
         {
-            numero: `${mediaRecensioni.toFixed(1).replace(".", ",")}/5`,
+            numero: `${formattaDecimale(mediaRecensioni)}/5`,
             testo: "Media recensioni",
             icona: "fa-solid fa-star"
         }

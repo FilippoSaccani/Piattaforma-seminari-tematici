@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import { formattaDecimale } from "../utils/statistiche";
+
 function CardSeminario({
     id,
     titolo,
@@ -24,7 +26,7 @@ function CardSeminario({
                 {numeroRecensioni > 0 && (
                     <div className="flex flex-align-center gap-025">
                         <i className="fa-regular fa-star stella"></i>
-                        <span>{mediaRecensioni.toFixed(1)}</span>
+                        <span>{formattaDecimale(mediaRecensioni)}</span>
                         <span className="info-label">({numeroRecensioni})</span>
                     </div>
                 )}

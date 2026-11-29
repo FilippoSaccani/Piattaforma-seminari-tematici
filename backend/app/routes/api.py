@@ -677,6 +677,138 @@ PRENOTAZIONI = [
         ],
         "idDataAccettata": 1,
         "dataCreazione": None
+    },
+
+    # Incontri già svolti a cui si riferiscono le recensioni delle scuole
+    {
+        "id": 215,
+        "idSeminario": 1,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 26,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2025-03-14", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 216,
+        "idSeminario": 1,
+        "scuola": "Istituto Tecnico Blaise Pascal",
+        "numeroStudenti": 22,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2025-05-09", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 217,
+        "idSeminario": 1,
+        "scuola": "Liceo delle Scienze Applicate",
+        "numeroStudenti": 24,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2025-11-10", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 218,
+        "idSeminario": 1,
+        "scuola": "Istituto Tecnico Fermi",
+        "numeroStudenti": 20,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-04-22", "oraInizio": "14:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 219,
+        "idSeminario": 3,
+        "scuola": "Istituto Professionale Galvani",
+        "numeroStudenti": 18,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2025-04-03", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 220,
+        "idSeminario": 3,
+        "scuola": "Istituto Tecnico Fermi",
+        "numeroStudenti": 25,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-01-15", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 221,
+        "idSeminario": 3,
+        "scuola": "Istituto Tecnico Blaise Pascal",
+        "numeroStudenti": 21,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-03-20", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 222,
+        "idSeminario": 5,
+        "scuola": "Liceo Classico Ariosto",
+        "numeroStudenti": 27,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-02-11", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 223,
+        "idSeminario": 7,
+        "scuola": "Istituto Tecnico Blaise Pascal",
+        "numeroStudenti": 19,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-03-03", "oraInizio": "11:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 224,
+        "idSeminario": 12,
+        "scuola": "Istituto Tecnico Einaudi",
+        "numeroStudenti": 23,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-04-15", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
     }
 ]
 
@@ -795,7 +927,8 @@ def componi_seminario(seminario):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
     voti = [r["voto"] for r in recensioni]
-    attive = richieste_attive(seminario, datetime.now())
+    adesso = datetime.now()
+    attive = richieste_attive(seminario, adesso)
 
     return {
         **seminario,
@@ -804,11 +937,16 @@ def componi_seminario(seminario):
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
         "recensioni": recensioni,
-        "prenotazioni": prenotazioni_seminario(seminario, datetime.now()),
+        "prenotazioni": prenotazioni_seminario(seminario, adesso),
 
         # Servono al form di modifica per bloccare durata, classi e modalità già prenotate
         "haPrenotazioniAttive": len(attive) > 0,
-        "modalitaPrenotate": sorted({elemento["modalita"] for elemento in attive})
+        "modalitaPrenotate": sorted({elemento["modalita"] for elemento in attive}),
+
+        # Richieste inviate dalle scuole che il docente deve ancora accettare
+        "richiesteInAttesa": sum(
+            elemento["stato"] == "In attesa di conferma" for elemento in attive
+        )
     }
 
 
@@ -829,9 +967,7 @@ def riassumi_seminario(seminario):
     }
 
 
-
-# Prenotazioni della scuola collegata: quelle nel carrello e quelle già confermate
-# Prenotazioni della scuola collegata
+# Prenotazioni della scuola collegata: quelle nel carrello, quelle in attesa e quelle confermate
 def prenotazioni_scuola(scuola, adesso):
     risultato = []
 
@@ -847,17 +983,8 @@ def prenotazioni_scuola(scuola, adesso):
 
         docente = trova_docente(seminario["idDocente"])
 
-        # Recupera la data eventualmente accettata dal docente
-        data_accettata = None
-
-        if elemento["idDataAccettata"] is not None:
-            data_accettata = next(
-                (
-                    data for data in elemento["dateProposte"]
-                    if data["id"] == elemento["idDataAccettata"]
-                ),
-                None
-            )
+        # Data eventualmente accettata dal docente
+        data_accettata = trova_data_accettata(elemento)
 
         # Recupera l'eventuale recensione della scuola
         recensione = None
@@ -902,8 +1029,7 @@ def prenotazioni_scuola(scuola, adesso):
             "idDataAccettata": elemento["idDataAccettata"],
             "dataCreazione": elemento["dataCreazione"],
             "stato": stato,
-            "recensione": recensione,
-            
+            "recensione": recensione
         })
 
     return risultato
@@ -932,17 +1058,8 @@ def recupera_prenotazioni_docente(id_docente, adesso):
             {}
         )
 
-        # Recupera la data eventualmente accettata
-        data_accettata = None
-
-        if elemento["idDataAccettata"] is not None:
-            data_accettata = next(
-                (
-                    data for data in elemento["dateProposte"]
-                    if data["id"] == elemento["idDataAccettata"]
-                ),
-                None
-            )
+        # Data eventualmente accettata dal docente
+        data_accettata = trova_data_accettata(elemento)
 
         # Recupera la recensione lasciata dalla scuola
         recensione = None
@@ -1131,22 +1248,14 @@ def statistiche_admin(adesso):
         if seminario is None:
             continue
 
-        # Le richieste non disdette contribuiscono alla popolarità
+        # Contano le richieste inviate al docente e non disdette
+        # (non quelle ancora nel carrello della scuola)
         richieste_seminari[seminario["id"]] += (
-            elemento["stato"] != "Disdetto"
+            elemento["stato"] not in ("Da confermare", "Disdetto")
         )
 
-        # Recupera l'eventuale data accettata
-        data_accettata = None
-
-        if elemento["idDataAccettata"] is not None:
-            data_accettata = next(
-                (
-                    proposta for proposta in elemento["dateProposte"]
-                    if proposta["id"] == elemento["idDataAccettata"]
-                ),
-                None
-            )
+        # Data eventualmente accettata dal docente
+        data_accettata = trova_data_accettata(elemento)
 
         stato = calcola_stato_prenotazione(
             elemento,

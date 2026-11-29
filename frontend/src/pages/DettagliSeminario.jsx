@@ -4,6 +4,7 @@ import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 
 import { formattaData } from "../utils/date";
 import { elencoPrenotazioni } from "../utils/disponibilita";
+import { formattaDecimale } from "../utils/statistiche";
 import api from "../services/api";
 
 import Titolo from "../components/Titolo";
@@ -48,12 +49,15 @@ function DettagliSeminario() {
     const mediaRecensioni = seminario.mediaRecensioni;
 
     const numeroPrenotazioniConcluse = prenotazioni.filter(
-        prenotazione => prenotazione.conclusa && !prenotazione.disdetta
+        prenotazione => prenotazione.conclusa
     ).length;
 
-    const haStorico =
-        numeroPrenotazioniConcluse > 0 ||
-        numeroRecensioni > 0;
+    // Un seminario si può eliminare solo se non ha incontri svolti, recensioni,
+    // richieste in attesa o prenotazioni ancora da svolgere
+    const eliminabile =
+        numeroPrenotazioniConcluse === 0 &&
+        numeroRecensioni === 0 &&
+        !seminario.haPrenotazioniAttive;
 
     return (
         <div className="page-content flex-column gap-2">
@@ -140,7 +144,7 @@ function DettagliSeminario() {
                     {numeroRecensioni > 0 && (
                         <div className="flex-align-center gap-05">
                             <i className="fa-solid fa-star stella"></i>
-                            <span className="info-value">{mediaRecensioni.toFixed(1)}</span>
+                            <span className="info-value">{formattaDecimale(mediaRecensioni)}</span>
                             <span className="info-label">({numeroRecensioni})</span>
                         </div>
                     )}
@@ -187,18 +191,14 @@ function DettagliSeminario() {
             )}
 
             {utente === "Docente" && emailDocente === seminario.email && (
-                <div className={!haStorico ? "grid-2" : "width-100"}>
+                <div className={eliminabile ? "grid-2" : "width-100"}>
                     <Pulsante
                         testo="Modifica"
                         classe="width-100"
-                        onClick={() =>
-                            navigate(`/modifica-seminario/${seminario.id}`, {
-                                state: { daDettagli: true }
-                            })
-                        }
+                        onClick={() => navigate(`/modifica-seminario/${seminario.id}`)}
                     />
 
-                    {!haStorico && (
+                    {eliminabile && (
                         <Pulsante
                             testo="Elimina"
                             onClick={() => setMostraPopupElimina(true)}

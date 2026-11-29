@@ -30,7 +30,7 @@ function FormRecensione({ onInvia, onAnnulla }) {
                         <button
                             key={stella}
                             type="button"
-                            className={`pointer background-white ${voto >= stella ? "color-red" : "color-grey"}`}
+                            className={`pointer background-white ${voto >= stella ? "stella" : "color-grey"}`}
                             onClick={() => setVoto(stella)}
                             aria-label={`${stella} stelle`}
                         >

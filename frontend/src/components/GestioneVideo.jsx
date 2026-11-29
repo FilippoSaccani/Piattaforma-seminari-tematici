@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Pulsante from "./Pulsante";
 
 function GestioneVideo({ video, setVideo }) {
     const videoRef = useRef(null);
+    const [errore, setErrore] = useState("");
 
     useEffect(() => {
         if (video instanceof File) {
@@ -24,17 +25,18 @@ function GestioneVideo({ video, setVideo }) {
         const formatiValidi = ["video/mp4", "video/webm"];
 
         if (!formatiValidi.includes(file.type)) {
-            alert("Seleziona un video in formato MP4 o WebM.");
+            setErrore("Seleziona un video in formato MP4 o WebM.");
             event.target.value = "";
             return;
         }
 
         if (file.size > 100 * 1024 * 1024) {
-            alert("Il video non può superare i 100 MB.");
+            setErrore("Il video non può superare i 100 MB.");
             event.target.value = "";
             return;
         }
 
+        setErrore("");
         setVideo(file);
         event.target.value = "";
     }
@@ -44,7 +46,7 @@ function GestioneVideo({ video, setVideo }) {
     }
 
     function formattaDimensione(dimensione) {
-        return (dimensione / (1024 * 1024)).toFixed(2) + " MB";
+        return (dimensione / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
     }
 
     return (
@@ -111,6 +113,10 @@ function GestioneVideo({ video, setVideo }) {
 
                 </label>
 
+            )}
+
+            {errore && (
+                <p className="color-red">{errore}</p>
             )}
 
             <p className="info-label">

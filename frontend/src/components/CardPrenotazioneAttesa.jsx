@@ -113,7 +113,7 @@ function CardPrenotazioneAttesa({
             )}
 
             {/* Azione finale */}
-            <div className="border-top padding-top-1 width-100">
+            <div className="border-top width-100">
                 {utente === "Docente" ? (
                     <Pulsante
                         testo="Rifiuta tutte"

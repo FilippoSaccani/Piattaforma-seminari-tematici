@@ -49,7 +49,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                                     {[1, 2, 3, 4, 5].map(stella => (
                                         <i
                                             key={stella}
-                                            className={`fa-star ${stella <= prenotazione.recensione.voto ? "fa-solid color-red" : "fa-regular color-grey"}`}
+                                            className={`fa-star ${stella <= prenotazione.recensione.voto ? "fa-solid stella" : "fa-regular color-grey"}`}
                                         ></i>
                                     ))}
                                 </div>
@@ -161,7 +161,6 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                                 <Pulsante
                                     testo="Visualizza recensione"
                                     onClick={() => setMostraRecensione(true)}
-                                    disabled={!prenotazione.recensione}
                                 />
                             ) : utente !== "Docente" ? (
                                 <Pulsante

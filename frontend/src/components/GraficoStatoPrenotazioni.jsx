@@ -1,5 +1,6 @@
 
 import { Bar } from "react-chartjs-2";
+import { formattaDecimale } from "../utils/statistiche";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -72,7 +73,7 @@ function GraficoStatoPrenotazioni({ completati, prenotati, disdette }) {
             tooltip: {
                 callbacks: {
                     label: contesto =>
-                        `${contesto.dataset.label}: ${contesto.raw.toFixed(1)}%`
+                        `${contesto.dataset.label}: ${formattaDecimale(contesto.raw)}%`
                 }
             }
         }
@@ -87,21 +88,21 @@ function GraficoStatoPrenotazioni({ completati, prenotati, disdette }) {
             <div className="grid-3">
                 <div className="flex-column flex-align-center gap-05">
                     <h2 className="color-granato">
-                        {percentuali[0].toFixed(1)}%
+                        {formattaDecimale(percentuali[0])}%
                     </h2>
                     <p className="info-label">Completati</p>
                 </div>
 
                 <div className="flex-column flex-align-center gap-05">
                     <h2 className="color-red">
-                        {percentuali[1].toFixed(1)}%
+                        {formattaDecimale(percentuali[1])}%
                     </h2>
                     <p className="info-label">Prenotati</p>
                 </div>
 
                 <div className="flex-column flex-align-center gap-05">
                     <h2 className="color-grey">
-                        {percentuali[2].toFixed(1)}%
+                        {formattaDecimale(percentuali[2])}%
                     </h2>
                     <p className="info-label">Disdette</p>
                 </div>

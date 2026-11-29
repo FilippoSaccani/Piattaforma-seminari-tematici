@@ -11,6 +11,7 @@ import {
 
 import Filtro from "./Filtro";
 import { annoAccademico, annoAccademicoCorrente } from "../utils/date";
+import { formattaDecimale } from "../utils/statistiche";
 
 ChartJS.register(
     CategoryScale,
@@ -93,7 +94,7 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, ca
             },
             tooltip: {
                 callbacks: {
-                    label: contesto => `Media: ${contesto.raw.toFixed(1)}/5`
+                    label: contesto => `Media: ${formattaDecimale(contesto.raw)}/5`
                 }
             }
         },

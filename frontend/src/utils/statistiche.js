@@ -28,6 +28,11 @@ export function contaPrenotazioni(seminari, anno = null) {
     return { completati, prenotati, disdette, studentiCoinvolti };
 }
 
+// Scrive un numero con un decimale e la virgola, per esempio 4,5
+export function formattaDecimale(numero) {
+    return numero.toFixed(1).replace(".", ",");
+}
+
 // Calcola la media dei voti delle recensioni, oppure null se non ce ne sono
 export function calcolaMediaRecensioni(recensioni) {
     if (recensioni.length === 0) {

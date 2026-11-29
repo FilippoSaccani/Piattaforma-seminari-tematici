@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Filtro from "./Filtro";
 import Pulsante from "./Pulsante";
+import { formattaDecimale } from "../utils/statistiche";
 
 function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
     const [mostraTutte, setMostraTutte] = useState(false);
@@ -81,7 +82,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                                         {seminario.mediaRecensioni !== null ? (
                                             <>
                                                 <i className="fa-solid fa-star stella"></i>
-                                                {" "}{seminario.mediaRecensioni.toFixed(1)} / 5
+                                                {" "}{formattaDecimale(seminario.mediaRecensioni)}/5
                                             </>
                                         ) : (
                                             "Nessuna recensione"

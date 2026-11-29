@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 import nessunaStatistica from "../assets/nessuna_statistica_disponibile.png";
 import { annoAccademicoCorrente } from "../utils/date";
-import { calcolaMediaRecensioni, contaPrenotazioni, valoriDistinti } from "../utils/statistiche";
+import { calcolaMediaRecensioni, contaPrenotazioni, formattaDecimale, valoriDistinti } from "../utils/statistiche";
 
 import Titolo from "../components/Titolo";
 import Riepilogo from "../components/Riepilogo";
@@ -38,6 +38,10 @@ function StatisticheDocente() {
 
                 setStatistiche({
                     totali: contaPrenotazioni(mieiSeminari),
+                    richiesteInAttesa: mieiSeminari.reduce(
+                        (totale, seminario) => totale + (seminario.richiesteInAttesa ?? 0),
+                        0
+                    ),
                     annoCorrente,
                     prenotazioniAnnoCorrente: contaPrenotazioni(mieiSeminari, annoCorrente),
                     mediaRecensioni: calcolaMediaRecensioni(recensioniMieiSeminari)
@@ -72,15 +76,15 @@ function StatisticheDocente() {
     const riepiloghi = [
         { numero: totali.completati, testo: "Incontri svolti" },
         {
-            // Le disdette non contano, come in "I miei seminari"
-            numero: totali.completati + totali.prenotati,
+            // Come nella pagina Prenotazioni: anche le richieste da accettare, senza le disdette
+            numero: totali.completati + totali.prenotati + statistiche.richiesteInAttesa,
             testo: "Prenotazioni ricevute"
         },
         { numero: totali.studentiCoinvolti, testo: "Studenti coinvolti" },
         {
             numero: statistiche.mediaRecensioni === null
                 ? "-"
-                : `${statistiche.mediaRecensioni.toFixed(1).replace(".", ",")}/5`,
+                : `${formattaDecimale(statistiche.mediaRecensioni)}/5`,
             testo: "Media recensioni",
             icona: "fa-solid fa-star"
         }
