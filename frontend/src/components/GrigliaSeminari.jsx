@@ -5,8 +5,7 @@ function GrigliaSeminari({
     seminari,
     testoRicerca,
     categoriaSelezionata,
-    dipartimentoSelezionato,
-    statoSelezionato = ""
+    dipartimentoSelezionato
 }) {
     // Applicazione dei filtri
     const seminariFiltrati = seminari.filter((seminario) => {
@@ -27,15 +26,10 @@ function GrigliaSeminari({
             dipartimentoSelezionato === "" ||
             seminario.dipartimento === dipartimentoSelezionato;
 
-        const corrispondeStato =
-            statoSelezionato === "" ||
-            seminario.stato === statoSelezionato;
-
         return (
             corrispondeRicerca &&
             corrispondeCategoria &&
-            corrispondeDipartimento &&
-            corrispondeStato
+            corrispondeDipartimento
         );
     });
 
@@ -47,13 +41,9 @@ function GrigliaSeminari({
         );
     }
 
-    const seminariOrdinati = [...seminariFiltrati].sort((a, b) =>
-        (a.stato === "Concluso") - (b.stato === "Concluso")
-    );
-
     return (
         <div className="grid-3 width-100">
-            {seminariOrdinati.map((seminario) => (
+            {seminariFiltrati.map((seminario) => (
                 <CardSeminario
                     key={seminario.id}
                     {...seminario}

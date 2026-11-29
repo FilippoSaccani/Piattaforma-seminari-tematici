@@ -34,13 +34,12 @@ function StatisticheDocente() {
 
                 setSeminari(mieiSeminari);
                 setRecensioni(recensioniMieiSeminari);
-                const adesso = new Date();
                 const annoCorrente = annoAccademicoCorrente();
 
                 setStatistiche({
-                    totali: contaPrenotazioni(mieiSeminari, adesso),
+                    totali: contaPrenotazioni(mieiSeminari),
                     annoCorrente,
-                    prenotazioniAnnoCorrente: contaPrenotazioni(mieiSeminari, adesso, annoCorrente),
+                    prenotazioniAnnoCorrente: contaPrenotazioni(mieiSeminari, annoCorrente),
                     mediaRecensioni: calcolaMediaRecensioni(recensioniMieiSeminari)
                 });
             })

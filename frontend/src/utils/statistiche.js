@@ -1,40 +1,27 @@
-import { annoAccademico, convertiDataOra } from "./date";
+import { annoAccademico } from "./date";
 
-// Conta le prenotazioni dei seminari del docente.
+// Conta le prenotazioni dei seminari del docente (stato calcolato dal backend).
 // Se viene indicato un anno accademico, considera solo le date di quell'anno.
-export function contaPrenotazioni(seminari, adesso, anno = null) {
-    const nellAnno = data => anno === null || annoAccademico(data) === anno;
-
+export function contaPrenotazioni(seminari, anno = null) {
     let completati = 0;
     let prenotati = 0;
     let disdette = 0;
     let studentiCoinvolti = 0;
 
     seminari.forEach(seminario => {
-        seminario.disponibilita.forEach(giorno => {
-            if (!nellAnno(giorno.data)) {
+        (seminario.prenotazioni ?? []).forEach(prenotazione => {
+            if (anno !== null && annoAccademico(prenotazione.data) !== anno) {
                 return;
             }
 
-            giorno.fasceOrarie.forEach(fascia => {
-                if (!fascia.prenotazione) {
-                    return;
-                }
-
-                if (fascia.prenotazione.disdetta) {
-                    disdette++;
-                    return;
-                }
-
-                const fine = convertiDataOra(giorno.data, fascia.oraInizio, seminario.durata);
-
-                if (fine <= adesso) {
-                    completati++;
-                    studentiCoinvolti += fascia.prenotazione.numeroStudenti;
-                } else {
-                    prenotati++;
-                }
-            });
+            if (prenotazione.stato === "Disdetto") {
+                disdette++;
+            } else if (prenotazione.stato === "Concluso") {
+                completati++;
+                studentiCoinvolti += prenotazione.numeroStudenti;
+            } else {
+                prenotati++;
+            }
         });
     });
 

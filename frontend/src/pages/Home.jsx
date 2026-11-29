@@ -21,11 +21,9 @@ function Home() {
     const [visualizzazione, setVisualizzazione] = useState("I miei seminari");
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminari, setSeminari] = useState(null);
-    const [statiSeminari, setStatiSeminari] = useState([]);
 
     useEffect(() => {
         api.get("/seminari").then(risposta => setSeminari(risposta.data));
-        api.get("/stati-seminari").then(risposta => setStatiSeminari(risposta.data));
 
         if (utente === "Docente") {
             api.get("/utente").then(risposta => setIdDocente(risposta.data.id));
@@ -48,7 +46,6 @@ function Home() {
     const [testoRicerca, setTestoRicerca] = useState("");
     const [categoriaSelezionata, setCategoriaSelezionata] = useState("");
     const [dipartimentoSelezionato, setDipartimentoSelezionato] = useState("");
-    const [statoSelezionato, setStatoSelezionato] = useState("");
 
     return (
         <div className="page-content flex-column gap-2">
@@ -91,14 +88,6 @@ function Home() {
                                 />
                             </div>
 
-                            {utente === "Admin" && (
-                                <Filtro
-                                    opzioni={statiSeminari}
-                                    opzioneSelezionata={statoSelezionato}
-                                    onChange={setStatoSelezionato}
-                                    testoPredefinito="Tutti i seminari"
-                                />
-                            )}
 
                             {utente === "Docente" && (
                                 <Filtro
@@ -123,7 +112,6 @@ function Home() {
                             testoRicerca={testoRicerca}
                             categoriaSelezionata={categoriaSelezionata}
                             dipartimentoSelezionato={dipartimentoSelezionato}
-                            statoSelezionato={statoSelezionato}
                         />
                     )}
                 </>

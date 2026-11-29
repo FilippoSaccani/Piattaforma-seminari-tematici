@@ -7,15 +7,12 @@ function CardSeminario({
     categoria,
     dipartimento,
     mediaRecensioni,
-    numeroRecensioni,
-    stato
+    numeroRecensioni
 }) {
     return (
         <Link
             to={`/dettagli-seminario/${id}`}
-            className={`shadow border rounded padding-1 flex flex-column gap-1 pointer shadow-hover ${
-                stato === "Concluso" ? "background-light-grey" : "background-white"
-            }`}
+            className="shadow border rounded padding-1 flex flex-column gap-1 pointer shadow-hover background-white"
         >
             <div className="flex-between flex-align-center">
                 <div className="flex-align-center gap-05">

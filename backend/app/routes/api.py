@@ -89,19 +89,6 @@ DIPARTIMENTI = [
     "Educazione e Scienze Umane"
 ]
 
-STATI_PRENOTAZIONI = [
-    "Da confermare",
-    "In attesa di conferma",
-    "Prenotato",
-    "Concluso",
-    "Disdetto"
-]
-
-MODALITA_SEMINARIO = [
-    "In presenza",
-    "A distanza"
-]
-
 
 # Impostazioni della piattaforma (in futuro modificabili dall'amministrazione)
 
@@ -111,22 +98,6 @@ IMPOSTAZIONI = {
     "oraInizioDisponibilita": "08:00",
     "oraFineDisponibilita": "18:00"
 }
-
-
-# Funzioni per scrivere i dati in modo compatto
-
-def fascia(id_fascia, ora_inizio, prenotazione=None):
-    return {"id": id_fascia, "oraInizio": ora_inizio, "prenotazione": prenotazione}
-
-
-def prenotazione(id_prenotazione, scuola, numero_studenti, modalita="In presenza", disdetta=False):
-    return {
-        "id": id_prenotazione,
-        "scuola": scuola,
-        "numeroStudenti": numero_studenti,
-        "modalita": modalita,
-        "disdetta": disdetta
-    }
 
 
 VIDEO_ESEMPIO = "/video/esempio.mp4"
@@ -748,7 +719,45 @@ def recensioni_seminario(id_seminario):
     return [r for r in RECENSIONI if r["idSeminario"] == id_seminario]
 
 
-# Aggiunge al seminario i dati calcolati: docente e recensioni
+# Data proposta che il docente ha accettato, oppure None
+def trova_data_accettata(elemento):
+    return next(
+        (
+            proposta for proposta in elemento["dateProposte"]
+            if proposta["id"] == elemento["idDataAccettata"]
+        ),
+        None
+    )
+
+
+# Prenotazioni con una data già fissata (Prenotato, Concluso o Disdetto), in ordine di data.
+# Servono al dettaglio del seminario e alle statistiche del docente.
+def prenotazioni_seminario(seminario, adesso):
+    risultato = []
+
+    for elemento in PRENOTAZIONI:
+        if elemento["idSeminario"] != seminario["id"]:
+            continue
+
+        data_accettata = trova_data_accettata(elemento)
+
+        if data_accettata is None:
+            continue
+
+        risultato.append({
+            "id": elemento["id"],
+            "scuola": elemento["scuola"],
+            "numeroStudenti": elemento["numeroStudenti"],
+            "modalita": elemento["modalita"],
+            "data": data_accettata["data"],
+            "oraInizio": data_accettata["oraInizio"],
+            "stato": calcola_stato_prenotazione(elemento, data_accettata, seminario["durata"], adesso)
+        })
+
+    return sorted(risultato, key=lambda p: (p["data"], p["oraInizio"]))
+
+
+# Aggiunge al seminario i dati calcolati: docente, recensioni e prenotazioni
 def componi_seminario(seminario):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
@@ -760,7 +769,8 @@ def componi_seminario(seminario):
         "email": docente["email"],
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
-        "recensioni": recensioni
+        "recensioni": recensioni,
+        "prenotazioni": prenotazioni_seminario(seminario, datetime.now())
     }
 
 
@@ -992,11 +1002,6 @@ def stati_prenotazioni():
     return jsonify([])
 
 
-@api_bp.get("/modalita-seminario")
-def modalita_seminario():
-    return jsonify(MODALITA_SEMINARIO)
-
-
 @api_bp.get("/seminari")
 def seminari():
     return jsonify([
@@ -1193,33 +1198,7 @@ def statistiche_admin(adesso):
     }
 
 
-@api_bp.get("/docenti")
-def docenti():
-    return jsonify(DOCENTI)
-
-
 @api_bp.get("/statistiche-admin")
 def statistiche_admin_endpoint():
     return jsonify(statistiche_admin(datetime.now()))
 
-
-@api_bp.get("/proposte-prenotazione")
-def get_proposte_prenotazione():
-    ruolo = request.headers.get("X-Ruolo")
-
-    if ruolo == "Docente":
-        proposte = recupera_prenotazioni_docente(
-            UTENTE_DOCENTE["id"],
-            datetime.now()
-        )
-
-    elif ruolo == "Scuola":
-        proposte = prenotazioni_scuola(
-            UTENTE_SCUOLA["nome"],
-            datetime.now()
-        )
-
-    else:
-        proposte = []
-
-    return jsonify(proposte)

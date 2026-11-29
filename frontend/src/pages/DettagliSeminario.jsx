@@ -22,8 +22,6 @@ function DettagliSeminario() {
     const [mostraPopupCarrello, setMostraPopupCarrello] = useState(false);
     const [mostraPopupElimina, setMostraPopupElimina] = useState(false);
 
-    // Momento di apertura della pagina, usato per distinguere le prenotazioni concluse
-    const [adesso] = useState(() => new Date());
 
     useEffect(() => {
         api.get(`/seminari/${id}`).then(risposta => setSeminario(risposta.data));
@@ -44,7 +42,7 @@ function DettagliSeminario() {
         : seminario.anni[0];
 
     // Prenotazioni in ordine cronologico, mostrate all'amministrazione
-    const prenotazioni = elencoPrenotazioni(seminario, adesso);
+    const prenotazioni = elencoPrenotazioni(seminario);
 
     const numeroRecensioni = seminario.numeroRecensioni;
     const mediaRecensioni = seminario.mediaRecensioni;

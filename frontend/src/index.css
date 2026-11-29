@@ -30,7 +30,13 @@
     display: none;
 }
 
-*:focus { outline: none; }
+/* Contorno solo quando serve (navigazione da tastiera), invece di toglierlo a tutti */
+:focus { outline: none; }
+
+:focus-visible {
+    outline: 2px solid var(--rosso);
+    outline-offset: 2px;
+}
 
 input[type="time"] {
     height: 39.2px;
@@ -99,12 +105,6 @@ body, #root {
     gap: 1.5rem;
 }
 
-.grid-10 {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 0.5rem;
-}
-
 .grid-3.flex-end {
     grid-template-columns: repeat(3, max-content);
     justify-content: end;
@@ -135,7 +135,6 @@ h1 { font-size: 2rem; }
 /*Width*/
 .width-100 { width: 100% }
 .width-80 { width: 80% }
-.width-50 { width: 50% }
 .width-fit { width: fit-content; }
 
 
@@ -144,13 +143,11 @@ h1 { font-size: 2rem; }
 .background-red { background-color: var(--rosso); }
 .background-granato { background-color: var(--granato); }
 .background-white { background-color: var(--bianco); }
-.background-light-grey { background-color: #EEEEEE; }
 
 .color-cream { color: var(--crema); }
 .color-granato, h1 { color: var(--granato); }
 .color-red { color: var(--rosso); }
-.color-grey, h4 { color: var(--grigio); }
-.color-black { color: var(--nero); }
+.color-grey { color: var(--grigio); }
 .stella {color: #E5A000}
 .successo {color: #16A34A}
 
@@ -172,7 +169,6 @@ button:disabled {
 
 /*Bordi*/
 .border { border: 1px solid var(--bordo); }
-.border-granato { border: 1px solid var(--granato); }
 .border-red { border: 1px solid var(--rosso); }
 .border-top {
     border-top: 1px solid var(--bordo);
@@ -235,11 +231,6 @@ textarea {
 
 .checkbox-custom:hover {
     border-color: var(--rosso);
-}
-
-.checkbox-custom:focus-visible {
-    outline: 2px solid var(--rosso);
-    outline-offset: 2px;
 }
 
 .checkbox-custom:disabled {
@@ -336,18 +327,6 @@ textarea {
     overflow-wrap: anywhere;
 }
 
-.video-change-button {
-    align-self: flex-start;
-    color: var(--granato);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.video-change-button:hover {
-    text-decoration: underline;
-}
-
 
 /*Recensioni*/
 .altezza-lista-fissa {
@@ -399,11 +378,10 @@ textarea {
 
 /*Responsive*/
 @media only screen and (max-width: 1300px) {
-    .page-content { padding: 7rem 2rem 6rem 2rem; }
     /* Margini stretti: un unico motivo a tutta larghezza, con i cerchi sparsi
        anche al centro (sotto alle card) e solo due cerchi che spuntano dai bordi in alto */
     .page-content {
-        padding: 7rem 2rem 3rem 2rem;
+        padding: 7rem 2rem 6rem 2rem;
         background-image: url("./assets/cerchi-medi.svg");
         background-position: center top;
         background-size: 100% auto;
@@ -420,8 +398,6 @@ textarea {
     .navbar { padding: 0.4rem 2rem}
     
     .grid-3.width-100 { grid-template-columns: repeat(2, 1fr); }
-
-    .grid-10 { grid-template-columns: repeat(5, 1fr); }
 
     .column { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 
@@ -440,8 +416,6 @@ textarea {
         width: 18rem;
         padding: 0;
     }
-
-    .grid-10 { grid-template-columns: repeat(2, 1fr); }
 
     .grid-2, .grid-3.width-100, .grid-4.border-top, .grid-3.border-top { grid-template-columns: 1fr; }
 

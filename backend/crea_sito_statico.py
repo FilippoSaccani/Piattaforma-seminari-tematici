@@ -31,15 +31,12 @@ ENDPOINT = [
     "impostazioni",
     "categorie",
     "dipartimenti",
-    "stati-seminari",
-    "modalita-seminario",
     "seminari",
     "prenotazioni",
     "prenotazioni-docente",
     "miei-seminari",
     "recensioni",
     "proposte",
-    "docenti",
     "statistiche-admin"
 ]
 
