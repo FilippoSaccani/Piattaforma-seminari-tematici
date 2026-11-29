@@ -1,0 +1,169 @@
+
+import { useState } from "react";
+
+import { calcolaOraFine, formattaData } from "../utils/date";
+
+import Pulsante from "./Pulsante";
+import PopupConferma from "./PopupConferma";
+
+function CardPrenotazioneAttesa({
+    prenotazione,
+    onAccetta,
+    onRifiutaTutte,
+    onEliminaData,
+    onAnnullaRichiesta,
+    utente
+}) {
+    const [mostraTutte, setMostraTutte] = useState(false);
+    const [mostraConfermaRifiuto, setMostraConfermaRifiuto] = useState(false);
+    const [mostraConfermaAnnullamento, setMostraConfermaAnnullamento] = useState(false);
+    const [propostaDaEliminare, setPropostaDaEliminare] = useState(null);
+
+    const dateVisibili = mostraTutte
+        ? prenotazione.dateProposte
+        : prenotazione.dateProposte.slice(0, 3);
+
+    return (
+        <div className="background-white border rounded padding-1 shadow flex-column gap-1">
+
+            {/* Intestazione */}
+            <div className="flex-align-center flex-between column-phone reverse">
+                <div className="flex-column gap-05">
+                    <h2 className="color-granato">
+                        {prenotazione.titolo}
+                    </h2>
+
+                    <p className="color-grey">
+                        {utente === "Docente" ? (
+                            <>
+                                {prenotazione.scuola} - {prenotazione.indirizzoScuola} - {prenotazione.emailScuola}
+                            </>
+                        ) : (
+                            <>
+                                {prenotazione.docente} - {prenotazione.email}
+                            </>
+                        )}
+                    </p>
+                </div>
+
+                <span className="background-cream color-granato width-fit padding-03-1 rounded-20 flex gap-05 flex-align-center">
+                    <i className="fa-solid fa-clock"></i>
+                    In attesa di conferma
+                </span>
+            </div>
+
+            {/* Intestazione tabella */}
+            <div className="grid-4 flex-align-center none">
+                <p className="info-value">Giorno proposto</p>
+                <p className="info-value">Fascia oraria</p>
+                <p className="info-value">Stato</p>
+                <p className="info-value">Azione</p>
+            </div>
+
+            {/* Date proposte */}
+            <div className="flex-column gap-1">
+                {dateVisibili.map(proposta => (
+                    <div
+                        key={proposta.id}
+                        className="grid-4 border-top flex-align-center"
+                    >
+                        <span className="info-label span-flex-between" data-label="Giorno proposto">
+                            {formattaData(proposta.data)}
+                        </span>
+
+                        <span className="info-label span-flex-between" data-label="Fascia oraria">
+                            {proposta.oraInizio} - {calcolaOraFine(proposta.oraInizio, prenotazione.durata)}
+                        </span>
+
+                        <span className="info-label span-flex-between" data-label="Stato">
+                            {proposta.stato}
+                        </span>
+
+                        <div className="flex-align-center">
+                            {utente === "Docente" ? (
+                                <Pulsante
+                                    testo="Accetta"
+                                    onClick={() => onAccetta(prenotazione, proposta)}
+                                />
+                            ) : (
+                                <Pulsante
+                                    testo="Elimina"
+                                    onClick={() => setPropostaDaEliminare(proposta)}
+                                />
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Mostra tutte */}
+            {prenotazione.dateProposte.length > 3 && (
+                <Pulsante
+                    testo={mostraTutte ? "Mostra meno" : "Mostra tutte"}
+                    onClick={() => setMostraTutte(!mostraTutte)}
+                />
+            )}
+
+            {/* Azione finale */}
+            <div className="border-top padding-top-1 width-100">
+                {utente === "Docente" ? (
+                    <Pulsante
+                        testo="Rifiuta tutte"
+                        classe="width-100"
+                        onClick={() => setMostraConfermaRifiuto(true)}
+                    />
+                ) : (
+                    <Pulsante
+                        testo="Annulla richiesta"
+                        classe="width-100"
+                        onClick={() => setMostraConfermaAnnullamento(true)}
+                    />
+                )}
+            </div>
+
+            {/* Popup rifiuto docente */}
+            {mostraConfermaRifiuto && (
+                <PopupConferma
+                    titolo="Rifiuta tutte le date"
+                    messaggio={`Sei sicura che nessuna delle date proposte per "${prenotazione.titolo}" vada bene?`}
+                    testoConferma="Rifiuta tutte"
+                    onConferma={() => {
+                        onRifiutaTutte(prenotazione);
+                        setMostraConfermaRifiuto(false);
+                    }}
+                    onAnnulla={() => setMostraConfermaRifiuto(false)}
+                />
+            )}
+
+            {/* Popup annullamento scuola */}
+            {mostraConfermaAnnullamento && (
+                <PopupConferma
+                    titolo="Annulla richiesta"
+                    messaggio={`Vuoi davvero annullare la richiesta di prenotazione per "${prenotazione.titolo}"? Tutte le date proposte verranno rimosse.`}
+                    testoConferma="Annulla richiesta"
+                    onConferma={() => {
+                        onAnnullaRichiesta(prenotazione);
+                        setMostraConfermaAnnullamento(false);
+                    }}
+                    onAnnulla={() => setMostraConfermaAnnullamento(false)}
+                />
+            )}
+
+            {/* Popup eliminazione singola data */}
+            {propostaDaEliminare && (
+                <PopupConferma
+                    titolo="Elimina data proposta"
+                    messaggio={`Sei sicura di voler eliminare la data del ${formattaData(propostaDaEliminare.data)} alle ${propostaDaEliminare.oraInizio}?`}
+                    testoConferma="Elimina data"
+                    onConferma={() => {
+                        onEliminaData(prenotazione, propostaDaEliminare);
+                        setPropostaDaEliminare(null);
+                    }}
+                    onAnnulla={() => setPropostaDaEliminare(null)}
+                />
+            )}
+        </div>
+    );
+}
+
+export default CardPrenotazioneAttesa;

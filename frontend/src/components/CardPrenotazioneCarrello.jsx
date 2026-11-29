@@ -1,236 +1,261 @@
-import { useState } from "react";
-import { formattaData, calcolaOraFine } from "../utils/date";
-import {
-    filtraDisponibilitaDisponibili,
-    rispettaPreavviso,
-    trovaSovrapposizione,
-    giorniPreavviso
-} from "../utils/disponibilita";
+    import { useState } from "react";
 
-import FormPrenotazione, { MAX_STUDENTI } from "./FormPrenotazione";
-import Pulsante from "./Pulsante";
+    import { calcolaOraFine, formattaData } from "../utils/date";
 
-function CardPrenotazioneCarrello({
-    seminario,
-    selezionato,
-    onSeleziona,
-    onRimuovi,
-    onModifica,
-    mostraSelezione = true,
-    altrePrenotazioni = []
-}) {
-    const [inModifica, setInModifica] = useState(false);
-    const [datiModificati, setDatiModificati] = useState(seminario);
-    const [mostraErrori, setMostraErrori] = useState(false);
+    import GestioneDisponibilita from "./GestioneDisponibilita";
+    import Pulsante from "./Pulsante";
 
-    const disponibilitaDisponibili = filtraDisponibilitaDisponibili(
-        seminario.disponibilita,
-        seminario.data,
-        seminario.oraInizio
-    );
+    export const MAX_STUDENTI = 1000;
 
-    // Prenotazione della scuola nello stesso orario, se c'è
-    const sovrapposizione = trovaSovrapposizione(seminario, altrePrenotazioni);
+    function CardPrenotazioneCarrello({
+        seminario,
+        onInvia,
+        onRimuovi
+    }) {
+        const modalitaDisponibili = seminario.modalitaDisponibili || [];
 
-    const rispettaIlPreavviso = rispettaPreavviso(seminario.data, seminario.oraInizio);
-    const confermabile = rispettaIlPreavviso && !sovrapposizione;
+        const [datiProposta, setDatiProposta] = useState({
+            dateProposte: [],
+            numeroStudenti: "",
+            modalita: modalitaDisponibili.length === 1
+                ? modalitaDisponibili[0]
+                : seminario.modalita || ""
+        });
 
-    function aggiornaCampo(campo, valore) {
-        setDatiModificati(precedenti => ({
-            ...precedenti,
-            [campo]: valore
-        }));
-    }
+        const storicoDateProposte = seminario.storicoDateProposte || [];
 
-    function verificaValidita() {
-        const errori = {};
+        const [mostraErrori, setMostraErrori] = useState(false);
 
-        const giornoSelezionato = disponibilitaDisponibili.find(
-            giorno => giorno.data === datiModificati.data
-        );
+        function aggiornaCampo(campo, valore) {
+            setDatiProposta(precedenti => ({
+                ...precedenti,
+                [campo]: valore
+            }));
+        }
 
-        // La data e la fascia devono essere tra quelle ancora prenotabili
-        if (!datiModificati.data) {
-            errori.data = "Seleziona una data.";
-        } else if (!giornoSelezionato) {
-            errori.data = "Seleziona una delle date disponibili.";
-        } else if (!datiModificati.oraInizio) {
-            errori.fascia = "Seleziona una fascia oraria.";
-        } else if (
-            !giornoSelezionato.fasceOrarie.some(
-                fascia => fascia.oraInizio === datiModificati.oraInizio
-            )
-        ) {
-            errori.fascia = "Seleziona una delle fasce orarie disponibili.";
-        } else {
-            const sovrapposizioneModificata = trovaSovrapposizione(
-                { ...datiModificati, durata: seminario.durata },
-                altrePrenotazioni
-            );
+        function aggiornaDateProposte(aggiornamento) {
+            setDatiProposta(precedenti => ({
+                ...precedenti,
+                dateProposte: typeof aggiornamento === "function"
+                    ? aggiornamento(precedenti.dateProposte)
+                    : aggiornamento
+            }));
+        }
 
-            if (sovrapposizioneModificata) {
-                errori.fascia = `In questo orario hai già "${sovrapposizioneModificata.titolo}". Scegli un'altra fascia.`;
+        function verificaValidita() {
+            const errori = {};
+            const dateProposte = datiProposta.dateProposte;
+
+            if (dateProposte.length === 0) {
+                errori.dateProposte = "Inserisci almeno una data proposta.";
             }
+
+            dateProposte.forEach((giorno, indiceData) => {
+                if (!giorno.data) {
+                    errori[`data_${indiceData}`] = "Seleziona una data.";
+                }
+
+                if (giorno.fasceOrarie.length === 0) {
+                    errori[`fasce_${indiceData}`] =
+                        "Inserisci almeno una fascia oraria.";
+                }
+
+                giorno.fasceOrarie.forEach((fascia, indiceFascia) => {
+                    if (!fascia.oraInizio) {
+                        errori[`fascia_${indiceData}_${indiceFascia}`] =
+                            "Seleziona un orario.";
+                    }
+                });
+            });
+
+            if (
+                datiProposta.numeroStudenti === "" ||
+                !Number.isInteger(Number(datiProposta.numeroStudenti)) ||
+                Number(datiProposta.numeroStudenti) < 1 ||
+                Number(datiProposta.numeroStudenti) > MAX_STUDENTI
+            ) {
+                errori.numeroStudenti =
+                    `Inserisci un numero intero di studenti tra 1 e ${MAX_STUDENTI}.`;
+            }
+
+            if (
+                modalitaDisponibili.length > 1 &&
+                !datiProposta.modalita
+            ) {
+                errori.modalita = "Seleziona una modalità.";
+            }
+
+            return errori;
         }
 
-        if (
-            datiModificati.numeroStudenti === "" ||
-            !Number.isInteger(Number(datiModificati.numeroStudenti)) ||
-            Number(datiModificati.numeroStudenti) < 1 ||
-            Number(datiModificati.numeroStudenti) > MAX_STUDENTI
-        ) {
-            errori.numeroStudenti = `Inserisci un numero intero di studenti tra 1 e ${MAX_STUDENTI}.`;
+        function inviaProposta() {
+            setMostraErrori(true);
+
+            const errori = verificaValidita();
+
+            if (Object.keys(errori).length > 0) {
+                return;
+            }
+
+            onInvia({
+                ...datiProposta,
+                dateProposte: datiProposta.dateProposte.flatMap(giorno =>
+                    giorno.fasceOrarie.map(fascia => ({
+                        data: giorno.data,
+                        oraInizio: fascia.oraInizio,
+                        stato: "In attesa"
+                    }))
+                ),
+                modalita: modalitaDisponibili.length === 1
+                    ? modalitaDisponibili[0]
+                    : datiProposta.modalita
+            });
         }
 
-        return errori;
-    }
+        const errori = mostraErrori ? verificaValidita() : {};
 
-    const errori = verificaValidita();
+        return (
+            <div className="background-white border rounded padding-1 shadow flex-column gap-2 shadow-hover">
 
-    function apriModifica() {
-        setDatiModificati(seminario);
-        setMostraErrori(false);
-        setInModifica(true);
-    }
+                <div className="flex-align-center flex-between column-phone reverse">
+                    <div className="flex-column gap-05">
+                        <h2 className="color-granato">{seminario.titolo}</h2>
+                        <p className="color-grey">{seminario.dipartimento}</p>
+                    </div>
 
-    function salvaModifiche() {
-        setMostraErrori(true);
-
-        if (Object.keys(errori).length > 0) {
-            return;
-        }
-
-        onModifica(datiModificati);
-        setInModifica(false);
-    }
-
-    function annullaModifiche() {
-        setDatiModificati(seminario);
-        setMostraErrori(false);
-        setInModifica(false);
-    }
-
-    return (
-        <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
-
-            <div className="flex-between flex-align-center column-phone reverse">
-                <div className="flex-column gap-05 ">
-                    <h2 className="color-granato">{seminario.titolo}</h2>
-                    <p className="color-grey">{seminario.dipartimento}</p>
-                </div>
-
-                {mostraSelezione ? (
-                    <input
-                        type="checkbox"
-                        className="background-white rounded-circle pointer seleziona-tutti"
-                        checked={selezionato && confermabile}
-                        onChange={onSeleziona}
-                        disabled={!confermabile}
-                        aria-label={`Seleziona ${seminario.titolo}`}
-                    />
-                ) : (
-                    <span className="background-cream color-granato width-fit height-fit padding-03-1 rounded-20 flex gap-05 flex-align-center">
+                    <span className="background-cream color-granato width-fit padding-03-1 rounded-20 flex gap-05 flex-align-center">
                         <i className="fa-solid fa-list-check"></i>
                         Da confermare
                     </span>
-                )}
-            </div>
-
-            {inModifica ? (
-                <FormPrenotazione
-                    disponibilita={disponibilitaDisponibili}
-                    durata={seminario.durata}
-                    dataSelezionata={datiModificati.data}
-                    fasciaSelezionata={datiModificati.oraInizio}
-                    numeroStudenti={datiModificati.numeroStudenti}
-                    modalita={seminario.modalitaDisponibili}
-                    modalitaSelezionata={datiModificati.modalita}
-                    errori={mostraErrori ? errori : {}}
-                    onChangeData={data => {
-                        setDatiModificati(precedenti => ({
-                            ...precedenti,
-                            data,
-                            oraInizio: ""
-                        }));
-                    }}
-                    onChangeFascia={oraInizio =>
-                        aggiornaCampo("oraInizio", oraInizio)
-                    }
-                    onChangeStudenti={numeroStudenti =>
-                        aggiornaCampo(
-                            "numeroStudenti",
-                            numeroStudenti === "" ? "" : Number(numeroStudenti)
-                        )
-                    }
-                    onChangeModalita={valore =>
-                        aggiornaCampo("modalita", valore)
-                    }
-                />
-            ) : (
-                <div className="grid-2">
-                    <div>
-                        <p className="info-label">Data</p>
-                        <p className="info-value">
-                            {formattaData(seminario.data)}
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="info-label">Fascia oraria</p>
-                        <p className="info-value">
-                            {seminario.oraInizio} - {calcolaOraFine(
-                                seminario.oraInizio,
-                                seminario.durata
-                            )}
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="info-label">Numero di studenti</p>
-                        <p className="info-value">
-                            {seminario.numeroStudenti}
-                        </p>
-                    </div>
-
-                    <div>
-                        <p className="info-label">Modalità</p>
-                        <p className="info-value">{seminario.modalita}</p>
-                    </div>
                 </div>
-            )}
 
-            {sovrapposizione && !inModifica && (
-                <p className="color-red">
-                    Non puoi confermare questa prenotazione perché nello stesso orario hai già
-                    "{sovrapposizione.titolo}". Modificala scegliendo un'altra fascia oppure rimuovila.
-                </p>
-            )}
+                {storicoDateProposte.length > 0 && (
+                    <div className="flex-column gap-1">
+                        <div className="grid-3 flex-align-center none">
+                            <p className="info-value">Giorno proposto</p>
+                            <p className="info-value">Fascia oraria</p>
+                            <p className="info-value">Stato</p>
+                        </div>
 
-            {!rispettaIlPreavviso && !inModifica && (
-                <p className="color-red">
-                    Non è più possibile confermare questa prenotazione: va confermata almeno {giorniPreavviso()} giorni
-                    prima del seminario. Modificala scegliendo un'altra data oppure rimuovila.
-                </p>
-            )}
+                        <div className="flex-column gap-1">
+                            {storicoDateProposte.map(proposta => (
+                                <div
+                                    key={proposta.id}
+                                    className="grid-3 border-top flex-align-center"
+                                >
+                                    <span
+                                        className="info-label span-flex-between"
+                                        data-label="Giorno proposto"
+                                    >
+                                        {formattaData(proposta.data)}
+                                    </span>
 
-            <div className="flex-end width-100 flex-align-center border-top">
-                <div className="width-fit flex gap-1">
-                    {inModifica ? (
-                        <>
-                            <Pulsante testo="Salva" onClick={salvaModifiche} />
-                            <Pulsante testo="Annulla" onClick={annullaModifiche} />
-                        </>
-                    ) : (
-                        <>
-                            <Pulsante testo="Modifica" onClick={apriModifica} />
-                            <Pulsante testo="Rimuovi" onClick={onRimuovi} />
-                        </>
+                                    <span
+                                        className="info-label span-flex-between"
+                                        data-label="Fascia oraria"
+                                    >
+                                        {proposta.oraInizio} - {calcolaOraFine(
+                                            proposta.oraInizio,
+                                            seminario.durata
+                                        )}
+                                    </span>
+
+                                    <span
+                                        className="info-label span-flex-between"
+                                        data-label="Stato"
+                                    >
+                                        {proposta.stato}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <GestioneDisponibilita
+                    dateProposte={datiProposta.dateProposte}
+                    durata={seminario.durata}
+                    storicoDateProposte={storicoDateProposte}
+                    setDateProposte={aggiornaDateProposte}
+                    errori={errori}
+                />
+
+                {mostraErrori && errori.dateProposte && (
+                    <p className="color-red">{errori.dateProposte}</p>
+                )}
+
+                <div className="flex-column gap-05">
+                    <label htmlFor={`studenti_${seminario.id}`}>
+                        Numero di studenti <span className="color-red">*</span>
+                    </label>
+
+                    <input
+                        id={`studenti_${seminario.id}`}
+                        type="number"
+                        min="1"
+                        max={MAX_STUDENTI}
+                        value={datiProposta.numeroStudenti}
+                        onChange={event =>
+                            aggiornaCampo(
+                                "numeroStudenti",
+                                event.target.value === ""
+                                    ? ""
+                                    : Number(event.target.value)
+                            )
+                        }
+                        className="border rounded padding-05-1"
+                    />
+
+                    {mostraErrori && errori.numeroStudenti && (
+                        <p className="color-red">{errori.numeroStudenti}</p>
                     )}
                 </div>
+
+                {modalitaDisponibili.length > 1 && (
+                    <div className="flex-column gap-05">
+                        <label htmlFor={`modalita_${seminario.id}`}>
+                            Modalità <span className="color-red">*</span>
+                        </label>
+
+                        <select
+                            id={`modalita_${seminario.id}`}
+                            value={datiProposta.modalita}
+                            onChange={event =>
+                                aggiornaCampo("modalita", event.target.value)
+                            }
+                            className="border rounded padding-05-1"
+                        >
+                            <option value="">Seleziona una modalità</option>
+
+                            {modalitaDisponibili.map(modalita => (
+                                <option key={modalita} value={modalita}>
+                                    {modalita}
+                                </option>
+                            ))}
+                        </select>
+
+                        {mostraErrori && errori.modalita && (
+                            <p className="color-red">{errori.modalita}</p>
+                        )}
+                    </div>
+                )}
+
+                <div className="flex-end width-100 flex-align-center border-top">
+                    <div className="width-fit flex gap-1">
+                        <Pulsante
+                            testo="Invia proposta"
+                            onClick={inviaProposta}
+                        />
+
+                        <Pulsante
+                            testo="Rimuovi"
+                            onClick={onRimuovi}
+                        />
+                    </div>
+                </div>
+
             </div>
+        );
+    }
 
-        </div>
-    );
-}
-
-export default CardPrenotazioneCarrello;
+    export default CardPrenotazioneCarrello;

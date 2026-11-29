@@ -25,8 +25,7 @@ function AggiungiSeminario() {
         modalita: ["In presenza"],
         anni: [],
         limite_prenotazioni: "",
-        video: null,
-        disponibilita: []
+        video: null
     });
 
     useEffect(() => {
@@ -63,7 +62,7 @@ function AggiungiSeminario() {
                 dipartimenti={dipartimenti}
                 onSubmit={aggiungiSeminario}
                 testoPulsante="Aggiungi seminario"
-                onClickAnnulla={() => navigate("/miei-seminari")}
+                onClickAnnulla={() => navigate("/docente/prenotazioni")}
             />
 
         </div>

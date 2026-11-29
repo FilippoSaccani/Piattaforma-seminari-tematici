@@ -5,9 +5,18 @@ import { disdettaPossibile, giorniTermineDisdetta } from "../utils/disponibilita
 import FormRecensione from "./FormRecensione";
 import Pulsante from "./Pulsante";
 
-function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
+function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente }) {
     const svolta = prenotazione.stato === "Concluso";
-    const disdicibile = disdettaPossibile(prenotazione.data, prenotazione.oraInizio);
+
+    const dataAccettata = prenotazione.dateProposte?.find(
+        proposta => proposta.id === prenotazione.idDataAccettata
+    );
+
+    const dataPrenotazione = dataAccettata?.data ?? prenotazione.data;
+    const oraInizio = dataAccettata?.oraInizio ?? prenotazione.oraInizio;
+
+    const disdicibile = prenotazione.stato === "Prenotato" &&
+        disdettaPossibile(dataPrenotazione, oraInizio);
 
     const [mostraFormRecensione, setMostraFormRecensione] = useState(false);
     const [mostraRecensione, setMostraRecensione] = useState(false);
@@ -47,7 +56,9 @@ function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
                             </div>
 
                             <div>
-                                <p className="info-label">La tua recensione</p>
+                                <p className="info-label">
+                                    {utente === "Docente" ? "Recensione della scuola" : "La tua recensione"}
+                                </p>
                                 <p className="info-value">
                                     {prenotazione.recensione.testo}
                                 </p>
@@ -76,35 +87,59 @@ function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
                             ) : (
                                 <>
                                     <i className="fa-regular fa-hourglass"></i>
-                                    Da svolgere
+                                    Prenotato
                                 </>
                             )}
                         </span>
                     </div>
 
                     <div className="grid-2">
+                        {utente === "Docente" ? (
+                            <>
+                                <div>
+                                    <p className="info-label">Scuola</p>
+                                    <p className="info-value">{prenotazione.scuola}</p>
+                                </div>
+
+                                <div>
+                                    <p className="info-label">Indirizzo</p>
+                                    <p className="info-value">{prenotazione.indirizzoScuola}</p>
+                                </div>
+
+                                <div>
+                                    <p className="info-label">Email scuola</p>
+                                    <p className="info-value">{prenotazione.emailScuola}</p>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div>
+                                    <p className="info-label">Docente</p>
+                                    <p className="info-value">{prenotazione.docente}</p>
+                                </div>
+
+                                <div>
+                                    <p className="info-label">Email docente</p>
+                                    <p className="info-value">{prenotazione.email}</p>
+                                </div>
+                            </>
+                        )}
+
                         <div>
                             <p className="info-label">Data</p>
-                            <p className="info-value">
-                                {formattaData(prenotazione.data)}
-                            </p>
+                            <p className="info-value">{formattaData(dataPrenotazione)}</p>
                         </div>
 
                         <div>
                             <p className="info-label">Fascia oraria</p>
                             <p className="info-value">
-                                {prenotazione.oraInizio} - {calcolaOraFine(
-                                    prenotazione.oraInizio,
-                                    prenotazione.durata
-                                )}
+                                {oraInizio} - {calcolaOraFine(oraInizio, prenotazione.durata)}
                             </p>
                         </div>
 
                         <div>
                             <p className="info-label">Numero di studenti</p>
-                            <p className="info-value">
-                                {prenotazione.numeroStudenti}
-                            </p>
+                            <p className="info-value">{prenotazione.numeroStudenti}</p>
                         </div>
 
                         <div>
@@ -113,7 +148,7 @@ function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
                         </div>
                     </div>
 
-                    {!svolta && !disdicibile && (
+                    { prenotazione.stato === "Prenotato" && !disdicibile && (
                         <p className="info-label">
                             Non è più possibile disdire: la disdetta va fatta almeno {giorniTermineDisdetta()} giorni
                             prima del seminario.
@@ -123,10 +158,17 @@ function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
                     <div className="flex-end width-100 flex-align-center border-top">
                         {svolta ? (
                             prenotazione.recensione ? (
-                                <Pulsante testo="Visualizza recensione" onClick={() => setMostraRecensione(true)} />
-                            ) : (
-                                <Pulsante testo="Lascia recensione" onClick={() => setMostraFormRecensione(true)} />
-                            )
+                                <Pulsante
+                                    testo="Visualizza recensione"
+                                    onClick={() => setMostraRecensione(true)}
+                                    disabled={!prenotazione.recensione}
+                                />
+                            ) : utente !== "Docente" ? (
+                                <Pulsante
+                                    testo="Lascia recensione"
+                                    onClick={() => setMostraFormRecensione(true)}
+                                />
+                            ) : null
                         ) : (
                             <Pulsante
                                 testo="Disdici prenotazione"
@@ -142,4 +184,4 @@ function CardPrenotazioneScuola({ prenotazione, onDisdici, onRecensisci }) {
     );
 }
 
-export default CardPrenotazioneScuola;
+export default CardPrenotazioneStorico;

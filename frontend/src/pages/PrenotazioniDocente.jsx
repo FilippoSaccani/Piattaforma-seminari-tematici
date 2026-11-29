@@ -1,0 +1,227 @@
+
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams, useOutletContext } from "react-router-dom";
+
+import carrello_vuoto from "../assets/carrello_vuoto.png";
+
+import api from "../services/api";
+import { disdettaPossibile } from "../utils/disponibilita";
+
+import StatoVuoto from "../components/StatoVuoto";
+import BarraRicerca from "../components/BarraRicerca";
+import Filtro from "../components/Filtro";
+import Titolo from "../components/Titolo";
+import Riepilogo from "../components/Riepilogo";
+import Pulsante from "../components/Pulsante";
+import PopupConferma from "../components/PopupConferma";
+import CardPrenotazioneStorico from "../components/CardPrenotazioneStorico";
+import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
+
+function PrenotazioniDocente() {
+    const { utente } = useOutletContext();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+
+    const [prenotazioni, setPrenotazioni] = useState([]);
+    const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
+    const [testoRicerca, setTestoRicerca] = useState("");
+    const [mediaRecensioni, setMediaRecensioni] = useState(0);
+
+    const [statoSelezionato, setStatoSelezionato] = useState(
+        searchParams.get("stato") || ""
+    );
+
+    const [prenotazioneDaDisdire, setPrenotazioneDaDisdire] = useState(null);
+
+    useEffect(() => {
+        api.get("/prenotazioni-docente").then(risposta => {
+            setPrenotazioni(risposta.data);
+        });
+
+        api.get("/stati-prenotazioni").then(risposta => {
+            setStatiPrenotazioni(risposta.data);
+        });
+
+        api.get("/miei-seminari").then(risposta => {
+            const seminari = risposta.data;
+
+            const numeroRecensioni = seminari.reduce(
+                (totale, seminario) => totale + seminario.numeroRecensioni,
+                0
+            );
+
+            const sommaVoti = seminari.reduce(
+                (totale, seminario) =>
+                    totale + seminario.mediaRecensioni * seminario.numeroRecensioni,
+                0
+            );
+
+            setMediaRecensioni(
+                numeroRecensioni > 0
+                    ? sommaVoti / numeroRecensioni
+                    : 0
+            );
+        });
+    }, []);
+
+    const numeroPrenotazioni = prenotazioni.length;
+
+    const numeroConclusi = prenotazioni.filter(
+        prenotazione => prenotazione.stato === "Concluso"
+    ).length;
+
+    const riepiloghi = [
+        { numero: numeroPrenotazioni, testo: "Prenotazioni totali" },
+        { numero: numeroConclusi, testo: "Prenotazioni concluse" },
+        {
+            numero: `${mediaRecensioni.toFixed(1).replace(".", ",")}/5`,
+            testo: "Media recensioni",
+            icona: "fa-solid fa-star"
+        }
+    ];
+
+    const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
+        const corrispondeStato =
+            statoSelezionato === "" ||
+            prenotazione.stato === statoSelezionato;
+
+        const corrispondeRicerca =
+            prenotazione.titolo.toLowerCase().includes(
+                testoRicerca.trim().toLowerCase()
+            );
+
+        return corrispondeStato && corrispondeRicerca;
+    });
+
+    const accettaData = (prenotazione, proposta) => {
+    // TODO: chiamare l'API per accettare la data proposta.
+
+        setStatoSelezionato("Prenotato");
+    };
+
+    const rifiutaTutte = (prenotazione) => {
+        // TODO: chiamare l'API per rifiutare tutte le date proposte.
+
+        setPrenotazioni(precedenti =>
+            precedenti.filter(elemento => elemento.id !== prenotazione.id)
+        );
+
+        setStatoSelezionato("In attesa di conferma");
+    };
+
+    function disdiciPrenotazione(prenotazione) {
+        setPrenotazioneDaDisdire(prenotazione);
+    }
+
+    function confermaDisdetta() {
+        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
+            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
+        );
+
+        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
+        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
+
+        if (!disdettaPossibile(data, oraInizio)) {
+            setPrenotazioneDaDisdire(null);
+            return;
+        }
+
+        setPrenotazioni(precedenti =>
+            precedenti.filter(p => p.id !== prenotazioneDaDisdire.id)
+        );
+
+        setPrenotazioneDaDisdire(null);
+
+        // TODO: chiamare l'API per disdire la prenotazione.
+    }
+
+    return (
+        <div className="page-content flex-column gap-2">
+            <Titolo
+                titolo="Prenotazioni ricevute"
+                sottotitolo="Consulta le prenotazioni ricevute dalle scuole e tieni traccia delle attività svolte."
+            />
+
+            <Pulsante
+                testo="Aggiungi seminario"
+                icona="fa-solid fa-plus"
+                onClick={() => navigate("/aggiungi-seminario")}
+            />
+
+            {prenotazioni.length === 0 ? (
+                <StatoVuoto
+                    titolo="Nessuna prenotazione ricevuta"
+                    descrizione="Quando una scuola prenoterà uno dei tuoi seminari, potrai gestire la prenotazione da questa sezione."
+                    immagine={carrello_vuoto}
+                />
+            ) : (
+                <>
+                    <Riepilogo riepiloghi={riepiloghi} classe="grid-3 width-100" />
+
+                    <div className="flex gap-1 width-100 column-phone">
+                        <BarraRicerca
+                            placeholder="Cerca le prenotazioni..."
+                            value={testoRicerca}
+                            onChange={setTestoRicerca}
+                        />
+
+                        <Filtro
+                            opzioni={statiPrenotazioni}
+                            opzioneSelezionata={
+                                statoSelezionato === "Prenotato" ? "Prenotati" :
+                                statoSelezionato === "Concluso" ? "Conclusi" :
+                                statoSelezionato
+                            }
+                            onChange={stato => setStatoSelezionato(
+                                stato === "Prenotati" ? "Prenotato" :
+                                stato === "Conclusi" ? "Concluso" :
+                                stato
+                            )}
+                            testoPredefinito="Tutte le prenotazioni"
+                        />
+                    </div>
+
+                    <div className="width-100 flex-column gap-1">
+                        {prenotazioniFiltrate.length === 0 ? (
+                            <p className="color-grey">
+                                Nessuna prenotazione trovata.
+                            </p>
+                        ) : (
+                            prenotazioniFiltrate.map(prenotazione => (
+                                prenotazione.stato === "In attesa di conferma" ? (
+                                    <CardPrenotazioneAttesa
+                                        key={prenotazione.id}
+                                        prenotazione={prenotazione}
+                                        onAccetta={accettaData}
+                                        onRifiutaTutte={rifiutaTutte}
+                                        utente={utente}
+                                    />
+                                ) : prenotazione.stato === "Prenotato" ||
+                                prenotazione.stato === "Concluso" ? (
+                                    <CardPrenotazioneStorico
+                                        key={prenotazione.id}
+                                        prenotazione={prenotazione}
+                                        onDisdici={disdiciPrenotazione}
+                                        utente={utente}
+                                    />
+                                ) : null
+                            ))
+                        )}
+                    </div>
+                </>
+            )}
+
+            {prenotazioneDaDisdire && (
+                <PopupConferma
+                    titolo="Conferma disdetta"
+                    messaggio={`Vuoi davvero disdire la prenotazione di "${prenotazioneDaDisdire.titolo}"?`}
+                    testoConferma="Disdici"
+                    onConferma={confermaDisdetta}
+                    onAnnulla={() => setPrenotazioneDaDisdire(null)}
+                />
+            )}
+        </div>
+    );
+}
+
+export default PrenotazioniDocente;

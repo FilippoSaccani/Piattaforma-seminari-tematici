@@ -4,12 +4,12 @@ import logo from "../assets/logo.png";
 const linkUtenti = {
     Scuola: [
         { nome: "Home", icona: "fa-house", href: "/" },
-        { nome: "Prenotazioni", icona: "fa-calendar-check", href: "/prenotazioni" }
+        { nome: "Prenotazioni", icona: "fa-file-lines", href: "/scuola/prenotazioni" }
     ],
 
     Docente: [
         { nome: "Home", icona: "fa-house", href: "/" },
-        { nome: "I miei seminari", icona: "fa-file-lines", href: "/miei-seminari" },
+        { nome: "Prenotazioni", icona: "fa-file-lines", href: "/docente/prenotazioni" },
         { nome: "Statistiche", icona: "fa-chart-line", href: "/docente/statistiche" }
     ],
 

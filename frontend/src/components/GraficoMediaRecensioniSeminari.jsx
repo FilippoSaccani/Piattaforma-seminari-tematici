@@ -120,8 +120,8 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, ca
 
     return (
         <>   
-            <div className="flex-align-center gap-1 column">
-                <div className="flex-align-center gap-1 column-phone width-100">
+            <div className="flex-align-center gap-1 column width-100">
+                <div className="flex-align-center gap-1 column-phone">
                     <Filtro
                         opzioni={anni}
                         opzioneSelezionata={annoSelezionato}

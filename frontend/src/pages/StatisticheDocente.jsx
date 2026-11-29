@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 
 import api from "../services/api";
+import nessunaStatistica from "../assets/nessuna_statistica_disponibile.png";
 import { annoAccademicoCorrente } from "../utils/date";
 import { calcolaMediaRecensioni, contaPrenotazioni, valoriDistinti } from "../utils/statistiche";
 
 import Titolo from "../components/Titolo";
 import Riepilogo from "../components/Riepilogo";
 import GraficoStatoPrenotazioni from "../components/GraficoStatoPrenotazioni";
-import GraficoRecensioniAnnue from "../components/GraficoRecensioniAnnue";
 import GraficoMediaRecensioniSeminari from "../components/GraficoMediaRecensioniSeminari";
 import GraficoInteressiScuole from "../components/GraficoInteressiScuole";
 import ProposteScuole from "../components/ProposteScuole";
+import StatoVuoto from "../components/StatoVuoto";
 
 function StatisticheDocente() {
     const [proposte, setProposte] = useState([]);
@@ -48,6 +49,23 @@ function StatisticheDocente() {
 
     if (!statistiche) {
         return null;
+    }
+
+    if (seminari.length === 0) {
+        return (
+            <div className="page-content flex-column gap-2">
+                <Titolo
+                    titolo="Statistiche"
+                    sottotitolo="Monitora l'attività dei tuoi seminari e consulta il gradimento delle scuole."
+                />
+
+                <StatoVuoto
+                    immagine={nessunaStatistica}
+                    titolo="Nessun seminario disponibile"
+                    descrizione="Pubblica il tuo primo seminario per iniziare a consultare le statistiche."
+                />
+            </div>
+        );
     }
 
     const { totali, prenotazioniAnnoCorrente } = statistiche;
@@ -103,13 +121,6 @@ function StatisticheDocente() {
                         disdette={prenotazioniAnnoCorrente.disdette}
                     />
                 </div>
-
-                <GraficoRecensioniAnnue
-                    seminari={seminari}
-                    recensioni={recensioni}
-                    dipartimenti={dipartimenti}
-                    categorie={categorie}
-                />
 
                 <div className="background-white border rounded padding-1 shadow flex-column gap-1">
                     <h3>Media recensioni per seminario</h3>

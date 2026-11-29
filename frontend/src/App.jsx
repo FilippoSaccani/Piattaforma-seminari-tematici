@@ -7,8 +7,8 @@ import { salvaImpostazioni } from "./utils/disponibilita";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import DettagliSeminario from "./pages/DettagliSeminario";
-import Prenotazioni from "./pages/Prenotazioni";
-import IMieiSeminari from "./pages/IMieiSeminari";
+import PrenotazioniScuola from "./pages/PrenotazioniScuola";
+import PrenotazioniDocente from "./pages/PrenotazioniDocente";
 import AggiungiSeminario from "./pages/AggiungiSeminario";
 import ModificaSeminario from "./pages/ModificaSeminario";
 import StatisticheDocente from "./pages/StatisticheDocente";
@@ -52,19 +52,19 @@ function App() {
                     <Route path="/dettagli-seminario/:id" element={<DettagliSeminario />} />
 
                     <Route
-                        path="/prenotazioni"
+                        path="/scuola/prenotazioni"
                         element={
                             haAccesso(utente, ["Scuola"])
-                                ? <Prenotazioni />
+                                ? <PrenotazioniScuola />
                                 : <Navigate to="/" replace />
                         }
                     />
 
                     <Route
-                        path="/miei-seminari"
+                        path="/docente/prenotazioni"
                         element={
                             haAccesso(utente, ["Docente"])
-                                ? <IMieiSeminari />
+                                ? <PrenotazioniDocente />
                                 : <Navigate to="/" replace />
                         }
                     />

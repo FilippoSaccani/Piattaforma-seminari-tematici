@@ -30,7 +30,8 @@ UTENTE_DOCENTE = {
 UTENTE_SCUOLA = {
     "ruolo": "Scuola",
     "nome": "Liceo Scientifico Aldo Moro",
-    "indirizzo": "Via XX Settembre 5, Reggio Emilia"
+    "indirizzo": "Via XX Settembre 5, Reggio Emilia",
+    "email": "liceo.aldo.moro@gmail.com"
 }
 
 UTENTE_ADMIN = {
@@ -39,16 +40,37 @@ UTENTE_ADMIN = {
 
 UTENTE = UTENTE_DOCENTE
 
-# Utenti tra cui si può scegliere nel prototipo con il selettore del ruolo
 UTENTI = {
     "Docente": UTENTE_DOCENTE,
     "Scuola": UTENTE_SCUOLA,
     "Admin": UTENTE_ADMIN
 }
 
+SCUOLE = [
+    {
+        "nome": "Liceo Scientifico Aldo Moro",
+        "indirizzo": "Via XX Settembre 5, Reggio Emilia",
+        "email": "liceo.aldo.moro@gmail.com"
+    },
+    {
+        "nome": "Istituto Tecnico Einaudi",
+        "indirizzo": "Via G. Verdi 12, Reggio Emilia",
+        "email": "segreteria.einaudi@example.com"
+    },
+    {
+        "nome": "Istituto Tecnico Fermi",
+        "indirizzo": "Via G. Galilei 8, Modena",
+        "email": "segreteria.fermi@example.com"
+    },
+    {
+        "nome": "Istituto Tecnico Blaise Pascal",
+        "indirizzo": "Via Makallè 15, Reggio Emilia",
+        "email": "segreteria.pascal@example.com"
+    }
+]
+
 
 # Valori fissi
-
 CATEGORIE = [
     "Scienze e Ingegneria",
     "Medicina e Vita",
@@ -67,16 +89,12 @@ DIPARTIMENTI = [
     "Educazione e Scienze Umane"
 ]
 
-STATI_SEMINARI = [
-    "Pubblicato",
-    "Prenotato",
-    "Concluso"
-]
-
 STATI_PRENOTAZIONI = [
     "Da confermare",
-    "Da svolgere",
-    "Concluso"
+    "In attesa di conferma",
+    "Prenotato",
+    "Concluso",
+    "Disdetto"
 ]
 
 MODALITA_SEMINARIO = [
@@ -112,12 +130,8 @@ def prenotazione(id_prenotazione, scuola, numero_studenti, modalita="In presenza
     }
 
 
-# Video di esempio: il file non esiste ancora, serve solo a mostrare nel prototipo
-# il riquadro del trailer nel dettaglio del seminario
 VIDEO_ESEMPIO = "/video/esempio.mp4"
 
-# Catalogo dei seminari.
-# Docente, recensioni, media e stato vengono aggiunti dagli endpoint.
 
 SEMINARI = [
     {
@@ -470,13 +484,7 @@ RECENSIONI = [
     {"id": 4, "idSeminario": 1, "scuola": "Istituto Tecnico Fermi", "voto": 4, "data": "2026-04-22",
      "testo": "Bel seminario, forse un po' lungo per le classi terze."},
 
-    # Robotica
-    {"id": 5, "idSeminario": 2, "scuola": "Istituto Tecnico Einaudi", "voto": 4, "data": "2025-02-18",
-     "testo": "Le dimostrazioni con i robot hanno catturato l'attenzione di tutta la classe."},
-    {"id": 6, "idSeminario": 2, "scuola": "Liceo Scientifico Aldo Moro", "voto": 5, "data": "2025-10-21",
-     "testo": "Ottimo equilibrio tra teoria e pratica."},
-    {"id": 7, "idSeminario": 2, "scuola": "Liceo Classico Ariosto", "voto": 4, "data": "2026-05-11",
-     "testo": "Interessante anche per studenti senza basi tecniche."},
+    
 
     # Sicurezza informatica
     {"id": 8, "idSeminario": 3, "scuola": "Istituto Professionale Galvani", "voto": 5, "data": "2025-04-03",
@@ -520,11 +528,281 @@ RECENSIONI = [
 ]
 
 
-# Carrello della scuola collegata: prenotazioni ancora da confermare
-CARRELLO = [
-    {"id": 101, "idSeminario": 9, "data": "2026-12-16", "oraInizio": "10:00", "numeroStudenti": 25, "modalita": "In presenza"},
-    {"id": 102, "idSeminario": 12, "data": "2027-01-20", "oraInizio": "09:00", "numeroStudenti": 22, "modalita": "In presenza"},
-    {"id": 103, "idSeminario": 8, "data": "2026-12-03", "oraInizio": "14:00", "numeroStudenti": 20, "modalita": "A distanza"}
+PRENOTAZIONI = [
+    # Richieste da completare: la scuola deve ancora proporre le date
+    {
+        "id": 101,
+        "idSeminario": 2,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 25,
+        "modalita": "In presenza",
+        "stato": "Da confermare",
+        "dateProposte": [
+            {
+                "id": 1,
+                "data": "2027-01-15",
+                "oraInizio": "09:00",
+                "stato": "Rifiutata"
+            },
+            {
+                "id": 2,
+                "data": "2027-01-19",
+                "oraInizio": "10:00",
+                "stato": "Rifiutata"
+            },
+            {
+                "id": 3,
+                "data": "2027-01-21",
+                "oraInizio": "14:00",
+                "stato": "Rifiutata"
+            }
+        ],
+        "idDataAccettata": None,
+        "dataCreazione": "2026-11-28"
+    },
+    {
+        "id": 102,
+        "idSeminario": 3,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 22,
+        "modalita": "In presenza",
+        "stato": "Da confermare",
+        "dateProposte": [],
+        "idDataAccettata": None,
+        "dataCreazione": "2026-11-28"
+    },
+    {
+        "id": 103,
+        "idSeminario": 4,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 20,
+        "modalita": "A distanza",
+        "stato": "Da confermare",
+        "dateProposte": [],
+        "idDataAccettata": None,
+        "dataCreazione": "2026-11-28"
+    },
+
+    # Richiesta in attesa di conferma del docente
+    {
+        "id": 1,
+        "idSeminario": 1,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 25,
+        "modalita": "In presenza",
+        "stato": "In attesa di conferma",
+        "dateProposte": [
+            {"id": 1, "data": "2027-01-15", "oraInizio": "09:00", "stato": "In attesa"},
+            {"id": 2, "data": "2027-01-19", "oraInizio": "10:00", "stato": "In attesa"},
+            {"id": 3, "data": "2027-01-21", "oraInizio": "14:00", "stato": "In attesa"}
+        ],
+        "idDataAccettata": None,
+        "dataCreazione": "2026-11-28"
+    },
+
+    # Prenotazioni storiche
+
+    # Intelligenza artificiale
+    {
+        "id": 201,
+        "idSeminario": 1,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 25,
+        "modalita": "In presenza",
+        "stato": "Prenotato",
+        "dateProposte": [
+            {"id": 1, "data": "2026-12-15", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 202,
+        "idSeminario": 1,
+        "scuola": "Istituto Tecnico Blaise Pascal",
+        "numeroStudenti": 20,
+        "modalita": "In presenza",
+        "stato": "Disdetto",
+        "dateProposte": [
+            {"id": 1, "data": "2026-12-17", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Sicurezza informatica
+    {
+        "id": 203,
+        "idSeminario": 3,
+        "scuola": "Istituto Tecnico Einaudi",
+        "numeroStudenti": 24,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-11-10", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 204,
+        "idSeminario": 3,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 20,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-11-10", "oraInizio": "14:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Introduzione alla programmazione
+    {
+        "id": 205,
+        "idSeminario": 4,
+        "scuola": "Istituto Tecnico Fermi",
+        "numeroStudenti": 25,
+        "modalita": "A distanza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-10-14", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Sostenibilità e cambiamento climatico
+    {
+        "id": 206,
+        "idSeminario": 5,
+        "scuola": "Liceo delle Scienze Applicate",
+        "numeroStudenti": 22,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-10-16", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 207,
+        "idSeminario": 5,
+        "scuola": "Liceo Classico Ariosto",
+        "numeroStudenti": 28,
+        "modalita": "In presenza",
+        "stato": "Prenotato",
+        "dateProposte": [
+            {"id": 1, "data": "2026-12-10", "oraInizio": "14:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Il mondo dei quanti
+    {
+        "id": 208,
+        "idSeminario": 7,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 22,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-10-20", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Biotecnologie e DNA
+    {
+        "id": 209,
+        "idSeminario": 9,
+        "scuola": "Istituto Professionale Galvani",
+        "numeroStudenti": 18,
+        "modalita": "In presenza",
+        "stato": "Prenotato",
+        "dateProposte": [
+            {"id": 1, "data": "2026-12-16", "oraInizio": "14:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Economia e risparmio
+    {
+        "id": 210,
+        "idSeminario": 10,
+        "scuola": "Istituto Tecnico Blaise Pascal",
+        "numeroStudenti": 30,
+        "modalita": "A distanza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-09-29", "oraInizio": "11:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+    {
+        "id": 211,
+        "idSeminario": 10,
+        "scuola": "Liceo Classico Ariosto",
+        "numeroStudenti": 26,
+        "modalita": "A distanza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-11-12", "oraInizio": "11:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Primo soccorso e salute
+    {
+        "id": 212,
+        "idSeminario": 13,
+        "scuola": "Liceo delle Scienze Applicate",
+        "numeroStudenti": 24,
+        "modalita": "In presenza",
+        "stato": "Concluso",
+        "dateProposte": [
+            {"id": 1, "data": "2026-11-03", "oraInizio": "10:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Educazione digitale e social media
+    {
+        "id": 213,
+        "idSeminario": 14,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "numeroStudenti": 27,
+        "modalita": "A distanza",
+        "stato": "Prenotato",
+        "dateProposte": [
+            {"id": 1, "data": "2026-12-11", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    },
+
+    # Energie rinnovabili
+    {
+        "id": 214,
+        "idSeminario": 15,
+        "scuola": "Istituto Tecnico Fermi",
+        "numeroStudenti": 23,
+        "modalita": "In presenza",
+        "stato": "Prenotato",
+        "dateProposte": [
+            {"id": 1, "data": "2027-01-14", "oraInizio": "09:00", "stato": "Accettata"}
+        ],
+        "idDataAccettata": 1,
+        "dataCreazione": None
+    }
 ]
 
 
@@ -550,34 +828,6 @@ def calcola_fine(data, ora_inizio, durata):
     inizio = datetime.strptime(f"{data} {ora_inizio}", "%Y-%m-%d %H:%M")
     return inizio + timedelta(minutes=durata)
 
-
-def calcola_stato_seminario(seminario, adesso):
-    ha_prenotazioni_future = False
-    ha_disponibilita_future = False
-
-    for disponibilita in seminario["disponibilita"]:
-        for fascia_oraria in disponibilita["fasceOrarie"]:
-            fine = calcola_fine(disponibilita["data"], fascia_oraria["oraInizio"], seminario["durata"])
-
-            # Una prenotazione disdetta libera la fascia
-            prenotazione_fascia = fascia_oraria["prenotazione"]
-            occupata = prenotazione_fascia is not None and not prenotazione_fascia.get("disdetta", False)
-
-            if fine > adesso:
-                if occupata:
-                    ha_prenotazioni_future = True
-                else:
-                    ha_disponibilita_future = True
-
-    if ha_prenotazioni_future:
-        return "Prenotato"
-
-    if ha_disponibilita_future:
-        return "Pubblicato"
-
-    return "Concluso"
-
-
 def trova_seminario(id_seminario):
     return next((s for s in SEMINARI if s["id"] == id_seminario), None)
 
@@ -591,6 +841,8 @@ def recensioni_seminario(id_seminario):
 
 
 # Aggiunge al seminario i dati calcolati: docente, recensioni, media e stato
+
+# Aggiunge al seminario i dati calcolati: docente e recensioni
 def componi_seminario(seminario, adesso):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
@@ -602,8 +854,7 @@ def componi_seminario(seminario, adesso):
         "email": docente["email"],
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
-        "recensioni": recensioni,
-        "stato": calcola_stato_seminario(seminario, adesso)
+        "recensioni": recensioni
     }
 
 
@@ -619,71 +870,159 @@ def riassumi_seminario(seminario, adesso):
         "dipartimento": completo["dipartimento"],
         "mediaRecensioni": completo["mediaRecensioni"],
         "numeroRecensioni": completo["numeroRecensioni"],
-        "stato": completo["stato"],
         "idDocente": seminario["idDocente"],
-        "docente": trova_docente(seminario["idDocente"])["nome"],
+        "docente": completo["docente"]
     }
 
 
+
 # Prenotazioni della scuola collegata: quelle nel carrello e quelle già confermate
+# Prenotazioni della scuola collegata
 def prenotazioni_scuola(scuola, adesso):
     risultato = []
 
-    for elemento in CARRELLO:
+    for elemento in PRENOTAZIONI:
+        # Esclude le prenotazioni di altre scuole e quelle disdette
+        if elemento["scuola"] != scuola or elemento["stato"] == "Disdetto":
+            continue
+
         seminario = trova_seminario(elemento["idSeminario"])
+
+        if seminario is None:
+            continue
+
+        docente = trova_docente(seminario["idDocente"])
+
+        # Recupera la data eventualmente accettata dal docente
+        data_accettata = None
+
+        if elemento["idDataAccettata"] is not None:
+            data_accettata = next(
+                (
+                    data for data in elemento["dateProposte"]
+                    if data["id"] == elemento["idDataAccettata"]
+                ),
+                None
+            )
+
+        # Recupera l'eventuale recensione della scuola
+        recensione = None
+
+        if data_accettata is not None:
+            recensione = next(
+                (
+                    {"voto": r["voto"], "testo": r["testo"]}
+                    for r in recensioni_seminario(seminario["id"])
+                    if r["scuola"] == scuola
+                    and r["data"] == data_accettata["data"]
+                ),
+                None
+            )
 
         risultato.append({
             "id": elemento["id"],
             "idSeminario": seminario["id"],
             "titolo": seminario["titolo"],
             "dipartimento": seminario["dipartimento"],
-            "data": elemento["data"],
-            "oraInizio": elemento["oraInizio"],
+            "docente": docente["nome"],
+            "email": docente["email"],
+            "data": data_accettata["data"] if data_accettata else None,
+            "oraInizio": data_accettata["oraInizio"] if data_accettata else None,
             "durata": seminario["durata"],
             "numeroStudenti": elemento["numeroStudenti"],
             "modalita": elemento["modalita"],
             "modalitaDisponibili": seminario["modalita"],
-            "disponibilita": seminario["disponibilita"],
-            "stato": "Da confermare",
-            "recensione": None
+            "dateProposte": elemento["dateProposte"],
+            "storicoDateProposte": [
+                proposta
+                for proposta in elemento["dateProposte"]
+                if proposta["stato"] == "Rifiutata"
+            ],
+            "idDataAccettata": elemento["idDataAccettata"],
+            "dataCreazione": elemento["dataCreazione"],
+            "stato": elemento["stato"],
+            "recensione": recensione,
+            
         })
 
-    for seminario in SEMINARI:
-        for disponibilita in seminario["disponibilita"]:
-            for fascia_oraria in disponibilita["fasceOrarie"]:
-                prenotazione_fascia = fascia_oraria["prenotazione"]
+    return risultato
 
-                if (
-                    prenotazione_fascia is None
-                    or prenotazione_fascia["scuola"] != scuola
-                    or prenotazione_fascia["disdetta"]
-                ):
-                    continue
 
-                fine = calcola_fine(disponibilita["data"], fascia_oraria["oraInizio"], seminario["durata"])
+# Prenotazioni ricevute dal docente collegato
+def recupera_prenotazioni_docente(id_docente):
+    risultato = []
 
-                recensione = next(
-                    (
-                        {"voto": r["voto"], "testo": r["testo"]}
-                        for r in recensioni_seminario(seminario["id"])
-                        if r["scuola"] == scuola and r["data"] == disponibilita["data"]
-                    ),
-                    None
-                )
+    for elemento in PRENOTAZIONI:
+        seminario = trova_seminario(elemento["idSeminario"])
 
-                risultato.append({
-                    "id": prenotazione_fascia["id"],
-                    "idSeminario": seminario["id"],
-                    "titolo": seminario["titolo"],
-                    "dipartimento": seminario["dipartimento"],
-                    "data": disponibilita["data"],
-                    "oraInizio": fascia_oraria["oraInizio"],
-                    "durata": seminario["durata"],
-                    "numeroStudenti": prenotazione_fascia["numeroStudenti"],
-                    "modalita": prenotazione_fascia["modalita"],
-                    "stato": "Concluso" if fine <= adesso else "Da svolgere",
-                    "recensione": recensione
-                })
+        # Considera solo le prenotazioni dei seminari del docente
+        # ed esclude quelle disdette
+        if (
+            seminario is None
+            or seminario["idDocente"] != id_docente
+            or elemento["stato"] in ("Da confermare", "Disdetto")
+        ):
+            continue
+            
+        docente = trova_docente(seminario["idDocente"])
+
+        scuola = next(
+            (s for s in SCUOLE if s["nome"] == elemento["scuola"]),
+            {}
+        )
+
+        # Recupera la data eventualmente accettata
+        data_accettata = None
+
+        if elemento["idDataAccettata"] is not None:
+            data_accettata = next(
+                (
+                    data for data in elemento["dateProposte"]
+                    if data["id"] == elemento["idDataAccettata"]
+                ),
+                None
+            )
+
+        # Recupera la recensione lasciata dalla scuola
+        recensione = None
+
+        if data_accettata is not None:
+            recensione = next(
+                (
+                    {"voto": r["voto"], "testo": r["testo"]}
+                    for r in recensioni_seminario(seminario["id"])
+                    if r["scuola"] == elemento["scuola"]
+                    and r["data"] == data_accettata["data"]
+                ),
+                None
+            )
+        
+        risultato.append({
+            "id": elemento["id"],
+            "idSeminario": seminario["id"],
+            "titolo": seminario["titolo"],
+            "dipartimento": seminario["dipartimento"],
+            "docente": docente["nome"],
+            "email": docente["email"],
+            "scuola": elemento["scuola"],
+            "indirizzoScuola": scuola.get("indirizzo", ""),
+            "emailScuola": scuola.get("email", ""),
+            "data": data_accettata["data"] if data_accettata else None,
+            "oraInizio": data_accettata["oraInizio"] if data_accettata else None,
+            "durata": seminario["durata"],
+            "numeroStudenti": elemento["numeroStudenti"],
+            "modalita": elemento["modalita"],
+            "modalitaDisponibili": seminario["modalita"],
+            "dateProposte": [
+                proposta
+                for proposta in elemento["dateProposte"]
+                if proposta["stato"] == "In attesa"
+            ],
+            "idDataAccettata": elemento["idDataAccettata"],
+            "dataCreazione": elemento["dataCreazione"],
+            "stato": elemento["stato"],
+            "recensione": recensione
+        })
 
     return risultato
 
@@ -711,14 +1050,26 @@ def dipartimenti():
     return jsonify(DIPARTIMENTI)
 
 
-@api_bp.get("/stati-seminari")
-def stati_seminari():
-    return jsonify(STATI_SEMINARI)
-
-
 @api_bp.get("/stati-prenotazioni")
 def stati_prenotazioni():
-    return jsonify(STATI_PRENOTAZIONI)
+    ruolo = request.headers.get("X-Ruolo")
+
+    if ruolo == "Docente":
+        return jsonify([
+            "In attesa di conferma",
+            "Prenotati",
+            "Conclusi"
+        ])
+
+    if ruolo == "Scuola":
+        return jsonify([
+            "Da confermare",
+            "In attesa di conferma",
+            "Prenotati",
+            "Conclusi"
+        ])
+
+    return jsonify([])
 
 
 @api_bp.get("/modalita-seminario")
@@ -746,6 +1097,13 @@ def dettagli_seminario(id_seminario):
 @api_bp.get("/prenotazioni")
 def prenotazioni():
     return jsonify(prenotazioni_scuola(UTENTE_SCUOLA["nome"], datetime.now()))
+
+
+@api_bp.get("/prenotazioni-docente")
+def prenotazioni_docente():
+    return jsonify(
+        recupera_prenotazioni_docente(UTENTE_DOCENTE["id"])
+    )
 
 
 @api_bp.get("/miei-seminari")
@@ -897,7 +1255,6 @@ def statistiche_admin(adesso):
     }
 
 
-
 @api_bp.get("/docenti")
 def docenti():
     return jsonify(DOCENTI)
@@ -906,3 +1263,22 @@ def docenti():
 @api_bp.get("/statistiche-admin")
 def statistiche_admin_endpoint():
     return jsonify(statistiche_admin(datetime.now()))
+
+
+@api_bp.get("/proposte-prenotazione")
+def get_proposte_prenotazione():
+    ruolo = request.headers.get("X-Ruolo")
+
+    if ruolo == "Docente":
+        proposte = recupera_prenotazioni_docente(UTENTE_DOCENTE["id"])
+
+    elif ruolo == "Scuola":
+        proposte = prenotazioni_scuola(
+            UTENTE_SCUOLA["nome"],
+            datetime.now()
+        )
+
+    else:
+        proposte = []
+
+    return jsonify(proposte)

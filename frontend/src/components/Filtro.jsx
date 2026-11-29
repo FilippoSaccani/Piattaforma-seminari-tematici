@@ -6,7 +6,7 @@ function Filtro({ opzioni, opzioneSelezionata, onChange, testoPredefinito, mostr
             onChange={e => onChange(e.target.value)}
             className="padding-05-1 border width-fit background-white rounded"
         >
-            {testoPredefinito && (
+            {testoPredefinito && !opzioni.includes(testoPredefinito) && (
                 <option value="">{testoPredefinito}</option>
             )}
 

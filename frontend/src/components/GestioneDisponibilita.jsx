@@ -1,110 +1,41 @@
 
+import { useState } from "react";
+
 import Pulsante from "./Pulsante";
-import { fasciaOccupata } from "../utils/disponibilita";
 import { calcolaOraFine } from "../utils/date";
 
 function GestioneDisponibilita({
-    disponibilita,
+    dateProposte,
     durata,
-    dataMinima,
-    setSeminario,
+    storicoDateProposte = [],
+    setDateProposte,
     errori
 }) {
+    const [erroriDate, setErroriDate] = useState({});
+    const [erroriFasce, setErroriFasce] = useState({});
 
-    function aggiungiData() {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: [
-                ...precedente.disponibilita,
-                {
-                    id: null,
-                    idTemporaneo: crypto.randomUUID(),
-                    data: "",
-                    fasceOrarie: [
-                        {
-                            id: null,
-                            idTemporaneo: crypto.randomUUID(),
-                            oraInizio: ""
-                        }
-                    ]
-                }
-            ]
-        }));
+    function fasceSovrapposte(oraInizio1, oraInizio2) {
+        const [ore1, minuti1] = oraInizio1.split(":").map(Number);
+        const [ore2, minuti2] = oraInizio2.split(":").map(Number);
+
+        const inizio1 = ore1 * 60 + minuti1;
+        const inizio2 = ore2 * 60 + minuti2;
+
+        const fine1 = inizio1 + Number(durata);
+        const fine2 = inizio2 + Number(durata);
+
+        return inizio1 < fine2 && inizio2 < fine1;
     }
 
-    function rimuoviData(indiceData) {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: precedente.disponibilita.filter(
-                (_, indice) => indice !== indiceData
-            )
-        }));
-    }
+    function calcolaDataMinima() {
+        const dataMinima = new Date();
+        dataMinima.setDate(dataMinima.getDate() + 14);
 
-    function aggiungiFascia(indiceData) {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: precedente.disponibilita.map((elemento, indice) =>
-                indice === indiceData
-                    ? {
-                        ...elemento,
-                        fasceOrarie: [
-                            ...elemento.fasceOrarie,
-                            {
-                                id: null,
-                                idTemporaneo: crypto.randomUUID(),
-                                oraInizio: ""
-                            }
-                        ]
-                    }
-                    : elemento
-            )
-        }));
-    }
+        const anno = dataMinima.getFullYear();
+        const mese = String(dataMinima.getMonth() + 1).padStart(2, "0");
+        const giorno = String(dataMinima.getDate()).padStart(2, "0");
 
-    function rimuoviFascia(indiceData, indiceFascia) {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: precedente.disponibilita.map((elemento, indice) =>
-                indice === indiceData
-                    ? {
-                        ...elemento,
-                        fasceOrarie: elemento.fasceOrarie.filter(
-                            (_, posizione) => posizione !== indiceFascia
-                        )
-                    }
-                    : elemento
-            )
-        }));
-    }
-
-    function aggiornaData(indiceData, data) {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: precedente.disponibilita.map((elemento, indice) =>
-                indice === indiceData
-                    ? { ...elemento, data }
-                    : elemento
-            )
-        }));
-    }
-
-    function aggiornaOraInizio(indiceData, indiceFascia, valore) {
-        setSeminario(precedente => ({
-            ...precedente,
-            disponibilita: precedente.disponibilita.map((giorno, indice) =>
-                indice === indiceData
-                    ? {
-                        ...giorno,
-                        fasceOrarie: giorno.fasceOrarie.map((fascia, indice) =>
-                            indice === indiceFascia
-                                ? { ...fascia, oraInizio: valore }
-                                : fascia
-                        )
-                    }
-                    : giorno
-            )
-        }));
+        return `${anno}-${mese}-${giorno}`;
     }
 
     function calcolaUltimoOrarioInizio() {
@@ -117,26 +48,242 @@ function GestioneDisponibilita({
         const ore = Math.floor(minutiTotali / 60);
         const minuti = minutiTotali % 60;
 
-        const oreFormattate = ore < 10 ? "0" + ore : ore;
-        const minutiFormattati = minuti < 10 ? "0" + minuti : minuti;
+        const oreFormattate = String(ore).padStart(2, "0");
+        const minutiFormattati = String(minuti).padStart(2, "0");
 
-        return oreFormattate + ":" + minutiFormattati;
+        return `${oreFormattate}:${minutiFormattati}`;
+    }
+
+    function aggiornaDateProposte(aggiornamento) {
+        setDateProposte(precedenti =>
+            aggiornamento(precedenti)
+        );
+    }
+
+    function aggiungiData() {
+        aggiornaDateProposte(precedenti => [
+            ...precedenti,
+            {
+                idTemporaneo: crypto.randomUUID(),
+                data: "",
+                fasceOrarie: [
+                    {
+                        idTemporaneo: crypto.randomUUID(),
+                        oraInizio: ""
+                    }
+                ]
+            }
+        ]);
+    }
+
+    function rimuoviData(indiceData) {
+        const elemento = dateProposte[indiceData];
+
+        setErroriDate(precedenti => {
+            const aggiornati = { ...precedenti };
+            delete aggiornati[elemento.idTemporaneo];
+            return aggiornati;
+        });
+
+        setErroriFasce(precedenti => {
+            const aggiornati = { ...precedenti };
+
+            elemento.fasceOrarie.forEach(fascia => {
+                delete aggiornati[fascia.idTemporaneo];
+            });
+
+            return aggiornati;
+        });
+
+        aggiornaDateProposte(precedenti =>
+            precedenti.filter((_, indice) => indice !== indiceData)
+        );
+    }
+
+    function aggiungiFascia(indiceData) {
+        aggiornaDateProposte(precedenti =>
+            precedenti.map((elemento, indice) =>
+                indice === indiceData
+                    ? {
+                        ...elemento,
+                        fasceOrarie: [
+                            ...elemento.fasceOrarie,
+                            {
+                                idTemporaneo: crypto.randomUUID(),
+                                oraInizio: ""
+                            }
+                        ]
+                    }
+                    : elemento
+            )
+        );
+    }
+
+    function rimuoviFascia(indiceData, indiceFascia) {
+        const fascia = dateProposte[indiceData].fasceOrarie[indiceFascia];
+
+        setErroriFasce(precedenti => {
+            const aggiornati = { ...precedenti };
+            delete aggiornati[fascia.idTemporaneo];
+            return aggiornati;
+        });
+
+        aggiornaDateProposte(precedenti =>
+            precedenti.map((giorno, indice) =>
+                indice === indiceData
+                    ? {
+                        ...giorno,
+                        fasceOrarie: giorno.fasceOrarie.filter(
+                            (_, indice) => indice !== indiceFascia
+                        )
+                    }
+                    : giorno
+            )
+        );
+    }
+
+    function aggiornaData(indiceData, data) {
+        const elemento = dateProposte[indiceData];
+
+        if (data) {
+            const dataSelezionata = new Date(`${data}T12:00:00`);
+
+            if (dataSelezionata.getDay() === 0) {
+                setErroriDate(precedenti => ({
+                    ...precedenti,
+                    [elemento.idTemporaneo]: "Non è possibile selezionare una domenica."
+                }));
+                return;
+            }
+
+            if (dateProposte.some((giorno, indice) =>
+                indice !== indiceData && giorno.data === data
+            )) {
+                setErroriDate(precedenti => ({
+                    ...precedenti,
+                    [elemento.idTemporaneo]: "Questa data è già stata inserita."
+                }));
+                return;
+            }
+
+            const fasciaRifiutata = elemento.fasceOrarie.some(fascia =>
+                fascia.oraInizio &&
+                storicoDateProposte.some(proposta =>
+                    proposta.data === data &&
+                    fasceSovrapposte(fascia.oraInizio, proposta.oraInizio)
+                )
+            );
+
+            if (fasciaRifiutata) {
+                setErroriDate(precedenti => ({
+                    ...precedenti,
+                    [elemento.idTemporaneo]:
+                        "Questa data contiene una fascia oraria già rifiutata."
+                }));
+                return;
+            }
+        }
+
+        setErroriDate(precedenti => ({
+            ...precedenti,
+            [elemento.idTemporaneo]: ""
+        }));
+
+        aggiornaDateProposte(precedenti =>
+            precedenti.map((giorno, indice) =>
+                indice === indiceData
+                    ? { ...giorno, data }
+                    : giorno
+            )
+        );
+    }
+
+    function aggiornaOraInizio(indiceData, indiceFascia, valore) {
+        const elemento = dateProposte[indiceData];
+        const fascia = elemento.fasceOrarie[indiceFascia];
+
+        if (valore) {
+            const [ore, minuti] = valore.split(":").map(Number);
+            const minutiInizio = ore * 60 + minuti;
+            const minutiFine = minutiInizio + Number(durata);
+
+            if (minutiInizio < 8 * 60 || minutiFine > 18 * 60) {
+                return;
+            }
+
+            const fasciaRifiutata = storicoDateProposte.some(proposta =>
+                proposta.data === elemento.data &&
+                fasceSovrapposte(valore, proposta.oraInizio)
+            );
+
+            if (fasciaRifiutata) {
+                setErroriFasce(precedenti => ({
+                    ...precedenti,
+                    [fascia.idTemporaneo]:
+                        "Questa fascia oraria è già stata rifiutata."
+                }));
+                return;
+            }
+
+            const sovrapposta = elemento.fasceOrarie.some((altraFascia, indice) => {
+                if (indice === indiceFascia || !altraFascia.oraInizio) {
+                    return false;
+                }
+
+                const [oreAltra, minutiAltra] = altraFascia.oraInizio
+                    .split(":")
+                    .map(Number);
+
+                const inizioAltro = oreAltra * 60 + minutiAltra;
+                const fineAltro = inizioAltro + Number(durata);
+
+                return minutiInizio < fineAltro && inizioAltro < minutiFine;
+            });
+
+            if (sovrapposta) {
+                setErroriFasce(precedenti => ({
+                    ...precedenti,
+                    [fascia.idTemporaneo]: "Questa fascia oraria si sovrappone a un'altra."
+                }));
+                return;
+            }
+        }
+
+        setErroriFasce(precedenti => ({
+            ...precedenti,
+            [fascia.idTemporaneo]: ""
+        }));
+
+        aggiornaDateProposte(precedenti =>
+            precedenti.map((giorno, indice) =>
+                indice === indiceData
+                    ? {
+                        ...giorno,
+                        fasceOrarie: giorno.fasceOrarie.map((fascia, posizione) =>
+                            posizione === indiceFascia
+                                ? { ...fascia, oraInizio: valore }
+                                : fascia
+                        )
+                    }
+                    : giorno
+            )
+        );
     }
 
     return (
         <div className={`flex-column ${durata > 0 ? "gap-1" : ""}`}>
-            <p>Disponibilità <span className="color-red">*</span></p>
+            <p>Date proposte <span className="color-red">*</span></p>
 
-            {disponibilita.map((elemento, indiceData) => (
+            {dateProposte.map((elemento, indiceData) => (
                 <div
-                    key={elemento.id ?? elemento.idTemporaneo}
+                    key={elemento.idTemporaneo}
                     className="flex-column gap-1 border rounded padding-1"
                 >
 
                     <div className="flex-between flex-align-center">
                         <h3>Data {indiceData + 1}</h3>
 
-                        {!elemento.fasceOrarie.some(fasciaOccupata) && (
+                        {dateProposte.length > 1 && (
                             <Pulsante
                                 testo="Rimuovi data"
                                 onClick={() => rimuoviData(indiceData)}
@@ -153,19 +300,18 @@ function GestioneDisponibilita({
                             id={`data_${indiceData}`}
                             name={`data_${indiceData}`}
                             type="date"
-                            min={dataMinima}
+                            min={calcolaDataMinima()}
                             value={elemento.data}
                             onChange={event =>
                                 aggiornaData(indiceData, event.target.value)
                             }
                             className="border rounded padding-05-1"
-                            disabled={elemento.fasceOrarie.some(fasciaOccupata)}
                             required
                         />
 
-                        {elemento.fasceOrarie.some(fasciaOccupata) && (
-                            <span className="info-label">
-                                La data non si può modificare né rimuovere perché ha fasce orarie già prenotate.
+                        {erroriDate[elemento.idTemporaneo] && (
+                            <span className="color-red">
+                                {erroriDate[elemento.idTemporaneo]}
                             </span>
                         )}
 
@@ -177,12 +323,11 @@ function GestioneDisponibilita({
                     </div>
 
                     <div className="flex-column gap-1">
-
                         <p>Fasce orarie</p>
 
                         {elemento.fasceOrarie.map((fascia, indiceFascia) => (
                             <div
-                                key={fascia.id ?? fascia.idTemporaneo}
+                                key={fascia.idTemporaneo}
                                 className="width-100 flex-between flex-align-end gap-1"
                             >
                                 <div className="grid-2 width-80">
@@ -209,13 +354,12 @@ function GestioneDisponibilita({
                                                 )
                                             }
                                             className="border rounded padding-05-1"
-                                            disabled={fasciaOccupata(fascia)}
                                             required
                                         />
 
-                                        {fasciaOccupata(fascia) && (
-                                            <span className="info-label">
-                                                Prenotata da {fascia.prenotazione.scuola}
+                                        {erroriFasce[fascia.idTemporaneo] && (
+                                            <span className="color-red">
+                                                {erroriFasce[fascia.idTemporaneo]}
                                             </span>
                                         )}
 
@@ -246,7 +390,7 @@ function GestioneDisponibilita({
                                     </div>
                                 </div>
 
-                                {elemento.fasceOrarie.length > 1 && !fasciaOccupata(fascia) && (
+                                {elemento.fasceOrarie.length > 1 && (
                                     <Pulsante
                                         testo={
                                             <span className="none">

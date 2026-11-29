@@ -14,7 +14,7 @@ function StatoVuoto({
                     {titolo}
                 </h2>
 
-                <p className="color-grey">
+                <p className="color-grey text-center">
                     {descrizione}
                 </p>
             </div>

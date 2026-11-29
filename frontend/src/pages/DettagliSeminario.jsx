@@ -1,24 +1,26 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 
-import { formattaData, calcolaOraFine } from "../utils/date";
-import { elencoPrenotazioni, filtraDisponibilitaDisponibili, giorniPreavviso } from "../utils/disponibilita";
+import { formattaData } from "../utils/date";
+import { elencoPrenotazioni } from "../utils/disponibilita";
 import api from "../services/api";
 
 import Titolo from "../components/Titolo";
-import Prenotazione from "../components/Prenotazione";
 import TabellaPrenotazioni from "../components/TabellaPrenotazioni";
 import Pulsante from "../components/Pulsante";
+import PopupConferma from "../components/PopupConferma";
 
 function DettagliSeminario() {
     const { utente } = useOutletContext();
 
     const { id } = useParams();
     const navigate = useNavigate();
-    const [seminario, setSeminario] = useState(null);
 
-    // Email del docente collegato, per mostrargli il tasto Modifica solo sui suoi seminari
+    const [seminario, setSeminario] = useState(null);
     const [emailDocente, setEmailDocente] = useState(null);
+    const [mostraPopupCarrello, setMostraPopupCarrello] = useState(false);
+    const [mostraPopupElimina, setMostraPopupElimina] = useState(false);
 
     // Momento di apertura della pagina, usato per distinguere le prenotazioni concluse
     const [adesso] = useState(() => new Date());
@@ -41,19 +43,19 @@ function DettagliSeminario() {
         ? `${seminario.anni.slice(0, -1).join(", ")} e ${seminario.anni.at(-1)}`
         : seminario.anni[0];
 
-    const disponibilitaDisponibili = filtraDisponibilitaDisponibili(
-        seminario.disponibilita
-    );
-
     // Prenotazioni in ordine cronologico, mostrate all'amministrazione
     const prenotazioni = elencoPrenotazioni(seminario, adesso);
 
     const numeroRecensioni = seminario.numeroRecensioni;
-
     const mediaRecensioni = seminario.mediaRecensioni;
 
-    const messaggioPreavviso =
-        `Le prenotazioni devono essere effettuate con almeno ${giorniPreavviso()} giorni di anticipo.`;
+    const numeroPrenotazioniConcluse = prenotazioni.filter(
+        prenotazione => prenotazione.conclusa && !prenotazione.disdetta
+    ).length;
+
+    const haStorico =
+        numeroPrenotazioniConcluse > 0 ||
+        numeroRecensioni > 0;
 
     return (
         <div className="page-content flex-column gap-2">
@@ -98,53 +100,17 @@ function DettagliSeminario() {
                 </div>
             </div>
 
-            {disponibilitaDisponibili.length > 0 ? (
-                <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
-                    <div className="flex-between flex-align-center column-phone reverse">
-                        <h2 className="color-granato">Disponibilità</h2>
+            <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
+                <div className="flex-between flex-align-center column-phone reverse">
+                    <h2 className="color-granato">Modalità di erogazione</h2>
 
-                        <span className="width-fit padding-03-1 rounded-20 background-red color-cream flex-align-center gap-05">
-                            <i className="fa-solid fa-location-dot"></i>
-                            {seminario.modalita.join(" e ")}
-                        </span>
-                    </div>
-
-                    <div className="flex-column gap-1">
-                        {disponibilitaDisponibili.map((giorno, index) => (
-                            <div
-                                key={giorno.data}
-                                className={`${index > 0 ? "border-top " : ""}flex-between flex-align-center gap-1`}
-                            >
-                                <p className="info-value color-grey">
-                                    {formattaData(giorno.data)}
-                                </p>
-
-                                <div className="grid-3 flex-end">
-                                    {giorno.fasceOrarie.map((fascia, i) => (
-                                        <span key={fascia.oraInizio} className="color-grey">
-                                            {fascia.oraInizio} - {calcolaOraFine(
-                                                fascia.oraInizio,
-                                                seminario.durata
-                                            )}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <p className="info-label">{messaggioPreavviso}</p>
+                    <span className="width-fit padding-03-1 rounded-20 background-red color-cream flex-align-center gap-05">
+                        <i className="fa-solid fa-location-dot"></i>
+                        {seminario.modalita.join(" e ")}
+                    </span>
                 </div>
-            ) : (
-                <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
-                    <h2 className="color-granato">Disponibilità</h2>
-                    <p className="color-grey">
-                        Al momento non ci sono date disponibili per prenotare questo seminario.
-                    </p>
-
-                    <p className="info-label">{messaggioPreavviso}</p>
-                </div>
-            )}
+            </div>
+            
 
             {utente === "Admin" && prenotazioni.length > 0 && (
                 <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
@@ -167,14 +133,6 @@ function DettagliSeminario() {
                         <video src={seminario.video} controls />
                     </div>
                 </div>
-            )}
-
-            {disponibilitaDisponibili.length > 0 && utente === "Scuola" && (
-                <Prenotazione
-                    disponibilita={disponibilitaDisponibili}
-                    modalita={seminario.modalita}
-                    durata={seminario.durata}
-                />
             )}
 
             <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
@@ -222,13 +180,61 @@ function DettagliSeminario() {
                 )}
             </div>
 
-            {utente === "Docente" && emailDocente === seminario.email && (
+            {utente === "Scuola" && (
                 <Pulsante
-                    testo="Modifica"
-                    onClick={() =>
-                        // Dalla modifica, "Annulla" riporta a questa pagina
-                        navigate(`/modifica-seminario/${seminario.id}`, { state: { daDettagli: true } })
+                    testo="Aggiungi al carrello"
+                    icona="fa-solid fa-cart-plus"
+                    onClick={() => setMostraPopupCarrello(true)}
+                />
+            )}
+
+            {utente === "Docente" && emailDocente === seminario.email && (
+                <div className={!haStorico ? "grid-2" : "width-100"}>
+                    <Pulsante
+                        testo="Modifica"
+                        classe="width-100"
+                        onClick={() =>
+                            navigate(`/modifica-seminario/${seminario.id}`, {
+                                state: { daDettagli: true }
+                            })
+                        }
+                    />
+
+                    {!haStorico && (
+                        <Pulsante
+                            testo="Elimina"
+                            onClick={() => setMostraPopupElimina(true)}
+                        />
+                    )}
+                </div>
+            )}
+
+            {mostraPopupCarrello && (
+                <PopupConferma
+                    titolo="Seminario aggiunto al carrello"
+                    messaggio="Ricordati di compilare il modulo di prenotazione nel carrello, indicando una o più date e fasce orarie alternative."
+                    testoAnnulla="Annulla"
+                    testoConferma="Vai al carrello"
+                    onAnnulla={() => setMostraPopupCarrello(false)}
+                    onConferma={() =>
+                        navigate("/scuola/prenotazioni", {
+                            state: { stato: "Da confermare" }
+                        })
                     }
+                />
+            )}
+
+            {mostraPopupElimina && (
+                <PopupConferma
+                    titolo="Eliminare il seminario?"
+                    messaggio="Sei sicuro di voler eliminare questo seminario?"
+                    testoAnnulla="Annulla"
+                    testoConferma="Elimina"
+                    onAnnulla={() => setMostraPopupElimina(false)}
+                    onConferma={() => {
+                        // TODO: eliminazione del seminario
+                        navigate("/");
+                    }}
                 />
             )}
 

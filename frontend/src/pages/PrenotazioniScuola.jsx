@@ -1,112 +1,109 @@
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import api from "../services/api";
-import { disdettaPossibile, rispettaPreavviso, trovaSovrapposizione } from "../utils/disponibilita";
+import { disdettaPossibile } from "../utils/disponibilita";
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import BarraRicerca from "../components/BarraRicerca";
 import Filtro from "../components/Filtro";
 import Titolo from "../components/Titolo";
-import CardPrenotazioneScuola from "../components/CardPrenotazioneScuola";
+import CardPrenotazioneStorico from "../components/CardPrenotazioneStorico";
 import CardPrenotazioneCarrello from "../components/CardPrenotazioneCarrello";
+import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
 import StatoVuoto from "../components/StatoVuoto";
 import PopupConferma from "../components/PopupConferma";
-import Pulsante from "../components/Pulsante";
 
-function Prenotazioni() {
+function PrenotazioniScuola() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const statoIniziale = location.state?.stato;
 
     const [prenotazioni, setPrenotazioni] = useState([]);
-
-    useEffect(() => {
-        api.get("/prenotazioni").then(risposta => setPrenotazioni(risposta.data));
-    }, []);
-
+    const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
 
     const [testoRicerca, setTestoRicerca] = useState("");
-    const [statoSelezionato, setStatoSelezionato] = useState("");
-    const [seminariSelezionati, setSeminariSelezionati] = useState([]);
+    const [statoSelezionato, setStatoSelezionato] = useState(
+        statoIniziale || ""
+    );
     const [prenotazioneDaDisdire, setPrenotazioneDaDisdire] = useState(null);
 
+    useEffect(() => {
+        api.get("/prenotazioni").then(risposta => {
+            setPrenotazioni(risposta.data);
+        });
+    }, []);
+
+    useEffect(() => {
+        api.get("/stati-prenotazioni").then(risposta => {
+            setStatiPrenotazioni(risposta.data);
+        });
+    }, []);
+
     const nessunaPrenotazione = prenotazioni.length === 0;
-
-    const seminariDaConfermare = prenotazioni.filter(
-        prenotazione => prenotazione.stato === "Da confermare"
-    );
-
-    // Si possono confermare solo le prenotazioni che rispettano ancora il preavviso
-    // e che non si sovrappongono ad altre prenotazioni della scuola
-    const seminariConfermabili = seminariDaConfermare.filter(
-        prenotazione =>
-            rispettaPreavviso(prenotazione.data, prenotazione.oraInizio) &&
-            !trovaSovrapposizione(prenotazione, prenotazioni)
-    );
-
-    const tuttiSelezionati =
-        seminariConfermabili.length > 0 &&
-        seminariSelezionati.length === seminariConfermabili.length;
 
     const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
         const corrispondeStato =
             statoSelezionato === "" ||
-            (statoSelezionato === "Conclusi" && prenotazione.stato === "Concluso") ||
             prenotazione.stato === statoSelezionato;
 
         const corrispondeRicerca =
-            prenotazione.titolo.toLowerCase().includes(testoRicerca.trim().toLowerCase());
+            prenotazione.titolo.toLowerCase().includes(
+                testoRicerca.trim().toLowerCase()
+            );
 
         return corrispondeStato && corrispondeRicerca;
     });
 
-    function selezionaTutti() {
-        setSeminariSelezionati(
-            tuttiSelezionati
-                ? []
-                : seminariConfermabili.map(seminario => seminario.id)
-        );
-    }
-
-    function selezionaSeminario(id) {
-        setSeminariSelezionati(precedenti =>
-            precedenti.includes(id)
-                ? precedenti.filter(selezionato => selezionato !== id)
-                : [...precedenti, id]
-        );
-    }
-
-    function modificaSeminario(modificato) {
+    function inviaProposta(prenotazione, proposta) {
         setPrenotazioni(precedenti =>
-            precedenti.map(prenotazione =>
-                prenotazione.id === modificato.id
-                    ? modificato
-                    : prenotazione
+            precedenti.map(p =>
+                p.id === prenotazione.id
+                    ? {
+                        ...p,
+                        ...proposta,
+                        dateProposte: [
+                            ...(p.dateProposte || []),
+                            ...proposta.dateProposte
+                        ],
+                        stato: "In attesa di conferma"
+                    }
+                    : p
             )
         );
 
-        // TODO: fetch PUT per aggiornare la prenotazione
+        setStatoSelezionato("In attesa di conferma");
     }
 
-    function confermaPrenotazioni() {
-        // Ricontrolla il preavviso al momento della conferma
-        const daConfermare = seminariConfermabili
-            .map(prenotazione => prenotazione.id)
-            .filter(id => seminariSelezionati.includes(id));
-
-        if (daConfermare.length === 0) return;
-
+    function eliminaDataProposta(prenotazione, proposta) {
         setPrenotazioni(precedenti =>
-            precedenti.map(prenotazione =>
-                daConfermare.includes(prenotazione.id)
-                    ? { ...prenotazione, stato: "Da svolgere" }
-                    : prenotazione
-            )
+            precedenti
+                .map(p =>
+                    p.id === prenotazione.id
+                        ? {
+                            ...p,
+                            dateProposte: (p.dateProposte || []).filter(
+                                data => data.id !== proposta.id
+                            )
+                        }
+                        : p
+                )
+                .filter(p =>
+                    p.id !== prenotazione.id ||
+                    p.dateProposte.length > 0
+                )
         );
 
-        setSeminariSelezionati([]);
-        setStatoSelezionato("Da svolgere");
+        // TODO: fetch DELETE per eliminare la data proposta
+    }
 
-        // TODO: fetch POST per confermare le prenotazioni
+    function annullaRichiesta(prenotazione) {
+        setPrenotazioni(precedenti =>
+            precedenti.filter(p => p.id !== prenotazione.id)
+        );
+
+        // TODO: fetch DELETE per annullare la richiesta
     }
 
     function disdiciPrenotazione(prenotazione) {
@@ -114,10 +111,16 @@ function Prenotazioni() {
     }
 
     function confermaDisdetta() {
-        // Le prenotazioni confermate si possono disdire solo entro il termine
+        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
+            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
+        );
+
+        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
+        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
+
         if (
-            prenotazioneDaDisdire.stato === "Da svolgere" &&
-            !disdettaPossibile(prenotazioneDaDisdire.data, prenotazioneDaDisdire.oraInizio)
+            prenotazioneDaDisdire.stato === "Prenotato" &&
+            !disdettaPossibile(data, oraInizio)
         ) {
             setPrenotazioneDaDisdire(null);
             return;
@@ -125,10 +128,6 @@ function Prenotazioni() {
 
         setPrenotazioni(precedenti =>
             precedenti.filter(p => p.id !== prenotazioneDaDisdire.id)
-        );
-
-        setSeminariSelezionati(precedenti =>
-            precedenti.filter(id => id !== prenotazioneDaDisdire.id)
         );
 
         setPrenotazioneDaDisdire(null);
@@ -174,27 +173,20 @@ function Prenotazioni() {
                         />
 
                         <Filtro
-                            opzioni={["Da confermare", "Da svolgere", "Conclusi"]}
-                            opzioneSelezionata={statoSelezionato}
-                            onChange={setStatoSelezionato}
+                            opzioni={statiPrenotazioni}
+                            opzioneSelezionata={
+                                statoSelezionato === "Prenotato" ? "Prenotati" :
+                                statoSelezionato === "Concluso" ? "Conclusi" :
+                                statoSelezionato
+                            }
+                            onChange={stato => setStatoSelezionato(
+                                stato === "Prenotati" ? "Prenotato" :
+                                stato === "Conclusi" ? "Concluso" :
+                                stato
+                            )}
                             testoPredefinito="Tutte le prenotazioni"
                         />
                     </div>
-
-                    {seminariDaConfermare.length > 0 && statoSelezionato === "Da confermare" && (
-                        <>
-                            <label className="flex-align-center gap-05 bold size-1-3 width-fit">
-                                <input
-                                    type="checkbox"
-                                    className="background-white rounded-circle pointer seleziona-tutti"
-                                    checked={tuttiSelezionati}
-                                    onChange={selezionaTutti}
-                                    disabled={seminariConfermabili.length === 0}
-                                />
-                                Seleziona tutti
-                            </label>
-                        </>
-                    )}
 
                     <div className="width-100 flex-column gap-1">
                         {prenotazioniFiltrate.length > 0 ? (
@@ -203,15 +195,23 @@ function Prenotazioni() {
                                     <CardPrenotazioneCarrello
                                         key={prenotazione.id}
                                         seminario={prenotazione}
-                                        selezionato={seminariSelezionati.includes(prenotazione.id)}
-                                        onSeleziona={() => selezionaSeminario(prenotazione.id)}
-                                        onRimuovi={() => disdiciPrenotazione(prenotazione)}
-                                        onModifica={modificaSeminario}
-                                        mostraSelezione={statoSelezionato === "Da confermare"}
-                                        altrePrenotazioni={prenotazioni}
+                                        onInvia={proposta =>
+                                            inviaProposta(prenotazione, proposta)
+                                        }
+                                        onRimuovi={() =>
+                                            disdiciPrenotazione(prenotazione)
+                                        }
+                                    />
+                                ) : prenotazione.stato === "In attesa di conferma" ? (
+                                    <CardPrenotazioneAttesa
+                                        key={prenotazione.id}
+                                        prenotazione={prenotazione}
+                                        onEliminaData={eliminaDataProposta}
+                                        onAnnullaRichiesta={annullaRichiesta}
+                                        utente="Scuola"
                                     />
                                 ) : (
-                                    <CardPrenotazioneScuola
+                                    <CardPrenotazioneStorico
                                         key={prenotazione.id}
                                         prenotazione={prenotazione}
                                         onDisdici={disdiciPrenotazione}
@@ -225,10 +225,6 @@ function Prenotazioni() {
                             </p>
                         )}
                     </div>
-
-                    {seminariDaConfermare.length > 0 && statoSelezionato === "Da confermare" && (
-                        <Pulsante testo="Conferma prenotazioni" onClick={confermaPrenotazioni} disabled={seminariSelezionati.length === 0} />
-                    )}
 
                     {prenotazioneDaDisdire && (
                         <PopupConferma
@@ -253,4 +249,4 @@ function Prenotazioni() {
     );
 }
 
-export default Prenotazioni;
+export default PrenotazioniScuola;

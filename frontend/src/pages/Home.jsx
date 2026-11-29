@@ -16,7 +16,9 @@ import GrigliaSeminari from "../components/GrigliaSeminari";
 
 function Home() {
     const { utente } = useOutletContext();
+    const [idDocente, setIdDocente] = useState(null);
 
+    const [visualizzazione, setVisualizzazione] = useState("I miei seminari");
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminari, setSeminari] = useState([]);
     const [statiSeminari, setStatiSeminari] = useState([]);
@@ -24,7 +26,18 @@ function Home() {
     useEffect(() => {
         api.get("/seminari").then(risposta => setSeminari(risposta.data));
         api.get("/stati-seminari").then(risposta => setStatiSeminari(risposta.data));
+
+        if (utente === "Docente") {
+            api.get("/utente").then(risposta => setIdDocente(risposta.data.id));
+        }
     }, []);
+
+    const seminariVisualizzati = utente === "Docente"
+        ? seminari.filter(seminario =>
+            visualizzazione === "Tutti i seminari" ||
+            seminario.idDocente === idDocente
+        )
+        : seminari;
 
     const [testoRicerca, setTestoRicerca] = useState("");
     const [categoriaSelezionata, setCategoriaSelezionata] = useState("");
@@ -39,7 +52,7 @@ function Home() {
                 paragrafo={seminari.length > 0 && utente === "Scuola" ? "Non trovi l'argomento che cerchi? Puoi suggerire nuove categorie e seminari selezionando la categoria «Altro»!" : ""}
             />
 
-            {seminari.length === 0 ? (
+            {seminariVisualizzati.length === 0 ? (
                 <StatoVuoto
                     titolo="Nessun seminario disponibile"
                     descrizione="Al momento non ci sono seminari da consultare. Torna a trovarci!"
@@ -55,7 +68,7 @@ function Home() {
                         />
 
                         <div className="flex-align-center gap-1 column">
-                            <div className="flex-align-center gap-1 column-phone width-100">
+                            <div className="flex-align-center gap-1 column-phone width-phone">
                                 <Filtro
                                     opzioni={dipartimenti}
                                     opzioneSelezionata={dipartimentoSelezionato}
@@ -80,6 +93,15 @@ function Home() {
                                     testoPredefinito="Tutti i seminari"
                                 />
                             )}
+
+                            {utente === "Docente" && (
+                                <Filtro
+                                    opzioni={["Tutti i seminari", "I miei seminari"]}
+                                    opzioneSelezionata={visualizzazione}
+                                    onChange={setVisualizzazione}
+                                    testoPredefinito="I miei seminari"
+                                />
+                            )}
                         </div>
                     </div>
 
@@ -87,7 +109,7 @@ function Home() {
                         <TextareaProposta />
                     ) : (
                         <GrigliaSeminari
-                            seminari={seminari}
+                            seminari={seminariVisualizzati}
                             testoRicerca={testoRicerca}
                             categoriaSelezionata={categoriaSelezionata}
                             dipartimentoSelezionato={dipartimentoSelezionato}

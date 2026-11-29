@@ -10,12 +10,6 @@ import FormSeminario from "../components/FormSeminario";
 function ModificaSeminario() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const location = useLocation();
-
-    // Se si arriva dal dettaglio del seminario, "Annulla" riporta lì
-    const paginaPrecedente = location.state?.daDettagli
-        ? `/dettagli-seminario/${id}`
-        : "/miei-seminari";
 
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminario, setSeminario] = useState(null);
@@ -27,7 +21,7 @@ function ModificaSeminario() {
     function salvaModifiche(event) {
         event.preventDefault();
 
-        navigate("/miei-seminari");
+        navigate(`/dettagli-seminario/${id}`);
     }
 
     if (!seminario) return null;
@@ -47,7 +41,7 @@ function ModificaSeminario() {
                 dipartimenti={dipartimenti}
                 onSubmit={salvaModifiche}
                 testoPulsante="Salva modifiche"
-                onClickAnnulla={() => navigate(paginaPrecedente)}
+                onClickAnnulla={() => navigate(`/dettagli-seminario/${id}`)}
             />
 
         </div>
