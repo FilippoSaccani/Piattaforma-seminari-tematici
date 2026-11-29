@@ -60,7 +60,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                     </p>
                 ) : (
                     <>
-                        <div className="grid-3 flex-align-center">
+                        <div className="grid-3 tabella-seminari flex-align-center">
                             <p className="info-value">Seminario</p>
                             <p className="info-value flex-center">Prenotazioni</p>
                             <p className="info-value flex-end">Media stelle</p>
@@ -70,7 +70,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                             {seminariVisibili.map(seminario => (
                                 <div
                                     key={seminario.id}
-                                    className="grid-3 border-top flex-align-center"
+                                    className="grid-3 tabella-seminari border-top flex-align-center"
                                 >
                                     <span className="info-label">{seminario.titolo}</span>
 

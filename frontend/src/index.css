@@ -422,6 +422,9 @@ textarea {
     .grid-phone, .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 0.5rem;}
 
     .grid-3.flex-end { grid-template-columns: repeat(1, max-content); gap: 0; }
+
+    /* Tabella dei seminari più richiesti: le tre colonne restano sulla stessa riga */
+    .grid-3.tabella-seminari { grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; }
     
     /* max-width: il contenitore non supera lo schermo, così i menu con opzioni lunghe si stringono */
     .column-phone { flex-direction: column; align-items: flex-start; gap: 0.5rem; max-width: 100%; }
