@@ -20,7 +20,7 @@ function Home() {
 
     const [visualizzazione, setVisualizzazione] = useState("I miei seminari");
     const { categorie, dipartimenti } = useCategorieDipartimenti();
-    const [seminari, setSeminari] = useState([]);
+    const [seminari, setSeminari] = useState(null);
     const [statiSeminari, setStatiSeminari] = useState([]);
 
     useEffect(() => {
@@ -32,7 +32,13 @@ function Home() {
         }
     }, [utente]);
 
-    const seminariVisualizzati = utente === "Docente"
+    // Finché non arrivano i seminari (e, per il docente, il suo id) non si mostra l'elenco,
+    // così non compare per un attimo "Nessun seminario disponibile"
+    const datiPronti = seminari !== null && (utente !== "Docente" || idDocente !== null);
+
+    const seminariVisualizzati = !datiPronti
+        ? []
+        : utente === "Docente"
         ? seminari.filter(seminario =>
             visualizzazione === "Tutti i seminari" ||
             seminario.idDocente === idDocente
@@ -49,10 +55,10 @@ function Home() {
             <Titolo
                 titolo="Seminari tematici"
                 sottotitolo="I seminari tematici si propongono di approfondire i contenuti delle discipline curricolari e di avvicinare gli studenti al mondo universitario, attraverso l’esplorazione di tematiche di attualità e di particolare rilevanza scientifica e sociale."
-                paragrafo={seminari.length > 0 && utente === "Scuola" ? "Non trovi l'argomento che cerchi? Puoi suggerire nuove categorie e seminari selezionando la categoria «Altro»!" : ""}
+                paragrafo={seminari?.length > 0 && utente === "Scuola" ? "Non trovi l'argomento che cerchi? Puoi suggerire nuove categorie e seminari selezionando la categoria «Altro»!" : ""}
             />
 
-            {seminariVisualizzati.length === 0 ? (
+            {!datiPronti ? null : seminari.length === 0 ? (
                 <StatoVuoto
                     titolo="Nessun seminario disponibile"
                     descrizione="Al momento non ci sono seminari da consultare. Torna a trovarci!"
@@ -96,10 +102,9 @@ function Home() {
 
                             {utente === "Docente" && (
                                 <Filtro
-                                    opzioni={["Tutti i seminari", "I miei seminari"]}
+                                    opzioni={["I miei seminari", "Tutti i seminari"]}
                                     opzioneSelezionata={visualizzazione}
                                     onChange={setVisualizzazione}
-                                    testoPredefinito="I miei seminari"
                                 />
                             )}
                         </div>
@@ -107,6 +112,11 @@ function Home() {
 
                     {categoriaSelezionata === "Altro" ? (
                         <TextareaProposta />
+                    ) : seminariVisualizzati.length === 0 ? (
+                        // Succede solo al docente che non ha ancora seminari propri
+                        <p className="color-grey">
+                            Non hai ancora pubblicato seminari. Scegli «Tutti i seminari» per vedere quelli degli altri docenti.
+                        </p>
                     ) : (
                         <GrigliaSeminari
                             seminari={seminariVisualizzati}
