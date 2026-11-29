@@ -1,10 +1,8 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import api from "../services/api";
 import Pulsante from "./Pulsante";
 import { calcolaOraFine } from "../utils/date";
-import { giorniPreavviso } from "../utils/disponibilita";
 
 function GestioneDisponibilita({
     dateProposte,
@@ -39,9 +37,6 @@ function GestioneDisponibilita({
     // Prefisso unico per gli id dei campi: nella pagina possono esserci più card del carrello
     const prefissoId = useId();
 
-    // Prima data proponibile, calcolata una volta sola con il preavviso deciso dal server
-    const [dataMinima] = useState(calcolaDataMinima);
-
     function calcolaDataMinima() {
         if (!impostazioni) {
             return "";
@@ -58,6 +53,8 @@ function GestioneDisponibilita({
 
         return `${anno}-${mese}-${giorno}`;
     }
+
+    const dataMinima = calcolaDataMinima();
 
     function calcolaUltimoOrarioInizio() {
         if (!impostazioni || !durata || Number(durata) <= 0) {
@@ -360,15 +357,15 @@ function GestioneDisponibilita({
                         />
 
                         {erroriDate[elemento.idTemporaneo] && (
-                            <span className="color-red">
+                            <p className="color-red">
                                 {erroriDate[elemento.idTemporaneo]}
-                            </span>
+                            </p>
                         )}
 
                         {errori[`data_${indiceData}`] && (
-                            <span className="color-red">
+                            <p className="color-red">
                                 {errori[`data_${indiceData}`]}
-                            </span>
+                            </p>
                         )}
                     </div>
 
@@ -409,15 +406,15 @@ function GestioneDisponibilita({
                                         />
 
                                         {erroriFasce[fascia.idTemporaneo] && (
-                                            <span className="color-red">
+                                            <p className="color-red">
                                                 {erroriFasce[fascia.idTemporaneo]}
-                                            </span>
+                                            </p>
                                         )}
 
                                         {errori[`fascia_${indiceData}_${indiceFascia}`] && (
-                                            <span className="color-red">
+                                            <p className="color-red">
                                                 {errori[`fascia_${indiceData}_${indiceFascia}`]}
-                                            </span>
+                                            </p>
                                         )}
                                     </div>
 
@@ -458,9 +455,9 @@ function GestioneDisponibilita({
                         ))}
 
                         {errori[`fasce_${indiceData}`] && (
-                            <span className="color-red">
+                            <p className="color-red">
                                 {errori[`fasce_${indiceData}`]}
-                            </span>
+                            </p>
                         )}
 
                         <Pulsante
@@ -472,17 +469,11 @@ function GestioneDisponibilita({
                 </div>
             ))}
 
-            {durata && Number(durata) > 0 ? (
-                <Pulsante
-                    testo="Aggiungi data"
-                    icona="fa-solid fa-plus"
-                    onClick={aggiungiData}
-                />
-            ) : (
-                <span className="color-red padding-05-1">
-                    Inserisci la durata del seminario per poter aggiungere le date e le fasce orarie.
-                </span>
-            )}
+            <Pulsante
+                testo="Aggiungi data"
+                icona="fa-solid fa-plus"
+                onClick={aggiungiData}
+            />
         </div>
     );
 }

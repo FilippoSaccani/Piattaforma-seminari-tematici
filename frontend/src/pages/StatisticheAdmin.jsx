@@ -76,20 +76,20 @@ function StatisticheAdmin() {
             <Riepilogo
                 riepiloghi={[
                     {
-                        numero: statistiche.riepilogo.seminariAttivi,
-                        testo: "Seminari attivi"
+                        numero: statistiche.riepilogo.totaleSeminari,
+                        testo: "Totale seminari"
                     },
                     {
-                        numero: statistiche.riepilogo.seminariConclusi,
-                        testo: "Seminari conclusi"
+                        numero: statistiche.riepilogo.studentiCoinvolti,
+                        testo: "Studenti coinvolti"
                     },
                     {
                         numero: statistiche.riepilogo.docentiAttivi,
                         testo: "Docenti attivi"
                     },
                     {
-                        numero: statistiche.riepilogo.studentiCoinvolti,
-                        testo: "Studenti coinvolti"
+                        numero: statistiche.riepilogo.totaleRecensioni,
+                        testo: "Totale recensioni"
                     }
                 ]}
                 classe="grid-4"

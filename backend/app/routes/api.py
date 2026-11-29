@@ -89,12 +89,6 @@ DIPARTIMENTI = [
     "Educazione e Scienze Umane"
 ]
 
-STATI_SEMINARI = [
-    "Pubblicato",
-    "Prenotato",
-    "Concluso"
-]
-
 STATI_PRENOTAZIONI = [
     "Da confermare",
     "In attesa di conferma",
@@ -152,19 +146,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 1, "data": "2026-12-15", "fasceOrarie": [
-                fascia(1, "09:00", prenotazione(1, "Liceo Scientifico Aldo Moro", 25)),
-                fascia(2, "14:00")
-            ]},
-            {"id": 2, "data": "2026-12-17", "fasceOrarie": [
-                fascia(3, "10:00", prenotazione(2, "Istituto Tecnico Blaise Pascal", 20, disdetta=True))
-            ]},
-            {"id": 3, "data": "2026-12-18", "fasceOrarie": [
-                fascia(4, "09:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 2,
@@ -179,13 +161,7 @@ SEMINARI = [
         "modalita": ["In presenza", "A distanza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 4, "data": "2027-01-12", "fasceOrarie": [
-                fascia(5, "09:00"),
-                fascia(6, "14:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 3,
@@ -200,13 +176,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 5, "data": "2026-11-10", "fasceOrarie": [
-                fascia(7, "09:00", prenotazione(3, "Istituto Tecnico Einaudi", 24)),
-                fascia(8, "14:00", prenotazione(4, "Liceo Scientifico Aldo Moro", 20))
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 4,
@@ -221,16 +191,7 @@ SEMINARI = [
         "modalita": ["A distanza"],
         "anni": [1, 2, 3],
         "limite_prenotazioni": 8,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 6, "data": "2026-10-14", "fasceOrarie": [
-                fascia(9, "10:00", prenotazione(5, "Istituto Tecnico Fermi", 25, modalita="A distanza"))
-            ]},
-            {"id": 7, "data": "2027-01-19", "fasceOrarie": [
-                fascia(10, "10:00"),
-                fascia(11, "15:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 5,
@@ -245,16 +206,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 8, "data": "2026-10-16", "fasceOrarie": [
-                fascia(12, "09:00", prenotazione(6, "Liceo delle Scienze Applicate", 22))
-            ]},
-            {"id": 9, "data": "2026-12-10", "fasceOrarie": [
-                fascia(13, "09:00"),
-                fascia(14, "14:00", prenotazione(7, "Liceo Classico Ariosto", 28))
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 6,
@@ -269,16 +221,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [1, 2],
         "limite_prenotazioni": 6,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 10, "data": "2026-12-14", "fasceOrarie": [
-                fascia(15, "10:00"),
-                fascia(16, "14:30")
-            ]},
-            {"id": 11, "data": "2027-02-09", "fasceOrarie": [
-                fascia(17, "09:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 7,
@@ -293,15 +236,7 @@ SEMINARI = [
         "modalita": ["In presenza", "A distanza"],
         "anni": [4, 5],
         "limite_prenotazioni": 8,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 12, "data": "2026-10-20", "fasceOrarie": [
-                fascia(18, "09:00", prenotazione(8, "Liceo Scientifico Aldo Moro", 22))
-            ]},
-            {"id": 13, "data": "2027-01-26", "fasceOrarie": [
-                fascia(19, "09:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 8,
@@ -316,15 +251,7 @@ SEMINARI = [
         "modalita": ["A distanza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 14, "data": "2026-12-03", "fasceOrarie": [
-                fascia(20, "14:00")
-            ]},
-            {"id": 15, "data": "2026-12-21", "fasceOrarie": [
-                fascia(21, "10:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 9,
@@ -339,13 +266,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [3, 4, 5],
         "limite_prenotazioni": 6,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 16, "data": "2026-12-16", "fasceOrarie": [
-                fascia(22, "10:00"),
-                fascia(23, "14:00", prenotazione(9, "Istituto Professionale Galvani", 18))
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 10,
@@ -360,15 +281,7 @@ SEMINARI = [
         "modalita": ["A distanza"],
         "anni": [4, 5],
         "limite_prenotazioni": 12,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 17, "data": "2026-09-29", "fasceOrarie": [
-                fascia(24, "11:00", prenotazione(10, "Istituto Tecnico Blaise Pascal", 30, modalita="A distanza"))
-            ]},
-            {"id": 18, "data": "2026-11-12", "fasceOrarie": [
-                fascia(25, "11:00", prenotazione(11, "Liceo Classico Ariosto", 26, modalita="A distanza"))
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 11,
@@ -383,13 +296,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [1, 2, 3, 4, 5],
         "limite_prenotazioni": 10,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 19, "data": "2027-02-16", "fasceOrarie": [
-                fascia(26, "09:00"),
-                fascia(27, "11:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 12,
@@ -404,13 +311,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [4, 5],
         "limite_prenotazioni": 8,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 20, "data": "2027-01-20", "fasceOrarie": [
-                fascia(28, "09:00"),
-                fascia(29, "14:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 13,
@@ -425,12 +326,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [1, 2, 3],
         "limite_prenotazioni": 6,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 21, "data": "2026-11-03", "fasceOrarie": [
-                fascia(30, "10:00", prenotazione(12, "Liceo delle Scienze Applicate", 24))
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 14,
@@ -445,13 +341,7 @@ SEMINARI = [
         "modalita": ["A distanza"],
         "anni": [1, 2, 3],
         "limite_prenotazioni": 12,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 22, "data": "2026-12-11", "fasceOrarie": [
-                fascia(31, "09:00", prenotazione(13, "Liceo Scientifico Aldo Moro", 27, modalita="A distanza")),
-                fascia(32, "11:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     },
     {
         "id": 15,
@@ -466,13 +356,7 @@ SEMINARI = [
         "modalita": ["In presenza"],
         "anni": [4, 5],
         "limite_prenotazioni": 8,
-        "video": VIDEO_ESEMPIO,
-        "disponibilita": [
-            {"id": 23, "data": "2027-01-14", "fasceOrarie": [
-                fascia(33, "09:00", prenotazione(14, "Istituto Tecnico Fermi", 23)),
-                fascia(34, "14:00")
-            ]}
-        ]
+        "video": VIDEO_ESEMPIO
     }
 ]
 
@@ -864,8 +748,8 @@ def recensioni_seminario(id_seminario):
     return [r for r in RECENSIONI if r["idSeminario"] == id_seminario]
 
 
-# Aggiunge al seminario i dati calcolati: docente, recensioni, media e stato
-def componi_seminario(seminario, adesso):
+# Aggiunge al seminario i dati calcolati: docente e recensioni
+def componi_seminario(seminario):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
     voti = [r["voto"] for r in recensioni]
@@ -876,14 +760,13 @@ def componi_seminario(seminario, adesso):
         "email": docente["email"],
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
-        "recensioni": recensioni,
-        "stato": calcola_stato_seminario(seminario, adesso)
+        "recensioni": recensioni
     }
 
 
 # Dati della card di un seminario nell'elenco
-def riassumi_seminario(seminario, adesso):
-    completo = componi_seminario(seminario, adesso)
+def riassumi_seminario(seminario):
+    completo = componi_seminario(seminario)
 
     return {
         "id": completo["id"],
@@ -893,7 +776,6 @@ def riassumi_seminario(seminario, adesso):
         "dipartimento": completo["dipartimento"],
         "mediaRecensioni": completo["mediaRecensioni"],
         "numeroRecensioni": completo["numeroRecensioni"],
-        "stato": completo["stato"],
         "idDocente": seminario["idDocente"],
         "docente": completo["docente"]
     }
@@ -1088,11 +970,6 @@ def dipartimenti():
     return jsonify(DIPARTIMENTI)
 
 
-@api_bp.get("/stati-seminari")
-def stati_seminari():
-    return jsonify(STATI_SEMINARI)
-
-
 @api_bp.get("/stati-prenotazioni")
 def stati_prenotazioni():
     ruolo = request.headers.get("X-Ruolo", "Docente")
@@ -1122,9 +999,10 @@ def modalita_seminario():
 
 @api_bp.get("/seminari")
 def seminari():
-    adesso = datetime.now()
-
-    return jsonify([riassumi_seminario(seminario, adesso) for seminario in SEMINARI])
+    return jsonify([
+        riassumi_seminario(seminario)
+        for seminario in SEMINARI
+    ])
 
 
 @api_bp.get("/seminari/<int:id_seminario>")
@@ -1134,7 +1012,7 @@ def dettagli_seminario(id_seminario):
     if seminario is None:
         return jsonify({"errore": "Seminario non trovato"}), 404
 
-    return jsonify(componi_seminario(seminario, datetime.now()))
+    return jsonify(componi_seminario(seminario))
 
 
 @api_bp.get("/prenotazioni")
@@ -1154,10 +1032,8 @@ def prenotazioni_docente():
 
 @api_bp.get("/miei-seminari")
 def miei_seminari():
-    adesso = datetime.now()
-
     return jsonify([
-        componi_seminario(seminario, adesso)
+        componi_seminario(seminario)
         for seminario in SEMINARI
         if seminario["idDocente"] == UTENTE_DOCENTE["id"]
     ])
@@ -1181,9 +1057,10 @@ def statistiche_admin(adesso):
     anno_corrente = f"{anno_inizio}/{anno_inizio + 1}"
 
     riepilogo = {
-        "seminariPubblicati": len(SEMINARI),
-        "docentiAttivi": len({s["idDocente"] for s in SEMINARI}),
-        "studentiCoinvolti": 0
+        "totaleSeminari": len(SEMINARI),
+        "studentiCoinvolti": 0,
+        "docentiAttivi": 0,
+        "totaleRecensioni": len(RECENSIONI)
     }
 
     prenotazioni = {
@@ -1202,6 +1079,8 @@ def statistiche_admin(adesso):
         seminario["id"]: 0
         for seminario in SEMINARI
     }
+
+    docenti_attivi = set()
 
     for elemento in PRENOTAZIONI:
         seminario = trova_seminario(elemento["idSeminario"])
@@ -1261,12 +1140,15 @@ def statistiche_admin(adesso):
         elif stato == "Concluso":
             prenotazioni["completate"] += 1
             riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
+            docenti_attivi.add(seminario["idDocente"])
 
             if nell_anno_corrente:
                 prenotazioni_anno_corrente["completati"] += 1
 
         elif stato == "Prenotato":
             prenotazioni["prenotate"] += 1
+            riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
+            docenti_attivi.add(seminario["idDocente"])
 
             if nell_anno_corrente:
                 prenotazioni_anno_corrente["prenotati"] += 1
@@ -1280,7 +1162,7 @@ def statistiche_admin(adesso):
         if numero_prenotazioni == 0:
             continue
 
-        completo = componi_seminario(seminario, adesso)
+        completo = componi_seminario(seminario)
 
         seminari_piu_richiesti.append({
             "id": seminario["id"],
@@ -1300,12 +1182,14 @@ def statistiche_admin(adesso):
         reverse=True
     )
 
+    riepilogo["docentiAttivi"] = len(docenti_attivi)
+
     return {
         "riepilogo": riepilogo,
         "prenotazioni": prenotazioni,
         "annoCorrente": anno_corrente,
         "prenotazioniAnnoCorrente": prenotazioni_anno_corrente,
-        "seminariPiuRichiesti": seminari_piu_richiesti
+        "seminariPiuRichiesti": seminari_piu_richiesti,
     }
 
 
