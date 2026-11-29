@@ -89,6 +89,12 @@ DIPARTIMENTI = [
     "Educazione e Scienze Umane"
 ]
 
+STATI_SEMINARI = [
+    "Pubblicato",
+    "Prenotato",
+    "Concluso"
+]
+
 STATI_PRENOTAZIONI = [
     "Da confermare",
     "In attesa di conferma",
@@ -828,6 +834,34 @@ def calcola_fine(data, ora_inizio, durata):
     inizio = datetime.strptime(f"{data} {ora_inizio}", "%Y-%m-%d %H:%M")
     return inizio + timedelta(minutes=durata)
 
+
+# Stato del seminario in base alle sue fasce: Prenotato, Pubblicato o Concluso
+def calcola_stato_seminario(seminario, adesso):
+    ha_prenotazioni_future = False
+    ha_disponibilita_future = False
+
+    for disponibilita in seminario["disponibilita"]:
+        for fascia_oraria in disponibilita["fasceOrarie"]:
+            fine = calcola_fine(disponibilita["data"], fascia_oraria["oraInizio"], seminario["durata"])
+
+            # Una prenotazione disdetta libera la fascia
+            prenotazione_fascia = fascia_oraria["prenotazione"]
+            occupata = prenotazione_fascia is not None and not prenotazione_fascia.get("disdetta", False)
+
+            if fine > adesso:
+                if occupata:
+                    ha_prenotazioni_future = True
+                else:
+                    ha_disponibilita_future = True
+
+    if ha_prenotazioni_future:
+        return "Prenotato"
+
+    if ha_disponibilita_future:
+        return "Pubblicato"
+
+    return "Concluso"
+
 def trova_seminario(id_seminario):
     return next((s for s in SEMINARI if s["id"] == id_seminario), None)
 
@@ -841,8 +875,6 @@ def recensioni_seminario(id_seminario):
 
 
 # Aggiunge al seminario i dati calcolati: docente, recensioni, media e stato
-
-# Aggiunge al seminario i dati calcolati: docente e recensioni
 def componi_seminario(seminario, adesso):
     docente = trova_docente(seminario["idDocente"])
     recensioni = recensioni_seminario(seminario["id"])
@@ -854,7 +886,8 @@ def componi_seminario(seminario, adesso):
         "email": docente["email"],
         "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else 0,
         "numeroRecensioni": len(voti),
-        "recensioni": recensioni
+        "recensioni": recensioni,
+        "stato": calcola_stato_seminario(seminario, adesso)
     }
 
 
@@ -870,6 +903,7 @@ def riassumi_seminario(seminario, adesso):
         "dipartimento": completo["dipartimento"],
         "mediaRecensioni": completo["mediaRecensioni"],
         "numeroRecensioni": completo["numeroRecensioni"],
+        "stato": completo["stato"],
         "idDocente": seminario["idDocente"],
         "docente": completo["docente"]
     }
@@ -1048,6 +1082,11 @@ def categorie():
 @api_bp.get("/dipartimenti")
 def dipartimenti():
     return jsonify(DIPARTIMENTI)
+
+
+@api_bp.get("/stati-seminari")
+def stati_seminari():
+    return jsonify(STATI_SEMINARI)
 
 
 @api_bp.get("/stati-prenotazioni")

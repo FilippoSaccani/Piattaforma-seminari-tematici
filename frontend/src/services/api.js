@@ -35,13 +35,17 @@ const SITO_STATICO = import.meta.env.MODE === "statico";
 // Ruolo usato se non ne è stato scelto nessuno, come nel backend
 const RUOLO_PREDEFINITO = "Docente";
 
+// API la cui risposta dipende dal ruolo: nel sito statico c'è un file per ruolo
+// (devono corrispondere a ENDPOINT_PER_RUOLO in backend/crea_sito_statico.py)
+const ENDPOINT_PER_RUOLO = ["utente", "stati-prenotazioni"];
+
 api.interceptors.request.use(config => {
     if (SITO_STATICO) {
         let percorso = config.url.replace(/^\//, "");
 
-        // L'utente collegato dipende dal ruolo scelto con il selettore
-        if (percorso === "utente") {
-            percorso = `utente-${(ruoloScelto ?? RUOLO_PREDEFINITO).toLowerCase()}`;
+        // Alcune risposte dipendono dal ruolo scelto con il selettore
+        if (ENDPOINT_PER_RUOLO.includes(percorso)) {
+            percorso = `${percorso}-${(ruoloScelto ?? RUOLO_PREDEFINITO).toLowerCase()}`;
         }
 
         config.url = `/${percorso}.json`;
