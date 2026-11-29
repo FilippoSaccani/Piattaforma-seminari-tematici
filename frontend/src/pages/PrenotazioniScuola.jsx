@@ -21,6 +21,9 @@ function PrenotazioniScuola() {
     const statoIniziale = location.state?.stato;
 
     const [prenotazioni, setPrenotazioni] = useState([]);
+
+    // Diventa vero quando arrivano le prenotazioni: prima non si mostra lo stato vuoto
+    const [caricate, setCaricate] = useState(false);
     const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
 
     const [testoRicerca, setTestoRicerca] = useState("");
@@ -32,6 +35,7 @@ function PrenotazioniScuola() {
     useEffect(() => {
         api.get("/prenotazioni").then(risposta => {
             setPrenotazioni(risposta.data);
+            setCaricate(true);
         });
     }, []);
 
@@ -155,7 +159,7 @@ function PrenotazioniScuola() {
                 sottotitolo="Consulta i tuoi seminari prenotati, gestisci eventuali disdette, condividi la tua esperienza con una recensione e tieni traccia dello storico delle attività svolte."
             />
 
-            {nessunaPrenotazione ? (
+            {!caricate ? null : nessunaPrenotazione ? (
                 <StatoVuoto
                     titolo="Non hai prenotazioni"
                     descrizione="Consulta i seminari disponibili per prenotarne di nuovi"

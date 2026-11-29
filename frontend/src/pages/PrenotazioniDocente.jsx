@@ -23,6 +23,9 @@ function PrenotazioniDocente() {
     const [searchParams] = useSearchParams();
 
     const [prenotazioni, setPrenotazioni] = useState([]);
+
+    // Diventa vero quando arrivano le prenotazioni: prima non si mostra lo stato vuoto
+    const [caricate, setCaricate] = useState(false);
     const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
     const [testoRicerca, setTestoRicerca] = useState("");
     const [mediaRecensioni, setMediaRecensioni] = useState(0);
@@ -36,6 +39,7 @@ function PrenotazioniDocente() {
     useEffect(() => {
         api.get("/prenotazioni-docente").then(risposta => {
             setPrenotazioni(risposta.data);
+            setCaricate(true);
         });
 
         api.get("/stati-prenotazioni").then(risposta => {
@@ -164,7 +168,7 @@ function PrenotazioniDocente() {
                 onClick={() => navigate("/aggiungi-seminario")}
             />
 
-            {prenotazioni.length === 0 ? (
+            {!caricate ? null : prenotazioni.length === 0 ? (
                 <StatoVuoto
                     titolo="Nessuna prenotazione ricevuta"
                     descrizione="Quando una scuola prenoterà uno dei tuoi seminari, potrai gestire la prenotazione da questa sezione."
