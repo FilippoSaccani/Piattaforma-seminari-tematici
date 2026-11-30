@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import GestioneVideo from "../components/GestioneVideo";
@@ -15,20 +14,12 @@ function FormSeminario({
 }) {
     const [mostraErrori, setMostraErrori] = useState(false);
 
-    // Con richieste o prenotazioni ancora attive non si possono cambiare la durata,
-    // togliere le classi già previste o togliere le modalità scelte dalle scuole.
-    // Le classi iniziali si ricordano all'apertura del form.
     const haPrenotazioniAttive = Boolean(seminario.haPrenotazioniAttive);
     const [classiIniziali] = useState(seminario.anni);
     const [durataIniziale] = useState(seminario.durata);
-    const modalitaPrenotate = seminario.modalitaPrenotate ?? [];
 
     function classeBloccata(anno) {
         return haPrenotazioniAttive && classiIniziali.includes(anno) && seminario.anni.includes(anno);
-    }
-
-    function modalitaBloccata(modalita) {
-        return modalitaPrenotate.includes(modalita) && seminario.modalita.includes(modalita);
     }
 
     function aggiornaCampo(event) {
@@ -37,15 +28,6 @@ function FormSeminario({
         setSeminario(precedente => ({
             ...precedente,
             [name]: value
-        }));
-    }
-
-    function aggiornaModalita(modalita) {
-        setSeminario(precedente => ({
-            ...precedente,
-            modalita: precedente.modalita.includes(modalita)
-                ? precedente.modalita.filter(elemento => elemento !== modalita)
-                : [...precedente.modalita, modalita]
         }));
     }
 
@@ -90,18 +72,11 @@ function FormSeminario({
             errori.descrizione_dettagliata = "Inserisci la descrizione dettagliata.";
         }
 
-        // Classi e modalità
+        // Classi
         if (seminario.anni.length === 0) {
             errori.anni = "Seleziona almeno una classe destinataria.";
         } else if (haPrenotazioniAttive && classiIniziali.some(anno => !seminario.anni.includes(anno))) {
             errori.anni = "Non puoi togliere classi a un seminario con prenotazioni attive.";
-        }
-
-        // Modalità
-        if (seminario.modalita.length === 0) {
-            errori.modalita = "Seleziona almeno una modalità.";
-        } else if (modalitaPrenotate.some(modalita => !seminario.modalita.includes(modalita))) {
-            errori.modalita = "Non puoi togliere una modalità scelta in prenotazioni attive.";
         }
 
         // Valori numerici
@@ -315,13 +290,42 @@ function FormSeminario({
                 </div>
 
                 <div className="grid-2">
+                    <div className="flex-column gap-05">
+                        <label htmlFor="durata">
+                            Durata (minuti) <span className="color-red">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="durata"
+                            name="durata"
+                            min="30"
+                            step="5"
+                            value={seminario.durata}
+                            onChange={aggiornaCampo}
+                            placeholder="Es. 60"
+                            className={`border rounded padding-05-1 ${mostraErrori && errori.durata ? "border-red" : ""}`}
+                            disabled={haPrenotazioniAttive}
+                            required
+                        />
+
+                        {haPrenotazioniAttive && (
+                            <span className="info-label">
+                                La durata non si può modificare perché il seminario ha prenotazioni attive.
+                            </span>
+                        )}
+
+                        {mostraErrori && errori.durata && (
+                            <span className="color-red">{errori.durata}</span>
+                        )}
+                    </div>
 
                     <div className="flex-column gap-05">
                         <label>
                             Classi destinatarie <span className="color-red">*</span>
                         </label>
 
-                        <div className="grid-2 grid-phone">
+                        <div className="grid-2">
                             <div className="flex-column gap-05">
                                 {[1, 2, 3].map(anno => (
                                     <label key={anno} className="flex-align-center gap-05">
@@ -362,108 +366,8 @@ function FormSeminario({
                         {mostraErrori && errori.anni && (
                             <span className="color-red">{errori.anni}</span>
                         )}
-                    </div>
-
-                    <div className="flex-column gap-05">
-                        <label>
-                            Modalità <span className="color-red">*</span>
-                        </label>
-
-                        <div className="flex-column gap-05">
-
-                            <label className="flex-align-center gap-05">
-                                <input
-                                    type="checkbox"
-                                    checked={seminario.modalita.includes("In presenza")}
-                                    onChange={() => aggiornaModalita("In presenza")}
-                                    disabled={modalitaBloccata("In presenza")}
-                                    className="checkbox-custom"
-                                />
-                                In presenza
-                            </label>
-
-                            <label className="flex-align-center gap-05">
-                                <input
-                                    type="checkbox"
-                                    checked={seminario.modalita.includes("A distanza")}
-                                    onChange={() => aggiornaModalita("A distanza")}
-                                    disabled={modalitaBloccata("A distanza")}
-                                    className="checkbox-custom"
-                                />
-                                A distanza
-                            </label>
-                        </div>
-
-                        {modalitaPrenotate.length > 0 && (
-                            <span className="info-label">
-                                Le modalità scelte dalle scuole nelle prenotazioni attive non si possono togliere.
-                            </span>
-                        )}
-
-                        {mostraErrori && errori.modalita && (
-                            <span className="color-red">{errori.modalita}</span>
-                        )}
-                    </div>
-
+                    </div> 
                 </div>
-
-                <div className="grid-2">
-
-                    <div className="flex-column gap-05">
-                        <label htmlFor="durata">
-                            Durata (minuti) <span className="color-red">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            id="durata"
-                            name="durata"
-                            min="30"
-                            step="5"
-                            value={seminario.durata}
-                            onChange={aggiornaCampo}
-                            placeholder="Es. 60"
-                            className={`border rounded padding-05-1 ${mostraErrori && errori.durata ? "border-red" : ""}`}
-                            disabled={haPrenotazioniAttive}
-                            required
-                        />
-
-                        {haPrenotazioniAttive && (
-                            <span className="info-label">
-                                La durata non si può modificare perché il seminario ha prenotazioni attive.
-                            </span>
-                        )}
-
-                        {mostraErrori && errori.durata && (
-                            <span className="color-red">{errori.durata}</span>
-                        )}
-                    </div>
-
-                    <div className="flex-column gap-05">
-                        <label htmlFor="limite_prenotazioni">
-                            Limite prenotazioni annuali <span className="color-red">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            id="limite_prenotazioni"
-                            name="limite_prenotazioni"
-                            min="1"
-                            step="1"
-                            value={seminario.limite_prenotazioni}
-                            onChange={aggiornaCampo}
-                            placeholder="Es. 10"
-                            className={`border rounded padding-05-1 ${mostraErrori && errori.limite_prenotazioni ? "border-red" : ""}`}
-                            required
-                        />
-
-                        {mostraErrori && errori.limite_prenotazioni && (
-                            <span className="color-red">{errori.limite_prenotazioni}</span>
-                        )}
-                    </div>
-
-                </div>
-
             </div>
 
             <GestioneVideo

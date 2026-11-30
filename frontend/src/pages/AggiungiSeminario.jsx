@@ -13,7 +13,6 @@ function AggiungiSeminario() {
     const { categorie, dipartimenti } = useCategorieDipartimenti();
 
     const [seminario, setSeminario] = useState({
-        // Il docente relatore è l'utente collegato
         docente: utente.nome,
         email: utente.email,
         dipartimento: "",
@@ -23,9 +22,7 @@ function AggiungiSeminario() {
         descrizione_dettagliata: "",
         requisiti: "",
         durata: "",
-        modalita: ["In presenza"],
         anni: [],
-        limite_prenotazioni: "",
         video: null
     });
 
