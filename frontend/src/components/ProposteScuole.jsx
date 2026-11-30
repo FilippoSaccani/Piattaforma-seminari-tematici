@@ -56,7 +56,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                         {modificabili ? "Le mie proposte" : "Proposte ricevute"}
                     </h2>
 
-                    <span className="info-label">
+                    <span className="info-label numero-tra-parentesi">
                         ({proposte.length})
                     </span>
                 </div>

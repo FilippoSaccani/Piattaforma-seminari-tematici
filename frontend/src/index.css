@@ -250,6 +250,14 @@ textarea {
 }
 
 
+/* Numeri piccoli tra parentesi accanto a un testo più grande, per esempio "Le mie proposte (2)":
+   centrati sembrano un po' alti, quindi si abbassano di poco */
+.numero-tra-parentesi {
+    position: relative;
+    top: 1px;
+}
+
+
 /*Informazioni*/
 .info-label {
     font-size: 14px;

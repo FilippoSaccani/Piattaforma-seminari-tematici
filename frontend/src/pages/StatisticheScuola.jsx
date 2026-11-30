@@ -47,12 +47,19 @@ function StatisticheScuola() {
 
                 setPrenotazioni(datiPrenotazioni);
 
-                // Proposte della scuola numerate dalla più vecchia ("Proposta 1", "Proposta 2", ...):
-                // il numero resta lo stesso qualunque anno si scelga
+                // Proposte della scuola numerate dalla più vecchia ("Proposta 1", "Proposta 2", ...),
+                // ripartendo da 1 in ogni anno accademico
+                const contatori = {};
+
                 const proposteScuola = rispostaProposte.data
                     .filter(proposta => proposta.scuola === utente.nome)
                     .sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id)
-                    .map((proposta, indice) => ({ ...proposta, numero: indice + 1 }));
+                    .map(proposta => {
+                        const anno = annoAccademico(proposta.data);
+                        contatori[anno] = (contatori[anno] ?? 0) + 1;
+
+                        return { ...proposta, numero: contatori[anno] };
+                    });
 
                 setProposte(proposteScuola);
                 setCaricate(true);

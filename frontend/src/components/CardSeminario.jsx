@@ -24,10 +24,10 @@ function CardSeminario({
                 </div>
 
                 {numeroRecensioni > 0 && (
-                    <div className="flex flex-align-center gap-025">
+                    <div className="flex-align-center gap-025">
                         <i className="fa-regular fa-star stella"></i>
                         <span>{formattaDecimale(mediaRecensioni)}</span>
-                        <span className="info-label">({numeroRecensioni})</span>
+                        <span className="info-label numero-tra-parentesi">({numeroRecensioni})</span>
                     </div>
                 )}
             </div>
