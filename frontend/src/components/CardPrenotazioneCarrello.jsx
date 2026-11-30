@@ -12,15 +12,13 @@ function CardPrenotazioneCarrello({
     onInvia,
     onRimuovi
 }) {
-    const modalitaDisponibili = seminario.modalitaDisponibili || [];
+    const modalitaDisponibili = ["In presenza", "A distanza"];
 
     // Se la richiesta è tornata nel carrello si ripropongono i dati già inseriti
     const [datiProposta, setDatiProposta] = useState({
         dateProposte: [],
         numeroStudenti: seminario.numeroStudenti ?? "",
-        modalita: modalitaDisponibili.length === 1
-            ? modalitaDisponibili[0]
-            : seminario.modalita || ""
+        modalita: seminario.modalita || ""
     });
 
     const storicoDateProposte = seminario.storicoDateProposte || [];
@@ -77,10 +75,7 @@ function CardPrenotazioneCarrello({
                 `Inserisci un numero intero di studenti tra 1 e ${MAX_STUDENTI}.`;
         }
 
-        if (
-            modalitaDisponibili.length > 1 &&
-            !datiProposta.modalita
-        ) {
+        if (!datiProposta.modalita) {
             errori.modalita = "Seleziona una modalità.";
         }
 
@@ -106,9 +101,7 @@ function CardPrenotazioneCarrello({
                     stato: "In attesa"
                 }))
             ),
-            modalita: modalitaDisponibili.length === 1
-                ? modalitaDisponibili[0]
-                : datiProposta.modalita
+            modalita: datiProposta.modalita
         });
     }
 
@@ -211,34 +204,33 @@ function CardPrenotazioneCarrello({
                 )}
             </div>
 
-            {modalitaDisponibili.length > 1 && (
-                <div className="flex-column gap-05">
-                    <label htmlFor={`modalita_${seminario.id}`}>
-                        Modalità <span className="color-red">*</span>
-                    </label>
+            <div className="flex-column gap-05">
+                <label htmlFor={`modalita_${seminario.id}`}>
+                    Modalità <span className="color-red">*</span>
+                </label>
 
-                    <select
-                        id={`modalita_${seminario.id}`}
-                        value={datiProposta.modalita}
-                        onChange={event =>
-                            aggiornaCampo("modalita", event.target.value)
-                        }
-                        className="border rounded padding-05-1"
-                    >
-                        <option value="">Seleziona una modalità</option>
+                <select
+                    id={`modalita_${seminario.id}`}
+                    value={datiProposta.modalita}
+                    onChange={event =>
+                        aggiornaCampo("modalita", event.target.value)
+                    }
+                    className="border rounded padding-05-1"
+                    required
+                >
+                    <option value="">Seleziona una modalità</option>
 
-                        {modalitaDisponibili.map(modalita => (
-                            <option key={modalita} value={modalita}>
-                                {modalita}
-                            </option>
-                        ))}
-                    </select>
+                    {modalitaDisponibili.map(modalita => (
+                        <option key={modalita} value={modalita}>
+                            {modalita}
+                        </option>
+                    ))}
+                </select>
 
-                    {mostraErrori && errori.modalita && (
-                        <p className="color-red">{errori.modalita}</p>
-                    )}
-                </div>
-            )}
+                {mostraErrori && errori.modalita && (
+                    <p className="color-red">{errori.modalita}</p>
+                )}
+            </div>
 
             <div className="flex-end width-100 flex-align-center border-top">
                 <div className="width-fit flex gap-1">

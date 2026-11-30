@@ -94,19 +94,7 @@ function DettagliSeminario() {
                     </div>
                 </div>
             </div>
-
-            <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
-                <div className="flex-between flex-align-center column-phone">
-                    <h2 className="color-granato">Modalità di erogazione</h2>
-
-                    <span className="width-fit padding-03-1 rounded-20 background-red color-cream flex-align-center gap-05">
-                        <i className="fa-solid fa-location-dot"></i>
-                        {seminario.modalita.join(" e ")}
-                    </span>
-                </div>
-            </div>
             
-
             {utente.ruolo === "Admin" && prenotazioni.length > 0 && (
                 <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
                     <h2 className="color-granato">

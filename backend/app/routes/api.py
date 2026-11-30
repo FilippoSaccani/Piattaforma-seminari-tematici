@@ -129,9 +129,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "DIEF",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -144,9 +142,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "DIEF",
         "durata": 120,
-        "modalita": ["In presenza", "A distanza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -159,9 +155,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "DIEF",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -174,9 +168,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "DIEF",
         "durata": 90,
-        "modalita": ["A distanza"],
         "anni": [1, 2, 3],
-        "limite_prenotazioni": 8,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -189,9 +181,7 @@ SEMINARI = [
         "categoria": "Società e Cultura",
         "dipartimento": "Scienze chimiche e geologiche",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -204,9 +194,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "Scienze chimiche e geologiche",
         "durata": 90,
-        "modalita": ["In presenza"],
         "anni": [1, 2],
-        "limite_prenotazioni": 6,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -219,9 +207,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "Scienze fisiche, informatiche e matematiche",
         "durata": 120,
-        "modalita": ["In presenza", "A distanza"],
         "anni": [4, 5],
-        "limite_prenotazioni": 8,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -234,9 +220,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "Scienze fisiche, informatiche e matematiche",
         "durata": 90,
-        "modalita": ["A distanza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -249,9 +233,7 @@ SEMINARI = [
         "categoria": "Medicina e Vita",
         "dipartimento": "Scienze della Vita",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [3, 4, 5],
-        "limite_prenotazioni": 6,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -264,9 +246,7 @@ SEMINARI = [
         "categoria": "Società e Cultura",
         "dipartimento": "Economia Marco Biagi",
         "durata": 60,
-        "modalita": ["A distanza"],
         "anni": [4, 5],
-        "limite_prenotazioni": 12,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -279,9 +259,7 @@ SEMINARI = [
         "categoria": "Società e Cultura",
         "dipartimento": "Studi Linguistici e Culturali",
         "durata": 90,
-        "modalita": ["In presenza"],
         "anni": [1, 2, 3, 4, 5],
-        "limite_prenotazioni": 10,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -294,9 +272,7 @@ SEMINARI = [
         "categoria": "Medicina e Vita",
         "dipartimento": "Scienze Biomediche, Metaboliche e Neuroscienze",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [4, 5],
-        "limite_prenotazioni": 8,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -309,9 +285,7 @@ SEMINARI = [
         "categoria": "Medicina e Vita",
         "dipartimento": "Scienze Biomediche, Metaboliche e Neuroscienze",
         "durata": 90,
-        "modalita": ["In presenza"],
         "anni": [1, 2, 3],
-        "limite_prenotazioni": 6,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -324,9 +298,7 @@ SEMINARI = [
         "categoria": "Società e Cultura",
         "dipartimento": "Educazione e Scienze Umane",
         "durata": 60,
-        "modalita": ["A distanza"],
         "anni": [1, 2, 3],
-        "limite_prenotazioni": 12,
         "video": VIDEO_ESEMPIO
     },
     {
@@ -339,9 +311,7 @@ SEMINARI = [
         "categoria": "Scienze e Ingegneria",
         "dipartimento": "Scienze e Metodi dell'Ingegneria",
         "durata": 120,
-        "modalita": ["In presenza"],
         "anni": [4, 5],
-        "limite_prenotazioni": 8,
         "video": VIDEO_ESEMPIO
     }
 ]
@@ -938,12 +908,7 @@ def componi_seminario(seminario):
         "numeroRecensioni": len(voti),
         "recensioni": recensioni,
         "prenotazioni": prenotazioni_seminario(seminario, adesso),
-
-        # Servono al form di modifica per bloccare durata, classi e modalità già prenotate
         "haPrenotazioniAttive": len(attive) > 0,
-        "modalitaPrenotate": sorted({elemento["modalita"] for elemento in attive}),
-
-        # Richieste inviate dalle scuole che il docente deve ancora accettare
         "richiesteInAttesa": sum(
             elemento["stato"] == "In attesa di conferma" for elemento in attive
         )
@@ -1018,7 +983,6 @@ def prenotazioni_scuola(scuola, adesso, includi_disdette=False):
             "durata": seminario["durata"],
             "numeroStudenti": elemento["numeroStudenti"],
             "modalita": elemento["modalita"],
-            "modalitaDisponibili": seminario["modalita"],
             "dateProposte": elemento["dateProposte"],
             "storicoDateProposte": [
                 proposta

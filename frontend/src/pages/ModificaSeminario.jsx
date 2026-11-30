@@ -28,7 +28,6 @@ function ModificaSeminario() {
 
     return (
         <div className="page-content flex-column gap-2">
-
             <Titolo
                 titolo="Modifica seminario"
                 sottotitolo="Aggiorna le informazioni del tuo seminario."
@@ -43,7 +42,6 @@ function ModificaSeminario() {
                 testoPulsante="Salva modifiche"
                 onClickAnnulla={() => navigate(`/dettagli-seminario/${id}`)}
             />
-
         </div>
     );
 }
