@@ -34,6 +34,7 @@ ENDPOINT = [
     "seminari",
     "prenotazioni",
     "prenotazioni-docente",
+    "prenotazioni-statistiche",
     "miei-seminari",
     "recensioni",
     "proposte",

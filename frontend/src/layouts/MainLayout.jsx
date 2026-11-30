@@ -7,7 +7,7 @@ function MainLayout({ utente, onCambiaRuolo }) {
         <>
             <Navbar utente={utente} />
             {/* La chiave fa ripartire la pagina da zero quando cambia il ruolo (filtri compresi) */}
-            <Outlet key={utente} context={{ utente }} />
+            <Outlet key={utente.ruolo} context={{ utente }} />
             <SelettoreRuolo utente={utente} onCambiaRuolo={onCambiaRuolo} />
         </>
     );
