@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
@@ -16,6 +16,8 @@ import StatoVuoto from "../components/StatoVuoto";
 import PopupConferma from "../components/PopupConferma";
 
 function PrenotazioniScuola() {
+    const { utente } = useOutletContext();
+
     const navigate = useNavigate();
     const location = useLocation();
     const statoIniziale = location.state?.stato;
@@ -225,6 +227,7 @@ function PrenotazioniScuola() {
                                         prenotazione={prenotazione}
                                         onDisdici={disdiciPrenotazione}
                                         onRecensisci={salvaRecensione}
+                                        utente={utente}
                                     />
                                 )
                             ))

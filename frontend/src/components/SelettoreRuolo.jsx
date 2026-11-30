@@ -15,7 +15,7 @@ function SelettoreRuolo({ utente, onCambiaRuolo }) {
     function scegliRuolo(ruolo) {
         setAperto(false);
 
-        if (ruolo !== utente) {
+        if (ruolo !== utente.ruolo) {
             onCambiaRuolo(ruolo);
 
             // La pagina attuale potrebbe non essere disponibile per il nuovo ruolo
@@ -32,10 +32,10 @@ function SelettoreRuolo({ utente, onCambiaRuolo }) {
                             key={ruolo}
                             type="button"
                             className={`flex-align-center gap-05 padding-05-1 rounded pointer hover ${
-                                ruolo === utente ? "background-granato color-cream" : ""
+                                ruolo === utente.ruolo ? "background-granato color-cream" : ""
                             }`}
                             onClick={() => scegliRuolo(ruolo)}
-                            aria-pressed={ruolo === utente}
+                            aria-pressed={ruolo === utente.ruolo}
                         >
                             <i className={`fa-solid ${icona}`}></i>
                             {ruolo}
@@ -51,7 +51,7 @@ function SelettoreRuolo({ utente, onCambiaRuolo }) {
                 aria-expanded={aperto}
             >
                 <i className="fa-solid fa-user-gear"></i>
-                Vista: {utente}
+                Vista: {utente.ruolo}
             </button>
         </div>
     );

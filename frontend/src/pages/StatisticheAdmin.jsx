@@ -144,7 +144,10 @@ function StatisticheAdmin() {
 
             <GraficoInteressiScuole />
 
-            <ProposteScuole proposte={proposte} />
+            <ProposteScuole
+                proposte={proposte}
+                utente={{ ruolo: "Admin" }}
+            />
         </div>
     );
 }

@@ -823,8 +823,8 @@ PROPOSTE = [
     {
         "id": 2,
         "scuola": "Liceo Scientifico Aldo Moro",
-        "testo": "Proponiamo un seminario dedicato all'intelligenza artificiale.",
-        "data": "2026-11-22"
+        "testo": "Proponiamo l'organizzazione di un seminario dedicato all'intelligenza artificiale, con particolare attenzione alle applicazioni pratiche e alle opportunità offerte da questa tecnologia nel mondo del lavoro.",
+        "data": "2026-11-28"
     }
 ]
 
@@ -968,12 +968,14 @@ def riassumi_seminario(seminario):
 
 
 # Prenotazioni della scuola collegata: quelle nel carrello, quelle in attesa e quelle confermate
-def prenotazioni_scuola(scuola, adesso):
+def prenotazioni_scuola(scuola, adesso, includi_disdette=False):
     risultato = []
 
     for elemento in PRENOTAZIONI:
-        # Esclude le prenotazioni di altre scuole e quelle disdette
-        if elemento["scuola"] != scuola or elemento["stato"] == "Disdetto":
+        if elemento["scuola"] != scuola:
+            continue
+
+        if elemento["stato"] == "Disdetto" and not includi_disdette:
             continue
 
         seminario = trova_seminario(elemento["idSeminario"])
@@ -982,11 +984,8 @@ def prenotazioni_scuola(scuola, adesso):
             continue
 
         docente = trova_docente(seminario["idDocente"])
-
-        # Data eventualmente accettata dal docente
         data_accettata = trova_data_accettata(elemento)
 
-        # Recupera l'eventuale recensione della scuola
         recensione = None
 
         if data_accettata is not None:
@@ -1014,6 +1013,7 @@ def prenotazioni_scuola(scuola, adesso):
             "docente": docente["nome"],
             "email": docente["email"],
             "data": data_accettata["data"] if data_accettata else None,
+            "dataCreazione": elemento["dataCreazione"],
             "oraInizio": data_accettata["oraInizio"] if data_accettata else None,
             "durata": seminario["durata"],
             "numeroStudenti": elemento["numeroStudenti"],
@@ -1180,6 +1180,15 @@ def prenotazioni_docente():
         )
     )
 
+@api_bp.get("/prenotazioni-statistiche")
+def prenotazioni_statistiche():
+    return jsonify(
+        prenotazioni_scuola(
+            UTENTE_SCUOLA["nome"],
+            datetime.now(),
+            includi_disdette=True
+        )
+    )
 
 @api_bp.get("/miei-seminari")
 def miei_seminari():

@@ -1,4 +1,6 @@
+
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import nessunaStatistica from "../assets/nessuna_statistica_disponibile.png";
@@ -9,24 +11,25 @@ import Titolo from "../components/Titolo";
 import Riepilogo from "../components/Riepilogo";
 import GraficoStatoPrenotazioni from "../components/GraficoStatoPrenotazioni";
 import GraficoMediaRecensioniSeminari from "../components/GraficoMediaRecensioniSeminari";
-import GraficoInteressiScuole from "../components/GraficoInteressiScuole";
-import ProposteScuole from "../components/ProposteScuole";
 import StatoVuoto from "../components/StatoVuoto";
+import ProposteScuole from "../components/ProposteScuole";
 
 function StatisticheDocente() {
-    const [proposte, setProposte] = useState([]);
+    const { utente } = useOutletContext();
+
     const [seminari, setSeminari] = useState([]);
     const [recensioni, setRecensioni] = useState([]);
+    const [proposte, setProposte] = useState([]);
     const [statistiche, setStatistiche] = useState(null);
 
     useEffect(() => {
-        api.get("/proposte")
-            .then(risposta => setProposte(risposta.data))
-            .catch(errore => console.error("Errore nel recupero delle proposte:", errore));
-
         // Le statistiche riguardano solo i seminari del docente collegato
-        Promise.all([api.get("/miei-seminari"), api.get("/recensioni")])
-            .then(([rispostaSeminari, rispostaRecensioni]) => {
+        Promise.all([
+            api.get("/miei-seminari"),
+            api.get("/recensioni"),
+            api.get("/proposte")
+        ])
+            .then(([rispostaSeminari, rispostaRecensioni, rispostaProposte]) => {
                 const mieiSeminari = rispostaSeminari.data;
                 const recensioniMieiSeminari = rispostaRecensioni.data.filter(recensione =>
                     mieiSeminari.some(seminario => seminario.id === recensione.idSeminario)
@@ -34,6 +37,8 @@ function StatisticheDocente() {
 
                 setSeminari(mieiSeminari);
                 setRecensioni(recensioniMieiSeminari);
+                setProposte(rispostaProposte.data);
+
                 const annoCorrente = annoAccademicoCorrente();
 
                 setStatistiche({
@@ -90,7 +95,6 @@ function StatisticheDocente() {
         }
     ];
 
-    // Le opzioni dei filtri sono solo quelle presenti nei seminari del docente
     const dipartimenti = valoriDistinti(seminari, "dipartimento");
     const categorie = valoriDistinti(seminari, "categoria");
 
@@ -127,7 +131,7 @@ function StatisticheDocente() {
 
                 <div className="background-white border rounded padding-1 shadow flex-column gap-1">
                     <h3>Media recensioni per seminario</h3>
-                    
+
                     <GraficoMediaRecensioniSeminari
                         seminari={seminari}
                         recensioni={recensioni}
@@ -137,9 +141,10 @@ function StatisticheDocente() {
                 </div>
             </div>
 
-            <GraficoInteressiScuole />
-
-            <ProposteScuole proposte={proposte} />
+            <ProposteScuole
+                proposte={proposte}
+                utente={utente}
+            />
         </div>
     );
 }

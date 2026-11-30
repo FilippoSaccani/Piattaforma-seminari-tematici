@@ -1,27 +1,23 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams, useOutletContext } from "react-router-dom";
+import { useSearchParams, useOutletContext } from "react-router-dom";
 
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
 import { convertiDataOra } from "../utils/date";
-import { calcolaMediaRecensioni, formattaDecimale } from "../utils/statistiche";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
 import Filtro from "../components/Filtro";
 import Titolo from "../components/Titolo";
-import Riepilogo from "../components/Riepilogo";
-import Pulsante from "../components/Pulsante";
 import PopupConferma from "../components/PopupConferma";
 import CardPrenotazioneStorico from "../components/CardPrenotazioneStorico";
 import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
 
 function PrenotazioniDocente() {
     const { utente } = useOutletContext();
-    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
 
     const [prenotazioni, setPrenotazioni] = useState([]);
@@ -30,7 +26,6 @@ function PrenotazioniDocente() {
     const [caricate, setCaricate] = useState(false);
     const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
     const [testoRicerca, setTestoRicerca] = useState("");
-    const [mediaRecensioni, setMediaRecensioni] = useState(0);
 
     const [statoSelezionato, setStatoSelezionato] = useState(
         searchParams.get("stato") || ""
@@ -47,31 +42,7 @@ function PrenotazioniDocente() {
         api.get("/stati-prenotazioni").then(risposta => {
             setStatiPrenotazioni(risposta.data);
         });
-
-        api.get("/miei-seminari").then(risposta => {
-            // Media calcolata dai voti, come nelle statistiche
-            const recensioni = risposta.data.flatMap(seminario => seminario.recensioni);
-
-            setMediaRecensioni(calcolaMediaRecensioni(recensioni) ?? 0);
-        });
     }, []);
-
-    const numeroPrenotazioni = prenotazioni.length;
-
-    const numeroConclusi = prenotazioni.filter(
-        prenotazione => prenotazione.stato === "Concluso"
-    ).length;
-
-    const riepiloghi = [
-        // Le disdette non arrivano dal backend: contano le richieste da accettare e quelle confermate
-        { numero: numeroPrenotazioni, testo: "Prenotazioni ricevute" },
-        { numero: numeroConclusi, testo: "Prenotazioni concluse" },
-        {
-            numero: `${formattaDecimale(mediaRecensioni)}/5`,
-            testo: "Media recensioni",
-            icona: "fa-solid fa-star"
-        }
-    ];
 
     const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
         const corrispondeStato =
@@ -166,12 +137,6 @@ function PrenotazioniDocente() {
                 sottotitolo="Consulta le prenotazioni ricevute dalle scuole e tieni traccia delle attività svolte."
             />
 
-            <Pulsante
-                testo="Aggiungi seminario"
-                icona="fa-solid fa-plus"
-                onClick={() => navigate("/aggiungi-seminario")}
-            />
-
             {!caricate ? null : prenotazioni.length === 0 ? (
                 <StatoVuoto
                     titolo="Nessuna prenotazione ricevuta"
@@ -180,8 +145,6 @@ function PrenotazioniDocente() {
                 />
             ) : (
                 <>
-                    <Riepilogo riepiloghi={riepiloghi} classe="grid-3 width-100" />
-
                     <div className="flex gap-1 width-100 column-phone">
                         <BarraRicerca
                             placeholder="Cerca le prenotazioni..."

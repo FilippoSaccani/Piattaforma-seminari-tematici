@@ -33,11 +33,6 @@
 /* Contorno solo quando serve (navigazione da tastiera), invece di toglierlo a tutti */
 :focus { outline: none; }
 
-:focus-visible {
-    outline: 2px solid var(--rosso);
-    outline-offset: 2px;
-}
-
 input[type="time"] {
     height: 39.2px;
 }

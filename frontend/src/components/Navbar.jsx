@@ -4,7 +4,8 @@ import logo from "../assets/logo.png";
 const linkUtenti = {
     Scuola: [
         { nome: "Home", icona: "fa-house", href: "/" },
-        { nome: "Prenotazioni", icona: "fa-file-lines", href: "/scuola/prenotazioni" }
+        { nome: "Prenotazioni", icona: "fa-file-lines", href: "/scuola/prenotazioni" },
+        { nome: "Statistiche", icona: "fa-chart-line", href: "/scuola/statistiche" }
     ],
 
     Docente: [
@@ -20,7 +21,7 @@ const linkUtenti = {
 };
 
 function Navbar({ utente }) {
-    const links = linkUtenti[utente] || [];
+    const links = linkUtenti[utente.ruolo] || [];
 
     return (
         <div className="navbar width-100 flex-center flex-between background-white shadow shadow-hover">

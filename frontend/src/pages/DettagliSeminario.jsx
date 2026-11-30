@@ -29,10 +29,10 @@ function DettagliSeminario() {
     }, [id]);
 
     useEffect(() => {
-        if (utente === "Docente") {
+        if (utente.ruolo === "Docente") {
             api.get("/utente").then(risposta => setEmailDocente(risposta.data.email));
         }
-    }, [utente]);
+    }, [utente.ruolo]);
 
     if (!seminario) {
         return null;
@@ -114,7 +114,7 @@ function DettagliSeminario() {
             </div>
             
 
-            {utente === "Admin" && prenotazioni.length > 0 && (
+            {utente.ruolo === "Admin" && prenotazioni.length > 0 && (
                 <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
                     <h2 className="color-granato">
                         Prenotazioni
@@ -182,15 +182,15 @@ function DettagliSeminario() {
                 )}
             </div>
 
-            {utente === "Scuola" && (
+            {utente.ruolo === "Scuola" && (
                 <Pulsante
-                    testo="Aggiungi al carrello"
+                    testo="Aggiungi alle prenotazioni"
                     icona="fa-solid fa-cart-plus"
                     onClick={() => setMostraPopupCarrello(true)}
                 />
             )}
 
-            {utente === "Docente" && emailDocente === seminario.email && (
+            {utente.ruolo === "Docente" && emailDocente === seminario.email && (
                 <div className={eliminabile ? "grid-2" : "width-100"}>
                     <Pulsante
                         testo="Modifica"

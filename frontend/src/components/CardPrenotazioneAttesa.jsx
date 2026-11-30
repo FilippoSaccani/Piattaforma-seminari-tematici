@@ -41,7 +41,7 @@ function CardPrenotazioneAttesa({
                     </h2>
 
                     <p className="color-grey">
-                        {utente === "Docente" ? (
+                        {utente.ruolo === "Docente" ? (
                             <>
                                 {prenotazione.scuola} - {prenotazione.indirizzoScuola} - {prenotazione.emailScuola}
                             </>
@@ -88,7 +88,7 @@ function CardPrenotazioneAttesa({
 
                         <div className="flex-align-center">
                             {proposta.stato === "In attesa" && (
-                                utente === "Docente" ? (
+                                utente.ruolo === "Docente" ? (
                                     dataOccupata(proposta) ? (
                                         <span className="info-label">
                                             Hai già un incontro in questa fascia
@@ -121,7 +121,7 @@ function CardPrenotazioneAttesa({
 
             {/* Azione finale */}
             <div className="border-top width-100">
-                {utente === "Docente" ? (
+                {utente.ruolo === "Docente" ? (
                     <Pulsante
                         testo="Rifiuta tutte"
                         classe="width-100"

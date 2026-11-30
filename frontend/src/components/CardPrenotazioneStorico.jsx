@@ -57,7 +57,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
                             <div>
                                 <p className="info-label">
-                                    {utente === "Docente" ? "Recensione della scuola" : "La tua recensione"}
+                                    {utente.ruolo === "Docente" ? "Recensione della scuola" : "La tua recensione"}
                                 </p>
                                 <p className="info-value">
                                     {prenotazione.recensione.testo}
@@ -94,7 +94,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                     </div>
 
                     <div className="grid-2">
-                        {utente === "Docente" ? (
+                        {utente.ruolo === "Docente" ? (
                             <>
                                 <div>
                                     <p className="info-label">Scuola</p>
@@ -162,7 +162,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                                     testo="Visualizza recensione"
                                     onClick={() => setMostraRecensione(true)}
                                 />
-                            ) : utente !== "Docente" ? (
+                            ) : utente.ruolo !== "Docente" ? (
                                 <Pulsante
                                     testo="Lascia recensione"
                                     onClick={() => setMostraFormRecensione(true)}

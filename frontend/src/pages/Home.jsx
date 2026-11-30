@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useNavigate } from "react-router-dom";
 
 import api from "../services/api";
 import { useCategorieDipartimenti } from "../hooks/useCategorieDipartimenti";
@@ -13,11 +13,13 @@ import BarraRicerca from "../components/BarraRicerca";
 import Filtro from "../components/Filtro";
 import TextareaProposta from "../components/TextareaProposta";
 import GrigliaSeminari from "../components/GrigliaSeminari";
+import Pulsante from "../components/Pulsante";
 
 function Home() {
     const { utente } = useOutletContext();
+    const navigate = useNavigate();
+    
     const [idDocente, setIdDocente] = useState(null);
-
     const [visualizzazione, setVisualizzazione] = useState("I miei seminari");
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminari, setSeminari] = useState(null);
@@ -25,18 +27,18 @@ function Home() {
     useEffect(() => {
         api.get("/seminari").then(risposta => setSeminari(risposta.data));
 
-        if (utente === "Docente") {
+        if (utente.ruolo === "Docente") {
             api.get("/utente").then(risposta => setIdDocente(risposta.data.id));
         }
-    }, [utente]);
+    }, [utente.ruolo]);
 
     // Finché non arrivano i seminari (e, per il docente, il suo id) non si mostra l'elenco,
     // così non compare per un attimo "Nessun seminario disponibile"
-    const datiPronti = seminari !== null && (utente !== "Docente" || idDocente !== null);
+    const datiPronti = seminari !== null && (utente.ruolo !== "Docente" || idDocente !== null);
 
     const seminariVisualizzati = !datiPronti
         ? []
-        : utente === "Docente"
+        : utente.ruolo === "Docente"
         ? seminari.filter(seminario =>
             visualizzazione === "Tutti i seminari" ||
             seminario.idDocente === idDocente
@@ -52,7 +54,7 @@ function Home() {
             <Titolo
                 titolo="Seminari tematici"
                 sottotitolo="I seminari tematici si propongono di approfondire i contenuti delle discipline curricolari e di avvicinare gli studenti al mondo universitario, attraverso l’esplorazione di tematiche di attualità e di particolare rilevanza scientifica e sociale."
-                paragrafo={seminari?.length > 0 && utente === "Scuola" ? "Non trovi l'argomento che cerchi? Puoi suggerire nuove categorie e seminari selezionando la categoria «Altro»!" : ""}
+                paragrafo={seminari?.length > 0 && utente.ruolo === "Scuola" ? "Non trovi l'argomento che cerchi? Puoi suggerire nuove categorie e seminari selezionando la categoria «Altro»!" : ""}
             />
 
             {!datiPronti ? null : seminari.length === 0 ? (
@@ -84,12 +86,12 @@ function Home() {
                                     opzioneSelezionata={categoriaSelezionata}
                                     onChange={setCategoriaSelezionata}
                                     testoPredefinito="Tutte le categorie"
-                                    mostraAltro={utente === "Scuola"}
+                                    mostraAltro={utente.ruolo === "Scuola"}
                                 />
                             </div>
 
 
-                            {utente === "Docente" && (
+                            {utente.ruolo === "Docente" && (
                                 <Filtro
                                     opzioni={["I miei seminari", "Tutti i seminari"]}
                                     opzioneSelezionata={visualizzazione}
@@ -98,6 +100,14 @@ function Home() {
                             )}
                         </div>
                     </div>
+
+                    { utente.ruolo === "Docente" && (
+                        <Pulsante
+                            testo="Aggiungi seminario"
+                            icona="fa-solid fa-plus"
+                            onClick={() => navigate("/aggiungi-seminario")}
+                        />
+                    )}
 
                     {categoriaSelezionata === "Altro" ? (
                         <TextareaProposta />

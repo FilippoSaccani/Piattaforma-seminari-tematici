@@ -13,6 +13,7 @@ import AggiungiSeminario from "./pages/AggiungiSeminario";
 import ModificaSeminario from "./pages/ModificaSeminario";
 import StatisticheDocente from "./pages/StatisticheDocente";
 import StatisticheAdmin from "./pages/StatisticheAdmin";
+import StatisticheScuola from "./pages/StatisticheScuola";
 import PaginaNonTrovata from "./pages/PaginaNonTrovata";
 
 function App() {
@@ -20,7 +21,7 @@ function App() {
     const [impostazioniCaricate, setImpostazioniCaricate] = useState(false);
 
     useEffect(() => {
-        api.get("/utente").then(risposta => setUtente(risposta.data.ruolo));
+        api.get("/utente").then(risposta => setUtente(risposta.data));
 
         // Preavviso e termine di disdetta sono decisi dal server
         api.get("/impostazioni").then(risposta => {
@@ -32,7 +33,7 @@ function App() {
     // Cambia il tipo di utente dal selettore del prototipo
     function cambiaRuolo(ruolo) {
         impostaRuolo(ruolo);
-        api.get("/utente").then(risposta => setUtente(risposta.data.ruolo));
+        api.get("/utente").then(risposta => setUtente(risposta.data));
     }
 
     // Attende il ruolo dell'utente e le impostazioni prima di mostrare le pagine
@@ -41,7 +42,7 @@ function App() {
     }
 
     function haAccesso(utente, ruoli) {
-        return ruoli.includes(utente);
+        return ruoli.includes(utente.ruolo);
     }
 
     return (
@@ -102,6 +103,15 @@ function App() {
                         element={
                             haAccesso(utente, ["Admin"])
                                 ? <StatisticheAdmin />
+                                : <Navigate to="/" replace />
+                        }
+                    />
+
+                    <Route
+                        path="/scuola/statistiche"
+                        element={
+                            haAccesso(utente, ["Scuola"])
+                                ? <StatisticheScuola />
                                 : <Navigate to="/" replace />
                         }
                     />
