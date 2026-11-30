@@ -103,7 +103,7 @@ function DettagliSeminario() {
             </div>
 
             <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
-                <div className="flex-between flex-align-center column-phone reverse">
+                <div className="flex-between flex-align-center column-phone">
                     <h2 className="color-granato">Modalità di erogazione</h2>
 
                     <span className="width-fit padding-03-1 rounded-20 background-red color-cream flex-align-center gap-05">

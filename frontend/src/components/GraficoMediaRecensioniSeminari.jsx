@@ -135,23 +135,26 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, ca
                         onChange={setDipartimentoSelezionato}
                         testoPredefinito="Tutti i dipartimenti"
                     />
+
                 </div>
 
-                <Filtro
-                    opzioni={categorie}
-                    opzioneSelezionata={categoriaSelezionata}
-                    onChange={setCategoriaSelezionata}
-                    testoPredefinito="Tutte le categorie"
-                />
-
-                {docenti && (
+                <div className="flex-align-center gap-1 column-phone">
                     <Filtro
-                        opzioni={docenti}
-                        opzioneSelezionata={docenteSelezionato}
-                        onChange={setDocenteSelezionato}
-                        testoPredefinito="Tutti i docenti"
+                        opzioni={categorie}
+                        opzioneSelezionata={categoriaSelezionata}
+                        onChange={setCategoriaSelezionata}
+                        testoPredefinito="Tutte le categorie"
                     />
-                )}
+
+                    {docenti && (
+                        <Filtro
+                            opzioni={docenti}
+                            opzioneSelezionata={docenteSelezionato}
+                            onChange={setDocenteSelezionato}
+                            testoPredefinito="Tutti i docenti"
+                        />
+                    )}
+                </div>
             </div>
 
             {recensioniFiltrate.length > 0 ? (

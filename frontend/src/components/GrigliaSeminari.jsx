@@ -42,7 +42,7 @@ function GrigliaSeminari({
     }
 
     return (
-        <div className="grid-3 width-100">
+        <div className="grid-3 width-100 griglia-home">
             {seminariFiltrati.map((seminario) => (
                 <CardSeminario
                     key={seminario.id}
