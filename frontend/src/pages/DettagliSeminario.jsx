@@ -138,7 +138,7 @@ function DettagliSeminario() {
                     {numeroRecensioni > 0 && (
                         <div className="flex-align-center gap-05">
                             <i className="fa-solid fa-star stella"></i>
-                            <span className="info-value">{formattaDecimale(mediaRecensioni)}</span>
+                            <span>{formattaDecimale(mediaRecensioni)}</span>
                             <span className="info-label">({numeroRecensioni})</span>
                         </div>
                     )}

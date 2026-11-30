@@ -795,6 +795,131 @@ PROPOSTE = [
         "scuola": "Liceo Scientifico Aldo Moro",
         "testo": "Proponiamo l'organizzazione di un seminario dedicato all'intelligenza artificiale, con particolare attenzione alle applicazioni pratiche e alle opportunità offerte da questa tecnologia nel mondo del lavoro.",
         "data": "2026-11-28"
+    },
+    {
+        "id": 3,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "testo": "Ci piacerebbe un seminario sulla fisica delle particelle, con qualche esperimento da vedere in laboratorio.",
+        "data": "2025-03-12"
+    },
+    {
+        "id": 4,
+        "scuola": "Liceo Scientifico Aldo Moro",
+        "testo": "Suggeriamo un incontro sull'educazione finanziaria per le classi quinte, utile anche per l'orientamento dopo il diploma.",
+        "data": "2026-10-15"
+    }
+]
+
+
+# Parole cercate dalle scuole nella barra di ricerca dei seminari, con le date delle ricerche
+# (servono alla nuvola "Interessi delle scuole" delle statistiche, divisa per anno accademico)
+
+RICERCHE = [
+    {
+        "parola": "Intelligenza artificiale",
+        "date": [
+            "2024-09-26", "2024-10-04", "2024-10-14", "2024-11-01",
+            "2025-01-17", "2025-02-13", "2025-04-04", "2025-05-15",
+            "2025-10-16", "2025-10-22", "2025-10-30", "2025-11-13",
+            "2026-01-13", "2026-02-23", "2026-04-07", "2026-04-14",
+            "2026-04-17", "2026-04-21", "2026-05-12", "2026-05-27",
+            "2026-09-15", "2026-09-16", "2026-09-17", "2026-10-05",
+            "2026-10-22", "2026-11-09", "2026-11-11", "2026-11-13",
+            "2026-11-24", "2026-11-27"
+        ]
+    },
+    {
+        "parola": "Programmazione",
+        "date": [
+            "2024-09-23", "2024-09-30", "2024-10-10", "2024-11-25",
+            "2025-02-03", "2025-03-25", "2025-04-22", "2025-10-08",
+            "2026-01-09", "2026-01-26", "2026-03-20", "2026-04-01",
+            "2026-04-20", "2026-09-22", "2026-10-01", "2026-10-06",
+            "2026-11-16", "2026-11-18"
+        ]
+    },
+    {
+        "parola": "Robotica",
+        "date": [
+            "2024-10-03", "2024-10-11", "2024-12-04", "2025-02-21",
+            "2025-02-27", "2025-11-13", "2025-12-05", "2025-12-08",
+            "2026-01-09", "2026-02-02", "2026-03-06", "2026-06-02",
+            "2026-09-11", "2026-10-12", "2026-10-14", "2026-10-21",
+            "2026-11-09", "2026-11-25"
+        ]
+    },
+    {
+        "parola": "Sostenibilità",
+        "date": [
+            "2025-10-01", "2025-10-02", "2025-10-14", "2025-11-17",
+            "2026-02-05", "2026-04-09", "2026-04-15", "2026-05-05",
+            "2026-06-08", "2026-10-06", "2026-10-07", "2026-10-20",
+            "2026-10-30", "2026-11-06", "2026-11-10", "2026-11-11",
+            "2026-11-12"
+        ]
+    },
+    {
+        "parola": "Ambiente",
+        "date": [
+            "2024-10-01", "2025-02-13", "2025-04-18", "2025-04-22",
+            "2025-10-06", "2025-10-22", "2025-12-22", "2026-03-04",
+            "2026-03-27", "2026-04-30", "2026-09-17", "2026-10-15",
+            "2026-10-23", "2026-11-26"
+        ]
+    },
+    {
+        "parola": "Cybersecurity",
+        "date": [
+            "2025-11-21", "2026-01-15", "2026-02-25", "2026-03-11",
+            "2026-03-23", "2026-04-03", "2026-04-22", "2026-05-27",
+            "2026-09-15", "2026-09-21", "2026-09-24", "2026-09-29",
+            "2026-10-23", "2026-11-04"
+        ]
+    },
+    {
+        "parola": "Matematica",
+        "date": [
+            "2024-10-01", "2024-10-23", "2025-02-24", "2025-04-10",
+            "2025-04-15", "2026-03-06", "2026-03-23", "2026-04-21",
+            "2026-10-05", "2026-10-29"
+        ]
+    },
+    {
+        "parola": "Energia",
+        "date": [
+            "2024-09-25", "2024-09-26", "2024-11-27", "2025-09-24",
+            "2025-10-07", "2026-02-23", "2026-05-22", "2026-09-22",
+            "2026-10-05", "2026-11-27"
+        ]
+    },
+    {
+        "parola": "Biotecnologie",
+        "date": [
+            "2025-11-03", "2025-11-07", "2026-01-26", "2026-02-23",
+            "2026-03-19", "2026-09-24", "2026-10-15", "2026-10-20",
+            "2026-10-29"
+        ]
+    },
+    {
+        "parola": "Medicina",
+        "date": [
+            "2024-10-28", "2025-01-07", "2025-04-11", "2026-01-28",
+            "2026-04-27", "2026-06-01", "2026-10-16", "2026-11-12"
+        ]
+    },
+    {
+        "parola": "Innovazione",
+        "date": [
+            "2026-01-15", "2026-01-26", "2026-04-13", "2026-04-17",
+            "2026-10-19", "2026-11-23", "2026-11-26"
+        ]
+    },
+    {
+        "parola": "Fisica",
+        "date": [
+            "2024-11-28", "2025-04-22", "2025-05-07", "2025-05-08",
+            "2026-10-12", "2026-11-10"
+        ]
     }
 ]
 
@@ -909,9 +1034,12 @@ def componi_seminario(seminario):
         "recensioni": recensioni,
         "prenotazioni": prenotazioni_seminario(seminario, adesso),
         "haPrenotazioniAttive": len(attive) > 0,
-        "richiesteInAttesa": sum(
-            elemento["stato"] == "In attesa di conferma" for elemento in attive
-        )
+        # Date di creazione delle richieste che il docente deve ancora accettare
+        # (le statistiche le contano nell'anno accademico in cui sono state create)
+        "richiesteInAttesa": [
+            elemento["dataCreazione"] for elemento in attive
+            if elemento["stato"] == "In attesa di conferma"
+        ]
     }
 
 
@@ -1173,54 +1301,54 @@ def proposte():
     return jsonify(PROPOSTE)
 
 
+# Ricerche delle scuole, una per riga con la parola e la data
+@api_bp.get("/ricerche")
+def ricerche():
+    return jsonify([
+        {"parola": elemento["parola"], "data": data}
+        for elemento in RICERCHE
+        for data in elemento["date"]
+    ])
+
+
+# Anno accademico (settembre-agosto) di una data YYYY-MM-DD, per esempio "2026/2027"
+def anno_accademico(data):
+    giorno = datetime.strptime(data, "%Y-%m-%d")
+    inizio = giorno.year if giorno.month >= 9 else giorno.year - 1
+
+    return f"{inizio}/{inizio + 1}"
+
+
+# Statistiche dell'amministrazione, divise per anno accademico
+# (la pagina sceglie l'anno con il filtro, anche nel sito statico)
 def statistiche_admin(adesso):
-    # Individua l'anno accademico corrente (settembre-agosto)
-    anno_inizio = adesso.year if adesso.month >= 9 else adesso.year - 1
-    inizio_anno_accademico = datetime(anno_inizio, 9, 1)
-    fine_anno_accademico = datetime(anno_inizio + 1, 9, 1)
-    anno_corrente = f"{anno_inizio}/{anno_inizio + 1}"
+    per_anno = {}
 
-    riepilogo = {
-        "totaleSeminari": len(SEMINARI),
-        "studentiCoinvolti": 0,
-        "docentiAttivi": 0,
-        "totaleRecensioni": len(RECENSIONI)
-    }
+    def dati_anno(anno):
+        if anno not in per_anno:
+            per_anno[anno] = {
+                "studenti": 0,
+                "docenti": set(),
+                "recensioni": 0,
+                "prenotazioni": {"completati": 0, "prenotati": 0, "disdette": 0},
+                "richieste": {},
+                "voti": {}
+            }
 
-    prenotazioni_anno_corrente = {
-        "completati": 0,
-        "prenotati": 0,
-        "disdette": 0
-    }
-
-    richieste_seminari = {
-        seminario["id"]: 0
-        for seminario in SEMINARI
-    }
-
-    docenti_attivi = set()
+        return per_anno[anno]
 
     for elemento in PRENOTAZIONI:
+        # Le richieste ancora da compilare non sono state inviate: non contano
+        if elemento["stato"] == "Da confermare":
+            continue
+
         seminario = trova_seminario(elemento["idSeminario"])
 
         if seminario is None:
             continue
 
-        # Contano le richieste inviate al docente e non disdette
-        # (non quelle ancora nel carrello della scuola)
-        richieste_seminari[seminario["id"]] += (
-            elemento["stato"] not in ("Da confermare", "Disdetto")
-        )
-
-        # Data eventualmente accettata dal docente
         data_accettata = trova_data_accettata(elemento)
-
-        stato = calcola_stato_prenotazione(
-            elemento,
-            data_accettata,
-            seminario["durata"],
-            adesso
-        )
+        stato = calcola_stato_prenotazione(elemento, data_accettata, seminario["durata"], adesso)
 
         # Per l'anno accademico conta la data dell'incontro, se è fissata,
         # altrimenti la data in cui la richiesta è stata creata
@@ -1229,71 +1357,67 @@ def statistiche_admin(adesso):
             else elemento["dataCreazione"]
         )
 
-        nell_anno_corrente = False
-
-        if data_riferimento is not None:
-            data_riferimento = datetime.strptime(
-                data_riferimento, "%Y-%m-%d"
-            )
-
-            nell_anno_corrente = (
-                inizio_anno_accademico <= data_riferimento
-                < fine_anno_accademico
-            )
-
-        if stato == "Disdetto":
-            if nell_anno_corrente:
-                prenotazioni_anno_corrente["disdette"] += 1
-
-        elif stato == "Concluso":
-            riepilogo["studentiCoinvolti"] += elemento["numeroStudenti"]
-            docenti_attivi.add(seminario["idDocente"])
-
-            if nell_anno_corrente:
-                prenotazioni_anno_corrente["completati"] += 1
-
-        elif stato == "Prenotato":
-            docenti_attivi.add(seminario["idDocente"])
-
-            if nell_anno_corrente:
-                prenotazioni_anno_corrente["prenotati"] += 1
-
-    # Seminari più richiesti
-    seminari_piu_richiesti = []
-
-    for seminario in SEMINARI:
-        numero_prenotazioni = richieste_seminari[seminario["id"]]
-
-        if numero_prenotazioni == 0:
+        if data_riferimento is None:
             continue
 
-        completo = componi_seminario(seminario)
+        dati = dati_anno(anno_accademico(data_riferimento))
 
-        seminari_piu_richiesti.append({
-            "id": seminario["id"],
-            "titolo": seminario["titolo"],
-            "dipartimento": seminario["dipartimento"],
-            "categoria": seminario["categoria"],
-            "prenotazioni": numero_prenotazioni,
-            "mediaRecensioni": (
-                completo["mediaRecensioni"]
-                if completo["numeroRecensioni"] > 0
-                else None
-            )
-        })
+        if stato == "Disdetto":
+            dati["prenotazioni"]["disdette"] += 1
+            continue
 
-    seminari_piu_richiesti.sort(
-        key=lambda s: s["prenotazioni"],
-        reverse=True
-    )
+        # Richieste inviate al docente e non disdette
+        dati["richieste"][seminario["id"]] = dati["richieste"].get(seminario["id"], 0) + 1
 
-    riepilogo["docentiAttivi"] = len(docenti_attivi)
+        if stato == "Concluso":
+            dati["prenotazioni"]["completati"] += 1
+            dati["studenti"] += elemento["numeroStudenti"]
+            dati["docenti"].add(seminario["idDocente"])
+
+        elif stato == "Prenotato":
+            dati["prenotazioni"]["prenotati"] += 1
+            dati["docenti"].add(seminario["idDocente"])
+
+    for recensione in RECENSIONI:
+        dati = dati_anno(anno_accademico(recensione["data"]))
+        dati["recensioni"] += 1
+        dati["voti"].setdefault(recensione["idSeminario"], []).append(recensione["voto"])
+
+    risultato = {}
+
+    for anno, dati in per_anno.items():
+        seminari_piu_richiesti = []
+
+        for id_seminario, numero in dati["richieste"].items():
+            seminario = trova_seminario(id_seminario)
+            voti = dati["voti"].get(id_seminario, [])
+
+            seminari_piu_richiesti.append({
+                "id": seminario["id"],
+                "titolo": seminario["titolo"],
+                "dipartimento": seminario["dipartimento"],
+                "categoria": seminario["categoria"],
+                "prenotazioni": numero,
+                # Media delle recensioni dello stesso anno
+                "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else None
+            })
+
+        seminari_piu_richiesti.sort(key=lambda s: s["prenotazioni"], reverse=True)
+
+        risultato[anno] = {
+            "riepilogo": {
+                "totaleSeminari": len(SEMINARI),
+                "studentiCoinvolti": dati["studenti"],
+                "docentiAttivi": len(dati["docenti"]),
+                "totaleRecensioni": dati["recensioni"]
+            },
+            "prenotazioni": dati["prenotazioni"],
+            "seminariPiuRichiesti": seminari_piu_richiesti
+        }
 
     return {
-        "riepilogo": riepilogo,
-        "annoCorrente": anno_corrente,
-        "prenotazioniAnnoCorrente": prenotazioni_anno_corrente,
-        "seminariPiuRichiesti": seminari_piu_richiesti,
+        "anni": sorted(per_anno, reverse=True),
+        "perAnno": risultato
     }
 
 

@@ -38,6 +38,7 @@ ENDPOINT = [
     "miei-seminari",
     "recensioni",
     "proposte",
+    "ricerche",
     "statistiche-admin"
 ]
 

@@ -10,7 +10,7 @@ import {
 } from "chart.js";
 
 import Filtro from "./Filtro";
-import { annoAccademico, annoAccademicoCorrente } from "../utils/date";
+import { annoAccademico } from "../utils/date";
 import { formattaDecimale } from "../utils/statistiche";
 
 ChartJS.register(
@@ -20,11 +20,9 @@ ChartJS.register(
     Tooltip
 );
 
+// L'anno accademico arriva dal filtro generale della pagina.
 // Se si passa l'elenco dei docenti compare anche il filtro per docente (statistiche dell'amministrazione)
-function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, categorie, docenti = null }) {
-    // Di default si vede l'anno accademico in corso
-    const [annoCorrente] = useState(annoAccademicoCorrente);
-    const [annoSelezionato, setAnnoSelezionato] = useState(annoCorrente);
+function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimenti, categorie, docenti = null }) {
     const [dipartimentoSelezionato, setDipartimentoSelezionato] = useState("");
     const [categoriaSelezionata, setCategoriaSelezionata] = useState("");
     const [docenteSelezionato, setDocenteSelezionato] = useState("");
@@ -63,11 +61,8 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, ca
     }));
 
     // Applicazione dei filtri
-    // Anni accademici con recensioni, più quello in corso, dal più recente
-    const anni = [...new Set([annoCorrente, ...dati.map(r => r.anno)])].sort().reverse();
-
     const recensioniFiltrate = dati.filter(r =>
-        r.anno === annoSelezionato &&
+        r.anno === anno &&
         (dipartimentoSelezionato === "" || r.dipartimento === dipartimentoSelezionato) &&
         (categoriaSelezionata === "" || r.categoria === categoriaSelezionata) &&
         (docenteSelezionato === "" || r.docente === docenteSelezionato)
@@ -121,14 +116,8 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, dipartimenti, ca
 
     return (
         <>   
-            <div className="flex-align-center gap-1 column width-100">
+            <div className="flex-align-center gap-1 column wrap width-100">
                 <div className="flex-align-center gap-1 column-phone">
-                    <Filtro
-                        opzioni={anni}
-                        opzioneSelezionata={annoSelezionato}
-                        onChange={setAnnoSelezionato}
-                    />
-
                     <Filtro
                         opzioni={dipartimenti}
                         opzioneSelezionata={dipartimentoSelezionato}

@@ -4,15 +4,25 @@ import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import nessunaStatistica from "../assets/nessuna_statistica_disponibile.png";
-import { annoAccademicoCorrente } from "../utils/date";
-import { calcolaMediaRecensioni, contaPrenotazioni, formattaDecimale, valoriDistinti } from "../utils/statistiche";
+import { annoAccademico } from "../utils/date";
+import {
+    annoIniziale,
+    calcolaMediaRecensioni,
+    contaPrenotazioni,
+    elencoAnniAccademici,
+    formattaDecimale,
+    valoriDistinti
+} from "../utils/statistiche";
 
 import Titolo from "../components/Titolo";
+import IntestazioneStatistiche from "../components/IntestazioneStatistiche";
 import Riepilogo from "../components/Riepilogo";
 import GraficoStatoPrenotazioni from "../components/GraficoStatoPrenotazioni";
 import GraficoMediaRecensioniSeminari from "../components/GraficoMediaRecensioniSeminari";
 import StatoVuoto from "../components/StatoVuoto";
 import ProposteScuole from "../components/ProposteScuole";
+
+const SOTTOTITOLO = "Monitora l'attività dei tuoi seminari, consulta il gradimento delle scuole e scopri gli argomenti di maggiore interesse.";
 
 function StatisticheDocente() {
     const { utente } = useOutletContext();
@@ -20,7 +30,10 @@ function StatisticheDocente() {
     const [seminari, setSeminari] = useState([]);
     const [recensioni, setRecensioni] = useState([]);
     const [proposte, setProposte] = useState([]);
-    const [statistiche, setStatistiche] = useState(null);
+    const [caricate, setCaricate] = useState(false);
+
+    // null finché il docente non sceglie un anno: si usa quello iniziale
+    const [annoSelezionato, setAnnoSelezionato] = useState(null);
 
     useEffect(() => {
         // Le statistiche riguardano solo i seminari del docente collegato
@@ -31,31 +44,18 @@ function StatisticheDocente() {
         ])
             .then(([rispostaSeminari, rispostaRecensioni, rispostaProposte]) => {
                 const mieiSeminari = rispostaSeminari.data;
-                const recensioniMieiSeminari = rispostaRecensioni.data.filter(recensione =>
-                    mieiSeminari.some(seminario => seminario.id === recensione.idSeminario)
-                );
 
                 setSeminari(mieiSeminari);
-                setRecensioni(recensioniMieiSeminari);
+                setRecensioni(rispostaRecensioni.data.filter(recensione =>
+                    mieiSeminari.some(seminario => seminario.id === recensione.idSeminario)
+                ));
                 setProposte(rispostaProposte.data);
-
-                const annoCorrente = annoAccademicoCorrente();
-
-                setStatistiche({
-                    totali: contaPrenotazioni(mieiSeminari),
-                    richiesteInAttesa: mieiSeminari.reduce(
-                        (totale, seminario) => totale + (seminario.richiesteInAttesa ?? 0),
-                        0
-                    ),
-                    annoCorrente,
-                    prenotazioniAnnoCorrente: contaPrenotazioni(mieiSeminari, annoCorrente),
-                    mediaRecensioni: calcolaMediaRecensioni(recensioniMieiSeminari)
-                });
+                setCaricate(true);
             })
             .catch(errore => console.error("Errore nel recupero delle statistiche:", errore));
     }, []);
 
-    if (!statistiche) {
+    if (!caricate) {
         return null;
     }
 
@@ -76,20 +76,36 @@ function StatisticheDocente() {
         );
     }
 
-    const { totali, prenotazioniAnnoCorrente } = statistiche;
+    // Date delle richieste ancora da accettare (contano nell'anno in cui sono state create)
+    const dateRichiesteInAttesa = seminari.flatMap(seminario => seminario.richiesteInAttesa ?? []);
+
+    // Anni accademici con incontri, richieste, recensioni o proposte
+    const anni = elencoAnniAccademici([
+        ...seminari.flatMap(seminario => (seminario.prenotazioni ?? []).map(prenotazione => prenotazione.data)),
+        ...dateRichiesteInAttesa,
+        ...recensioni.map(recensione => recensione.data),
+        ...proposte.map(proposta => proposta.data)
+    ]);
+
+    const anno = annoSelezionato ?? annoIniziale(anni);
+
+    const prenotazioniAnno = contaPrenotazioni(seminari, anno);
+    const richiesteInAttesaAnno = dateRichiesteInAttesa.filter(data => annoAccademico(data) === anno).length;
+    const recensioniAnno = recensioni.filter(recensione => annoAccademico(recensione.data) === anno);
+    const mediaRecensioni = calcolaMediaRecensioni(recensioniAnno);
 
     const riepiloghi = [
-        { numero: totali.completati, testo: "Incontri svolti" },
+        { numero: prenotazioniAnno.completati, testo: "Incontri svolti" },
         {
             // Come nella pagina Prenotazioni: anche le richieste da accettare, senza le disdette
-            numero: totali.completati + totali.prenotati + statistiche.richiesteInAttesa,
+            numero: prenotazioniAnno.completati + prenotazioniAnno.prenotati + richiesteInAttesaAnno,
             testo: "Prenotazioni ricevute"
         },
-        { numero: totali.studentiCoinvolti, testo: "Studenti coinvolti" },
+        { numero: prenotazioniAnno.studentiCoinvolti, testo: "Studenti coinvolti" },
         {
-            numero: statistiche.mediaRecensioni === null
+            numero: mediaRecensioni === null
                 ? "-"
-                : `${formattaDecimale(statistiche.mediaRecensioni)}/5`,
+                : `${formattaDecimale(mediaRecensioni)}/5`,
             testo: "Media recensioni",
             icona: "fa-solid fa-star"
         }
@@ -100,9 +116,11 @@ function StatisticheDocente() {
 
     return (
         <div className="page-content flex-column gap-2">
-            <Titolo
-                titolo="Statistiche"
-                sottotitolo="Monitora l'attività dei tuoi seminari, consulta il gradimento delle scuole e scopri gli argomenti di maggiore interesse."
+            <IntestazioneStatistiche
+                sottotitolo={SOTTOTITOLO}
+                anni={anni}
+                anno={anno}
+                onCambiaAnno={setAnnoSelezionato}
             />
 
             <Riepilogo
@@ -117,15 +135,12 @@ function StatisticheDocente() {
                 </div>
 
                 <div className="background-white border rounded padding-1 shadow flex-column gap-1">
-                    <div className="flex-column gap-05">
-                        <h3>Stato delle prenotazioni</h3>
-                        <p className="info-label">Anno accademico {statistiche.annoCorrente}</p>
-                    </div>
+                    <h3>Stato delle prenotazioni</h3>
 
                     <GraficoStatoPrenotazioni
-                        completati={prenotazioniAnnoCorrente.completati}
-                        prenotati={prenotazioniAnnoCorrente.prenotati}
-                        disdette={prenotazioniAnnoCorrente.disdette}
+                        completati={prenotazioniAnno.completati}
+                        prenotati={prenotazioniAnno.prenotati}
+                        disdette={prenotazioniAnno.disdette}
                     />
                 </div>
 
@@ -135,6 +150,7 @@ function StatisticheDocente() {
                     <GraficoMediaRecensioniSeminari
                         seminari={seminari}
                         recensioni={recensioni}
+                        anno={anno}
                         dipartimenti={dipartimenti}
                         categorie={categorie}
                     />
@@ -142,7 +158,7 @@ function StatisticheDocente() {
             </div>
 
             <ProposteScuole
-                proposte={proposte}
+                proposte={proposte.filter(proposta => annoAccademico(proposta.data) === anno)}
                 utente={utente}
             />
         </div>

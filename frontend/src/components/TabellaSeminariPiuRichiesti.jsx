@@ -78,7 +78,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                                         {seminario.prenotazioni}
                                     </span>
 
-                                    <span className="info-label flex-end">
+                                    <span className="info-label flex-end gap-05">
                                         {seminario.mediaRecensioni !== null ? (
                                             <>
                                                 <i className="fa-solid fa-star stella"></i>

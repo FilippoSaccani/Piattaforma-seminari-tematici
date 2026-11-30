@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
-import { annoAccademico, annoAccademicoCorrente } from "../utils/date";
+import { annoAccademico } from "../utils/date";
+import { annoIniziale, elencoAnniAccademici } from "../utils/statistiche";
 
 import nessuna_statistica_disponibile from "../assets/nessuna_statistica_disponibile.png";
 
 import Titolo from "../components/Titolo";
+import IntestazioneStatistiche from "../components/IntestazioneStatistiche";
 import Riepilogo from "../components/Riepilogo";
 import GraficoStatoPrenotazioni from "../components/GraficoStatoPrenotazioni";
 import ProposteScuole from "../components/ProposteScuole";
-import Filtro from "../components/Filtro";
 import StatoVuoto from "../components/StatoVuoto";
 
 // Anno accademico di una data, oppure null se la data manca (per esempio richieste senza data fissata)
@@ -29,8 +30,8 @@ function StatisticheScuola() {
 
     const [prenotazioni, setPrenotazioni] = useState([]);
     const [proposte, setProposte] = useState([]);
-    const [anniAccademici, setAnniAccademici] = useState([]);
-    const [annoSelezionato, setAnnoSelezionato] = useState("");
+    // null finché la scuola non sceglie un anno: si usa quello iniziale
+    const [annoSelezionato, setAnnoSelezionato] = useState(null);
     const [caricate, setCaricate] = useState(false);
 
     useEffect(() => {
@@ -46,28 +47,14 @@ function StatisticheScuola() {
 
                 setPrenotazioni(datiPrenotazioni);
 
-                const proposteScuola = rispostaProposte.data.filter(
-                    proposta => proposta.scuola === utente.nome
-                );
+                // Proposte della scuola numerate dalla più vecchia ("Proposta 1", "Proposta 2", ...):
+                // il numero resta lo stesso qualunque anno si scelga
+                const proposteScuola = rispostaProposte.data
+                    .filter(proposta => proposta.scuola === utente.nome)
+                    .sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id)
+                    .map((proposta, indice) => ({ ...proposta, numero: indice + 1 }));
 
                 setProposte(proposteScuola);
-
-                // Anni con prenotazioni o con proposte della scuola
-                const anni = [
-                    ...new Set([
-                        ...datiPrenotazioni.map(annoPrenotazione),
-                        ...proposteScuola.map(proposta => ricavaAnnoAccademico(proposta.data))
-                    ].filter(Boolean))
-                ].sort((a, b) => Number(b.split("/")[0]) - Number(a.split("/")[0]));
-
-                setAnniAccademici(anni);
-
-                const annoCorrente = annoAccademicoCorrente();
-
-                setAnnoSelezionato(
-                    anni.includes(annoCorrente) ? annoCorrente : anni[0] || ""
-                );
-
                 setCaricate(true);
             })
             .catch(errore => {
@@ -76,18 +63,26 @@ function StatisticheScuola() {
             });
     }, [utente.nome]);
 
+    // Anni con prenotazioni o con proposte della scuola
+    const anniAccademici = elencoAnniAccademici([
+        ...prenotazioni.map(prenotazione => prenotazione.data ?? prenotazione.dataCreazione),
+        ...proposte.map(proposta => proposta.data)
+    ]);
+
+    const anno = annoSelezionato ?? annoIniziale(anniAccademici);
+
     const prenotazioniAnno = prenotazioni.filter(
-        prenotazione => annoPrenotazione(prenotazione) === annoSelezionato
+        prenotazione => annoPrenotazione(prenotazione) === anno
     );
 
     const seminariAnno = prenotazioni.filter(
         prenotazione =>
-            ricavaAnnoAccademico(prenotazione.data) === annoSelezionato
+            ricavaAnnoAccademico(prenotazione.data) === anno
     );
 
     const proposteAnno = proposte.filter(
         proposta =>
-            ricavaAnnoAccademico(proposta.data) === annoSelezionato
+            ricavaAnnoAccademico(proposta.data) === anno
     );
 
     const disdette = prenotazioniAnno.filter(
@@ -151,20 +146,12 @@ function StatisticheScuola() {
 
     return (
         <div className="page-content flex-column gap-2">
-            <div className="flex-between flex-align-center column-phone">
-                <Titolo
-                    titolo="Statistiche"
-                    sottotitolo="Consulta le statistiche relative all'attività della tua scuola."
-                />
-
-                {anniAccademici.length > 0 && (
-                    <Filtro
-                        opzioni={anniAccademici}
-                        opzioneSelezionata={annoSelezionato}
-                        onChange={setAnnoSelezionato}
-                    />
-                )}
-            </div>
+            <IntestazioneStatistiche
+                sottotitolo="Consulta le statistiche relative all'attività della tua scuola."
+                anni={anniAccademici}
+                anno={anno}
+                onCambiaAnno={setAnnoSelezionato}
+            />
 
             {prenotazioniAnno.length === 0 && seminariAnno.length === 0 ? (
                 <StatoVuoto

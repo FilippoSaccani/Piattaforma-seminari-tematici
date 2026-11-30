@@ -44,7 +44,6 @@ function FormSeminario({
         const errori = {};
 
         const durata = Number(seminario.durata);
-        const limite = Number(seminario.limite_prenotazioni);
 
         const durataValida =
             Number.isInteger(durata) &&
@@ -84,10 +83,6 @@ function FormSeminario({
             errori.durata = "Inserisci una durata valida (almeno 30 minuti e multipla di 5).";
         } else if (haPrenotazioniAttive && durata !== Number(durataIniziale)) {
             errori.durata = "La durata non si può modificare perché il seminario ha prenotazioni attive.";
-        }
-
-        if (!Number.isInteger(limite) || limite <= 0) {
-            errori.limite_prenotazioni = "Inserisci un limite di prenotazioni valido.";
         }
 
         return errori;

@@ -7,6 +7,8 @@ import {
     WordElement
 } from "chartjs-chart-wordcloud";
 
+import { annoAccademico } from "../utils/date";
+
 // Sotto questa dimensione (in pixel) il grafico non ha spazio per disporre le parole
 const DIMENSIONE_MINIMA = 50;
 
@@ -91,22 +93,20 @@ ChartJS.register(
     Tooltip
 );
 
-function GraficoInteressiScuole() {
+// Nuvola delle parole cercate dalle scuole nell'anno accademico scelto nella pagina
+function GraficoInteressiScuole({ ricerche, anno }) {
+    // Quante volte è stata cercata ogni parola nell'anno, dalla più cercata
+    const conteggi = {};
 
-    const interessi = [
-        { parola: "Intelligenza artificiale", frequenza: 30 },
-        { parola: "Sostenibilità", frequenza: 25 },
-        { parola: "Robotica", frequenza: 22 },
-        { parola: "Cybersecurity", frequenza: 19 },
-        { parola: "Programmazione", frequenza: 17 },
-        { parola: "Ambiente", frequenza: 15 },
-        { parola: "Biotecnologie", frequenza: 13 },
-        { parola: "Energia", frequenza: 12 },
-        { parola: "Innovazione", frequenza: 11 },
-        { parola: "Matematica", frequenza: 9 },
-        { parola: "Medicina", frequenza: 8 },
-        { parola: "Fisica", frequenza: 7 }
-    ];
+    ricerche
+        .filter(ricerca => annoAccademico(ricerca.data) === anno)
+        .forEach(ricerca => {
+            conteggi[ricerca.parola] = (conteggi[ricerca.parola] ?? 0) + 1;
+        });
+
+    const interessi = Object.entries(conteggi)
+        .map(([parola, frequenza]) => ({ parola, frequenza }))
+        .sort((a, b) => b.frequenza - a.frequenza);
 
     const colori = ["#93021F", "#D14124", "#63666A"];
 
@@ -139,7 +139,7 @@ function GraficoInteressiScuole() {
             tooltip: {
                 callbacks: {
                     label: contesto =>
-                        `${contesto.label}: ${interessi[contesto.dataIndex].frequenza} richieste`
+                        `${contesto.label}: ${interessi[contesto.dataIndex].frequenza} ricerche`
                 }
             }
         }
@@ -154,13 +154,19 @@ function GraficoInteressiScuole() {
                 </p>
             </div>
 
-            <div className="grafico flex-align-center">
-                <Chart
-                    type="nuvolaDiParole"
-                    data={dati}
-                    options={opzioni}
-                />
-            </div>
+            {interessi.length > 0 ? (
+                <div className="grafico flex-align-center">
+                    <Chart
+                        type="nuvolaDiParole"
+                        data={dati}
+                        options={opzioni}
+                    />
+                </div>
+            ) : (
+                <p className="color-grey">
+                    Non sono presenti ricerche nell'anno accademico selezionato.
+                </p>
+            )}
         </div>
     );
 }
