@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
-import { annoAccademicoCorrente } from "../utils/date";
+import { annoAccademico, annoAccademicoCorrente } from "../utils/date";
 
 import nessuna_statistica_disponibile from "../assets/nessuna_statistica_disponibile.png";
 
@@ -13,13 +13,9 @@ import ProposteScuole from "../components/ProposteScuole";
 import Filtro from "../components/Filtro";
 import StatoVuoto from "../components/StatoVuoto";
 
+// Anno accademico di una data, oppure null se la data manca (per esempio richieste senza data fissata)
 function ricavaAnnoAccademico(data) {
-    if (!data) return null;
-
-    const [anno, mese] = data.split("-").map(Number);
-    const annoInizio = mese >= 9 ? anno : anno - 1;
-
-    return `${annoInizio}/${annoInizio + 1}`;
+    return data ? annoAccademico(data) : null;
 }
 
 function StatisticheScuola() {
@@ -89,9 +85,7 @@ function StatisticheScuola() {
     );
 
     const disdette = prenotazioniAnno.filter(
-        prenotazione =>
-            prenotazione.stato === "Disdetto" ||
-            prenotazione.stato === "Disdetta"
+        prenotazione => prenotazione.stato === "Disdetto"
     ).length;
 
     const completati = seminariAnno.filter(
@@ -109,17 +103,11 @@ function StatisticheScuola() {
     ).length;
 
     const prenotazioniEffettuate = prenotazioniAnno.filter(
-        prenotazione =>
-            prenotazione.stato !== "Disdetto" &&
-            prenotazione.stato !== "Disdetta"
+        prenotazione => prenotazione.stato !== "Disdetto"
     ).length;
 
     const studentiCoinvolti = seminariAnno
-        .filter(
-            prenotazione =>
-                prenotazione.stato !== "Disdetto" &&
-                prenotazione.stato !== "Disdetta"
-        )
+        .filter(prenotazione => prenotazione.stato !== "Disdetto")
         .reduce(
             (totale, prenotazione) =>
                 totale + (prenotazione.numeroStudenti || 0),

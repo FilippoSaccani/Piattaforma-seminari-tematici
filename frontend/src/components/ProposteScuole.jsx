@@ -83,13 +83,10 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                             key={proposta.id}
                             className={`${index > 0 ? "border-top " : ""}flex-column gap-05`}
                         >
-                            <div className="flex-between flex-align-center gap-1 column-phone">
-                                <p className="info-value">
-                                    {modificabili
-                                        ? `Proposta del ${formattaData(proposta.data)}`
-                                        : proposta.scuola
-                                    }
-                                </p>
+                            <div className={`${modificabili ? "flex-end" : "flex-between column-phone"} flex-align-center gap-1`}>
+                                {!modificabili && (
+                                    <p className="info-value">{proposta.scuola}</p>
+                                )}
 
                                 <span className="info-label">
                                     {formattaData(proposta.data)}
@@ -107,13 +104,16 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                                     />
 
                                     <div className="flex gap-05 flex-end">
-                                        <Pulsante
-                                            testo="Annulla"
+                                        <button
+                                            type="button"
+                                            className="background-white color-granato border rounded padding-05-1 pointer hover"
                                             onClick={() => {
                                                 setPropostaInModifica(null);
                                                 setTestoModificato("");
                                             }}
-                                        />
+                                        >
+                                            Annulla
+                                        </button>
 
                                         <Pulsante
                                             testo="Salva"

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { valoriDistinti } from "../utils/statistiche";
@@ -16,6 +17,8 @@ import ProposteScuole from "../components/ProposteScuole";
 import TabellaSeminariPiuRichiesti from "../components/TabellaSeminariPiuRichiesti";
 
 function StatisticheAdmin() {
+    const { utente } = useOutletContext();
+
     const [proposte, setProposte] = useState([]);
     const [statistiche, setStatistiche] = useState(null);
     const [seminari, setSeminari] = useState([]);
@@ -146,7 +149,7 @@ function StatisticheAdmin() {
 
             <ProposteScuole
                 proposte={proposte}
-                utente={{ ruolo: "Admin" }}
+                utente={utente}
             />
         </div>
     );

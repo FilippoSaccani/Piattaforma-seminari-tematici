@@ -19,29 +19,24 @@ function Home() {
     const { utente } = useOutletContext();
     const navigate = useNavigate();
     
-    const [idDocente, setIdDocente] = useState(null);
     const [visualizzazione, setVisualizzazione] = useState("I miei seminari");
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminari, setSeminari] = useState(null);
 
     useEffect(() => {
         api.get("/seminari").then(risposta => setSeminari(risposta.data));
+    }, []);
 
-        if (utente.ruolo === "Docente") {
-            api.get("/utente").then(risposta => setIdDocente(risposta.data.id));
-        }
-    }, [utente.ruolo]);
-
-    // Finché non arrivano i seminari (e, per il docente, il suo id) non si mostra l'elenco,
+    // Finché non arrivano i seminari non si mostra l'elenco,
     // così non compare per un attimo "Nessun seminario disponibile"
-    const datiPronti = seminari !== null && (utente.ruolo !== "Docente" || idDocente !== null);
+    const datiPronti = seminari !== null;
 
     const seminariVisualizzati = !datiPronti
         ? []
         : utente.ruolo === "Docente"
         ? seminari.filter(seminario =>
             visualizzazione === "Tutti i seminari" ||
-            seminario.idDocente === idDocente
+            seminario.idDocente === utente.id
         )
         : seminari;
 

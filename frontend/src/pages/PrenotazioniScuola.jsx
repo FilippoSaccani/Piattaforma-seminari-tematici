@@ -219,7 +219,7 @@ function PrenotazioniScuola() {
                                         prenotazione={prenotazione}
                                         onEliminaData={eliminaDataProposta}
                                         onAnnullaRichiesta={annullaRichiesta}
-                                        utente="Scuola"
+                                        utente={utente}
                                     />
                                 ) : (
                                     <CardPrenotazioneStorico

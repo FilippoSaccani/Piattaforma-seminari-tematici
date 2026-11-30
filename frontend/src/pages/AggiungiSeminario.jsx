@@ -1,7 +1,6 @@
-import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { useState } from "react";
 
-import api from "../services/api";
 import { useCategorieDipartimenti } from "../hooks/useCategorieDipartimenti";
 
 import Titolo from "../components/Titolo";
@@ -9,12 +8,14 @@ import FormSeminario from "../components/FormSeminario";
 
 function AggiungiSeminario() {
     const navigate = useNavigate();
+    const { utente } = useOutletContext();
 
     const { categorie, dipartimenti } = useCategorieDipartimenti();
 
     const [seminario, setSeminario] = useState({
-        docente: "",
-        email: "",
+        // Il docente relatore è l'utente collegato
+        docente: utente.nome,
+        email: utente.email,
         dipartimento: "",
         categoria: "",
         titolo: "",
@@ -27,17 +28,6 @@ function AggiungiSeminario() {
         limite_prenotazioni: "",
         video: null
     });
-
-    useEffect(() => {
-        // Il docente relatore è l'utente collegato
-        api.get("/utente").then(risposta =>
-            setSeminario(precedente => ({
-                ...precedente,
-                docente: risposta.data.nome,
-                email: risposta.data.email
-            }))
-        );
-    }, []);
 
     function aggiungiSeminario(event) {
         event.preventDefault();

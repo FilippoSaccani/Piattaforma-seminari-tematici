@@ -19,7 +19,6 @@ function DettagliSeminario() {
     const navigate = useNavigate();
 
     const [seminario, setSeminario] = useState(null);
-    const [emailDocente, setEmailDocente] = useState(null);
     const [mostraPopupCarrello, setMostraPopupCarrello] = useState(false);
     const [mostraPopupElimina, setMostraPopupElimina] = useState(false);
 
@@ -27,12 +26,6 @@ function DettagliSeminario() {
     useEffect(() => {
         api.get(`/seminari/${id}`).then(risposta => setSeminario(risposta.data));
     }, [id]);
-
-    useEffect(() => {
-        if (utente.ruolo === "Docente") {
-            api.get("/utente").then(risposta => setEmailDocente(risposta.data.email));
-        }
-    }, [utente.ruolo]);
 
     if (!seminario) {
         return null;
@@ -190,7 +183,7 @@ function DettagliSeminario() {
                 />
             )}
 
-            {utente.ruolo === "Docente" && emailDocente === seminario.email && (
+            {utente.ruolo === "Docente" && utente.email === seminario.email && (
                 <div className={eliminabile ? "grid-2" : "width-100"}>
                     <Pulsante
                         testo="Modifica"

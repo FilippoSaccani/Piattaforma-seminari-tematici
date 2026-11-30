@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useSearchParams, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
@@ -18,7 +18,6 @@ import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
 
 function PrenotazioniDocente() {
     const { utente } = useOutletContext();
-    const [searchParams] = useSearchParams();
 
     const [prenotazioni, setPrenotazioni] = useState([]);
 
@@ -27,9 +26,7 @@ function PrenotazioniDocente() {
     const [statiPrenotazioni, setStatiPrenotazioni] = useState([]);
     const [testoRicerca, setTestoRicerca] = useState("");
 
-    const [statoSelezionato, setStatoSelezionato] = useState(
-        searchParams.get("stato") || ""
-    );
+    const [statoSelezionato, setStatoSelezionato] = useState("");
 
     const [prenotazioneDaDisdire, setPrenotazioneDaDisdire] = useState(null);
 
