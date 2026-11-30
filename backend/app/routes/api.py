@@ -1258,12 +1258,12 @@ def statistiche_admin(adesso):
             adesso
         )
 
-        # Per l'anno accademico considera la data di creazione
-        # oppure, per le prenotazioni storiche, la data accettata
-        data_riferimento = elemento["dataCreazione"]
-
-        if data_riferimento is None and data_accettata is not None:
-            data_riferimento = data_accettata["data"]
+        # Per l'anno accademico conta la data dell'incontro, se è fissata,
+        # altrimenti la data in cui la richiesta è stata creata
+        data_riferimento = (
+            data_accettata["data"] if data_accettata is not None
+            else elemento["dataCreazione"]
+        )
 
         nell_anno_corrente = False
 

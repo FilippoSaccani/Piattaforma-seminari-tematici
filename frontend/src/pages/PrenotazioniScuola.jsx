@@ -242,8 +242,8 @@ function PrenotazioniScuola() {
                         <PopupConferma
                             {...(prenotazioneDaDisdire.stato === "Da confermare"
                                 ? {
-                                    titolo: "Rimuovi dal carrello",
-                                    messaggio: `Vuoi davvero rimuovere "${prenotazioneDaDisdire.titolo}" dal carrello?`,
+                                    titolo: "Rimuovi richiesta",
+                                    messaggio: `Vuoi davvero rimuovere la richiesta per "${prenotazioneDaDisdire.titolo}"?`,
                                     testoConferma: "Rimuovi"
                                 }
                                 : {

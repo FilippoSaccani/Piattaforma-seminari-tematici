@@ -11,6 +11,7 @@ import Titolo from "../components/Titolo";
 import TabellaPrenotazioni from "../components/TabellaPrenotazioni";
 import Pulsante from "../components/Pulsante";
 import PopupConferma from "../components/PopupConferma";
+import PaginaNonTrovata from "./PaginaNonTrovata";
 
 function DettagliSeminario() {
     const { utente } = useOutletContext();
@@ -19,13 +20,25 @@ function DettagliSeminario() {
     const navigate = useNavigate();
 
     const [seminario, setSeminario] = useState(null);
+    const [nonTrovato, setNonTrovato] = useState(false);
     const [mostraPopupCarrello, setMostraPopupCarrello] = useState(false);
     const [mostraPopupElimina, setMostraPopupElimina] = useState(false);
 
 
     useEffect(() => {
-        api.get(`/seminari/${id}`).then(risposta => setSeminario(risposta.data));
+        api.get(`/seminari/${id}`)
+            .then(risposta => setSeminario(risposta.data))
+            // Il seminario non esiste (per esempio un indirizzo scritto a mano)
+            .catch(errore => {
+                if (errore.response?.status === 404) {
+                    setNonTrovato(true);
+                }
+            });
     }, [id]);
+
+    if (nonTrovato) {
+        return <PaginaNonTrovata />;
+    }
 
     if (!seminario) {
         return null;
@@ -178,7 +191,7 @@ function DettagliSeminario() {
             {utente.ruolo === "Scuola" && (
                 <Pulsante
                     testo="Aggiungi alle prenotazioni"
-                    icona="fa-solid fa-cart-plus"
+                    icona="fa-solid fa-calendar-plus"
                     onClick={() => setMostraPopupCarrello(true)}
                 />
             )}
@@ -202,10 +215,10 @@ function DettagliSeminario() {
 
             {mostraPopupCarrello && (
                 <PopupConferma
-                    titolo="Seminario aggiunto al carrello"
-                    messaggio="Ricordati di compilare il modulo di prenotazione nel carrello, indicando una o più date e fasce orarie alternative."
+                    titolo="Seminario aggiunto alle prenotazioni"
+                    messaggio="Ricordati di compilare il modulo di prenotazione nella pagina Prenotazioni, indicando una o più date e fasce orarie alternative."
                     testoAnnulla="Chiudi"
-                    testoConferma="Vai al carrello"
+                    testoConferma="Vai alle prenotazioni"
                     onAnnulla={() => setMostraPopupCarrello(false)}
                     onConferma={() =>
                         navigate("/scuola/prenotazioni", {
