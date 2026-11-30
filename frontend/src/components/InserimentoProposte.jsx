@@ -354,7 +354,7 @@ function InserimentoProposte({
                                 key={fascia.idTemporaneo}
                                 className="width-100 flex-between flex-align-end gap-1"
                             >
-                                <div className="grid-2 width-80">
+                                <div className="grid-2 fascia-oraria width-100">
                                     <div className="flex-column gap-05">
                                         <label
                                             htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
@@ -406,7 +406,8 @@ function InserimentoProposte({
                                             id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
                                             type="text"
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
-                                            placeholder="Calcolata automaticamente"
+                                            placeholder="--:--"
+                                            title="Calcolata automaticamente dalla durata"
                                             className="border rounded padding-05-1 color-grey"
                                             readOnly
                                             disabled
@@ -422,6 +423,7 @@ function InserimentoProposte({
                                             </span>
                                         }
                                         icona="fa-solid fa-trash visible"
+                                        classe="senza-a-capo"
                                         onClick={() =>
                                             rimuoviFascia(indiceData, indiceFascia)
                                         }

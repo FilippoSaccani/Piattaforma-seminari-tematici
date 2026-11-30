@@ -62,7 +62,7 @@ function Home() {
                 <>
                     <div className="flex-column gap-05">
                         <BarraRicerca
-                            placeholder="Cerca seminari, docenti, categorie o dipartimenti..."
+                            placeholder="Cerca seminari, docenti, categorie..."
                             value={testoRicerca}
                             onChange={setTestoRicerca}
                         />

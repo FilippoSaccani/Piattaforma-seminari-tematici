@@ -102,7 +102,7 @@ function DettagliSeminario() {
 
                         <div className="flex-column gap-05">
                             <p className="info-value">{seminario.docente}</p>
-                            <span className="info-label">{seminario.email}</span>
+                            <span className="info-label a-capo">{seminario.email}</span>
                         </div>
                     </div>
                 </div>

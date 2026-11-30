@@ -22,7 +22,7 @@ import GraficoMediaRecensioniSeminari from "../components/GraficoMediaRecensioni
 import StatoVuoto from "../components/StatoVuoto";
 import ProposteScuole from "../components/ProposteScuole";
 
-const SOTTOTITOLO = "Monitora l'attività dei tuoi seminari, consulta il gradimento delle scuole e scopri gli argomenti di maggiore interesse.";
+const SOTTOTITOLO = "Monitora l'attività dei tuoi seminari e consulta il gradimento delle scuole.";
 
 function StatisticheDocente() {
     const { utente } = useOutletContext();
@@ -64,7 +64,7 @@ function StatisticheDocente() {
             <div className="page-content flex-column gap-2">
                 <Titolo
                     titolo="Statistiche"
-                    sottotitolo="Monitora l'attività dei tuoi seminari e consulta il gradimento delle scuole."
+                    sottotitolo={SOTTOTITOLO}
                 />
 
                 <StatoVuoto

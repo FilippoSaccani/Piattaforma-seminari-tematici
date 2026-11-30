@@ -103,12 +103,12 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
                                 <div>
                                     <p className="info-label">Indirizzo</p>
-                                    <p className="info-value">{prenotazione.indirizzoScuola}</p>
+                                    <p className="info-value a-capo">{prenotazione.indirizzoScuola}</p>
                                 </div>
 
                                 <div>
                                     <p className="info-label">Email scuola</p>
-                                    <p className="info-value">{prenotazione.emailScuola}</p>
+                                    <p className="info-value a-capo">{prenotazione.emailScuola}</p>
                                 </div>
                             </>
                         ) : (
@@ -120,7 +120,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
                                 <div>
                                     <p className="info-label">Email docente</p>
-                                    <p className="info-value">{prenotazione.email}</p>
+                                    <p className="info-value a-capo">{prenotazione.email}</p>
                                 </div>
                             </>
                         )}

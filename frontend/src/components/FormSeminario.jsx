@@ -320,7 +320,7 @@ function FormSeminario({
                             Classi destinatarie <span className="color-red">*</span>
                         </label>
 
-                        <div className="grid-2">
+                        <div className="grid-2 grid-phone">
                             <div className="flex-column gap-05">
                                 {[1, 2, 3].map(anno => (
                                     <label key={anno} className="flex-align-center gap-05">

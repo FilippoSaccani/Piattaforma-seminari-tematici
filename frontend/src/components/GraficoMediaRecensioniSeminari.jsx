@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -20,12 +20,48 @@ ChartJS.register(
     Tooltip
 );
 
+// Su schermi stretti le barre diventano orizzontali: i nomi dei seminari stanno a sinistra
+// e si leggono tutti, invece di essere stretti (o nascosti) sotto barre verticali
+const SCHERMO_STRETTO = "(max-width: 650px)";
+
+function useSchermoStretto() {
+    const [stretto, setStretto] = useState(() => window.matchMedia(SCHERMO_STRETTO).matches);
+
+    useEffect(() => {
+        const media = window.matchMedia(SCHERMO_STRETTO);
+        const aggiorna = () => setStretto(media.matches);
+
+        media.addEventListener("change", aggiorna);
+        return () => media.removeEventListener("change", aggiorna);
+    }, []);
+
+    return stretto;
+}
+
+// Nome del seminario su più righe se è lungo: parole raggruppate in righe di circa 14 caratteri
+function etichettaSuPiuRighe(etichetta) {
+    const righe = [];
+
+    etichetta.split(" ").forEach(parola => {
+        const ultima = righe.at(-1);
+
+        if (ultima !== undefined && (ultima + " " + parola).length <= 14) {
+            righe[righe.length - 1] = ultima + " " + parola;
+        } else {
+            righe.push(parola);
+        }
+    });
+
+    return righe.length > 1 ? righe : etichetta;
+}
+
 // L'anno accademico arriva dal filtro generale della pagina.
 // Se si passa l'elenco dei docenti compare anche il filtro per docente (statistiche dell'amministrazione)
 function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimenti, categorie, docenti = null }) {
     const [dipartimentoSelezionato, setDipartimentoSelezionato] = useState("");
     const [categoriaSelezionata, setCategoriaSelezionata] = useState("");
     const [docenteSelezionato, setDocenteSelezionato] = useState("");
+    const orizzontale = useSchermoStretto();
 
     // Calcolo della media per seminario e anno accademico
     const medie = {};
@@ -80,7 +116,27 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
         }]
     };
 
+    // Asse dei seminari: tutti i nomi visibili, senza saltarne qualcuno
+    const asseSeminari = {
+        ticks: {
+            autoSkip: false,
+            callback: function(valore) {
+                return etichettaSuPiuRighe(this.getLabelForValue(valore));
+            }
+        }
+    };
+
+    // Asse dei voti da 0 a 5
+    const asseVoti = {
+        min: 0,
+        max: 5,
+        ticks: {
+            stepSize: 1
+        }
+    };
+
     const opzioni = {
+        indexAxis: orizzontale ? "y" : "x",
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
@@ -93,25 +149,9 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
                 }
             }
         },
-        scales: {
-            x: {
-                ticks: {
-                    callback: function(valore) {
-                        const etichetta = this.getLabelForValue(valore);
-                        return etichetta.length > 16
-                            ? etichetta.split(" ")
-                            : etichetta;
-                    }
-                }
-            },
-            y: {
-                min: 0,
-                max: 5,
-                ticks: {
-                    stepSize: 1
-                }
-            }
-        }
+        scales: orizzontale
+            ? { x: asseVoti, y: asseSeminari }
+            : { x: asseSeminari, y: asseVoti }
     };
 
     return (
@@ -147,7 +187,11 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
             </div>
 
             {recensioniFiltrate.length > 0 ? (
-                <div className="grafico">
+                <div
+                    className="grafico"
+                    // In orizzontale l'altezza cresce con il numero di seminari
+                    style={orizzontale ? { height: `${Math.max(200, recensioniFiltrate.length * 55 + 40)}px` } : undefined}
+                >
                     <Bar data={datiGrafico} options={opzioni} />
                 </div>
             ) : (

@@ -258,6 +258,14 @@ textarea {
 }
 
 
+/* Pulsante che non si restringe e non va a capo accanto a campi larghi */
+.senza-a-capo { white-space: nowrap; flex-shrink: 0; }
+
+/* Stelle per dare il voto nella recensione: abbastanza grandi da toccare col dito */
+.stella-voto { padding: 0.25rem; }
+.stella-voto i { font-size: 1.6rem; top: 0; }
+
+
 /*Informazioni*/
 .info-label {
     font-size: 14px;
@@ -267,9 +275,11 @@ textarea {
 .info-value {
     margin-top: 3px;
     font-weight: 500;
-    /* Testi lunghi senza spazi (per esempio le email) vanno a capo invece di uscire dalla card */
-    overflow-wrap: anywhere;
 }
+
+/* Email e indirizzi: senza spazi possono essere più larghi dello schermo,
+   quindi vanno a capo in qualsiasi punto invece di uscire dalla card */
+.a-capo { overflow-wrap: anywhere; }
 
 
 /*Avatar*/
@@ -446,6 +456,12 @@ textarea {
     .grid-phone, .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 0.5rem;}
 
     .grid-3.flex-end { grid-template-columns: repeat(1, max-content); gap: 0; }
+
+    /* Fasce orarie: ora di inizio e di fine restano affiancate (i campi dell'ora sono stretti) */
+    .grid-2.fascia-oraria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+
+    /* Nelle righe delle tabelle diventate schede, il pulsante dell'azione va a destra come nelle altre card */
+    .azione-riga { justify-content: flex-end; }
 
     /* Tabella dei seminari più richiesti: le tre colonne restano sulla stessa riga */
     .grid-3.tabella-seminari { grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; }
