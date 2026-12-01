@@ -116,6 +116,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                                         <Pulsante
                                             testo="Salva"
                                             onClick={() => salvaModifica(proposta.id)}
+                                            disabled={!testoModificato.trim()}
                                         />
                                     </div>
                                 </>
@@ -147,7 +148,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
 
             {propostaDaEliminare && (
                 <PopupConferma
-                    titolo="Conferma eliminazione"
+                    titolo="Elimina proposta"
                     messaggio="Vuoi davvero eliminare questa proposta?"
                     testoConferma="Elimina"
                     onConferma={eliminaProposta}

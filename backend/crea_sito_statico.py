@@ -34,12 +34,13 @@ ENDPOINT = [
     "seminari",
     "prenotazioni",
     "prenotazioni-docente",
-    "prenotazioni-statistiche",
     "miei-seminari",
     "recensioni",
     "proposte",
     "ricerche",
-    "statistiche-admin"
+    "statistiche-admin",
+    "statistiche-docente",
+    "statistiche-scuola"
 ]
 
 # Endpoint la cui risposta cambia in base al ruolo: si salva un file per ruolo,

@@ -5,14 +5,13 @@ import { useOutletContext } from "react-router-dom";
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import api from "../services/api";
-import { disdettaPossibile } from "../utils/disponibilita";
+import { ETICHETTE_STATI } from "../utils/stati";
 import { convertiDataOra } from "../utils/date";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
 import Filtro from "../components/Filtro";
 import Titolo from "../components/Titolo";
-import PopupConferma from "../components/PopupConferma";
 import CardPrenotazioneStorico from "../components/CardPrenotazioneStorico";
 import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
 
@@ -28,7 +27,6 @@ function PrenotazioniDocente() {
 
     const [statoSelezionato, setStatoSelezionato] = useState("");
 
-    const [prenotazioneDaDisdire, setPrenotazioneDaDisdire] = useState(null);
 
     useEffect(() => {
         api.get("/prenotazioni-docente").then(risposta => {
@@ -93,36 +91,21 @@ function PrenotazioniDocente() {
         );
     };
 
-    const rifiutaTutte = (prenotazione) => {
-        // TODO: chiamare l'API per rifiutare tutte le date proposte.
-
+    // Toglie dall'elenco una prenotazione rifiutata o disdetta (le conferme le chiedono le card)
+    function togliPrenotazione(prenotazione) {
         setPrenotazioni(precedenti =>
             precedenti.filter(elemento => elemento.id !== prenotazione.id)
         );
-    };
-
-    function disdiciPrenotazione(prenotazione) {
-        setPrenotazioneDaDisdire(prenotazione);
     }
 
-    function confermaDisdetta() {
-        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
-            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
-        );
+    function rifiutaTutte(prenotazione) {
+        togliPrenotazione(prenotazione);
 
-        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
-        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
+        // TODO: chiamare l'API per rifiutare tutte le date proposte.
+    }
 
-        if (!disdettaPossibile(data, oraInizio)) {
-            setPrenotazioneDaDisdire(null);
-            return;
-        }
-
-        setPrenotazioni(precedenti =>
-            precedenti.filter(p => p.id !== prenotazioneDaDisdire.id)
-        );
-
-        setPrenotazioneDaDisdire(null);
+    function disdiciPrenotazione(prenotazione) {
+        togliPrenotazione(prenotazione);
 
         // TODO: chiamare l'API per disdire la prenotazione.
     }
@@ -151,16 +134,9 @@ function PrenotazioniDocente() {
 
                         <Filtro
                             opzioni={statiPrenotazioni}
-                            opzioneSelezionata={
-                                statoSelezionato === "Prenotato" ? "Prenotati" :
-                                statoSelezionato === "Concluso" ? "Conclusi" :
-                                statoSelezionato
-                            }
-                            onChange={stato => setStatoSelezionato(
-                                stato === "Prenotati" ? "Prenotato" :
-                                stato === "Conclusi" ? "Concluso" :
-                                stato
-                            )}
+                            etichette={ETICHETTE_STATI}
+                            opzioneSelezionata={statoSelezionato}
+                            onChange={setStatoSelezionato}
                             testoPredefinito="Tutte le prenotazioni"
                         />
                     </div>
@@ -194,16 +170,6 @@ function PrenotazioniDocente() {
                         )}
                     </div>
                 </>
-            )}
-
-            {prenotazioneDaDisdire && (
-                <PopupConferma
-                    titolo="Conferma disdetta"
-                    messaggio={`Vuoi davvero disdire la prenotazione di "${prenotazioneDaDisdire.titolo}"?`}
-                    testoConferma="Disdici"
-                    onConferma={confermaDisdetta}
-                    onAnnulla={() => setPrenotazioneDaDisdire(null)}
-                />
             )}
         </div>
     );

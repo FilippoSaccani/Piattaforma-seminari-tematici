@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { annoAccademico } from "../utils/date";
-import { annoIniziale, elencoAnniAccademici } from "../utils/statistiche";
+import { annoIniziale } from "../utils/statistiche";
 
 import nessuna_statistica_disponibile from "../assets/nessuna_statistica_disponibile.png";
 
@@ -14,21 +14,10 @@ import GraficoStatoPrenotazioni from "../components/GraficoStatoPrenotazioni";
 import ProposteScuole from "../components/ProposteScuole";
 import StatoVuoto from "../components/StatoVuoto";
 
-// Anno accademico di una data, oppure null se la data manca (per esempio richieste senza data fissata)
-function ricavaAnnoAccademico(data) {
-    return data ? annoAccademico(data) : null;
-}
-
-// Anno accademico a cui appartiene una prenotazione: quello dell'incontro se la data è fissata,
-// altrimenti quello in cui la richiesta è stata creata
-function annoPrenotazione(prenotazione) {
-    return ricavaAnnoAccademico(prenotazione.data ?? prenotazione.dataCreazione);
-}
-
 function StatisticheScuola() {
     const { utente } = useOutletContext();
 
-    const [prenotazioni, setPrenotazioni] = useState([]);
+    const [statistiche, setStatistiche] = useState(null);
     const [proposte, setProposte] = useState([]);
     // null finché la scuola non sceglie un anno: si usa quello iniziale
     const [annoSelezionato, setAnnoSelezionato] = useState(null);
@@ -36,16 +25,11 @@ function StatisticheScuola() {
 
     useEffect(() => {
         Promise.all([
-            api.get("/prenotazioni-statistiche"),
+            api.get("/statistiche-scuola"),
             api.get("/proposte")
         ])
-            .then(([rispostaPrenotazioni, rispostaProposte]) => {
-                // Le richieste ancora da compilare non sono state inviate: non contano
-                const datiPrenotazioni = rispostaPrenotazioni.data.filter(
-                    prenotazione => prenotazione.stato !== "Da confermare"
-                );
-
-                setPrenotazioni(datiPrenotazioni);
+            .then(([rispostaStatistiche, rispostaProposte]) => {
+                setStatistiche(rispostaStatistiche.data);
 
                 // Proposte della scuola numerate dalla più vecchia ("Proposta 1", "Proposta 2", ...),
                 // ripartendo da 1 in ogni anno accademico
@@ -70,77 +54,7 @@ function StatisticheScuola() {
             });
     }, [utente.nome]);
 
-    // Anni con prenotazioni o con proposte della scuola
-    const anniAccademici = elencoAnniAccademici([
-        ...prenotazioni.map(prenotazione => prenotazione.data ?? prenotazione.dataCreazione),
-        ...proposte.map(proposta => proposta.data)
-    ]);
-
-    const anno = annoSelezionato ?? annoIniziale(anniAccademici);
-
-    const prenotazioniAnno = prenotazioni.filter(
-        prenotazione => annoPrenotazione(prenotazione) === anno
-    );
-
-    const seminariAnno = prenotazioni.filter(
-        prenotazione =>
-            ricavaAnnoAccademico(prenotazione.data) === anno
-    );
-
-    const proposteAnno = proposte.filter(
-        proposta =>
-            ricavaAnnoAccademico(proposta.data) === anno
-    );
-
-    const disdette = prenotazioniAnno.filter(
-        prenotazione => prenotazione.stato === "Disdetto"
-    ).length;
-
-    const completati = seminariAnno.filter(
-        prenotazione => prenotazione.stato === "Concluso"
-    ).length;
-
-    const prenotati = prenotazioniAnno.filter(
-        prenotazione => prenotazione.stato === "Prenotato"
-    ).length;
-
-    const inAttesa = prenotazioniAnno.filter(
-        prenotazione => prenotazione.stato === "In attesa di conferma"
-    ).length;
-
-    const prenotazioniEffettuate = prenotazioniAnno.filter(
-        prenotazione => prenotazione.stato !== "Disdetto"
-    ).length;
-
-    // Come per docenti e amministrazione: solo gli incontri già svolti
-    const studentiCoinvolti = seminariAnno
-        .filter(prenotazione => prenotazione.stato === "Concluso")
-        .reduce(
-            (totale, prenotazione) =>
-                totale + (prenotazione.numeroStudenti || 0),
-            0
-        );
-
-    const riepiloghi = [
-        {
-            numero: prenotazioniEffettuate,
-            testo: "Prenotazioni effettuate"
-        },
-        {
-            numero: inAttesa,
-            testo: "Prenotazioni in attesa di conferma"
-        },
-        {
-            numero: completati,
-            testo: "Seminari svolti"
-        },
-        {
-            numero: studentiCoinvolti,
-            testo: "Studenti coinvolti"
-        }
-    ];
-
-    if (!caricate) {
+    if (!caricate || !statistiche) {
         return (
             <div className="page-content flex-column gap-2">
                 <Titolo
@@ -151,16 +65,45 @@ function StatisticheScuola() {
         );
     }
 
+    // Anni con prenotazioni o proposte della scuola: il backend dà i dati di ciascuno
+    const anno = annoSelezionato ?? annoIniziale(statistiche.anni);
+    const { prenotazioni } = statistiche.perAnno[anno];
+
+    const proposteAnno = proposte.filter(proposta => annoAccademico(proposta.data) === anno);
+
+    const nessunaPrenotazione =
+        prenotazioni.conclusi + prenotazioni.prenotati + prenotazioni.disdetti + prenotazioni.inAttesa === 0;
+
+    const riepiloghi = [
+        {
+            // Tutte quelle inviate, senza le disdette
+            numero: prenotazioni.conclusi + prenotazioni.prenotati + prenotazioni.inAttesa,
+            testo: "Prenotazioni effettuate"
+        },
+        {
+            numero: prenotazioni.inAttesa,
+            testo: "Prenotazioni in attesa di conferma"
+        },
+        {
+            numero: prenotazioni.conclusi,
+            testo: "Incontri svolti"
+        },
+        {
+            numero: prenotazioni.studentiCoinvolti,
+            testo: "Studenti coinvolti"
+        }
+    ];
+
     return (
         <div className="page-content flex-column gap-2">
             <IntestazioneStatistiche
                 sottotitolo="Consulta le statistiche relative all'attività della tua scuola."
-                anni={anniAccademici}
+                anni={statistiche.anni}
                 anno={anno}
                 onCambiaAnno={setAnnoSelezionato}
             />
 
-            {prenotazioniAnno.length === 0 && seminariAnno.length === 0 ? (
+            {nessunaPrenotazione ? (
                 <StatoVuoto
                     titolo="Non ci sono statistiche disponibili"
                     descrizione="Non sono ancora presenti prenotazioni o seminari per l'anno accademico selezionato."
@@ -178,11 +121,7 @@ function StatisticheScuola() {
                             Stato delle prenotazioni
                         </h2>
 
-                        <GraficoStatoPrenotazioni
-                            completati={completati}
-                            prenotati={prenotati}
-                            disdette={disdette}
-                        />
+                        <GraficoStatoPrenotazioni prenotazioni={prenotazioni} />
                     </div>
                 </>
             )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { useCategorieDipartimenti } from "../hooks/useCategorieDipartimenti";
@@ -11,6 +11,7 @@ import PaginaNonTrovata from "./PaginaNonTrovata";
 function ModificaSeminario() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { utente } = useOutletContext();
 
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminario, setSeminario] = useState(null);
@@ -33,11 +34,12 @@ function ModificaSeminario() {
         navigate(`/dettagli-seminario/${id}`);
     }
 
-    if (nonTrovato) {
+    if (!seminario && !nonTrovato) return null;
+
+    // Seminario inesistente oppure di un altro docente
+    if (nonTrovato || seminario.email !== utente.email) {
         return <PaginaNonTrovata />;
     }
-
-    if (!seminario) return null;
 
     return (
         <div className="page-content flex-column gap-2">

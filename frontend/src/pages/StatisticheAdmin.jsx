@@ -4,7 +4,7 @@ import { useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { annoAccademico } from "../utils/date";
-import { annoIniziale, elencoAnniAccademici, valoriDistinti } from "../utils/statistiche";
+import { annoIniziale, valoriDistinti } from "../utils/statistiche";
 
 import nessunaStatistica from "../assets/nessuna_statistica_disponibile.png";
 
@@ -77,28 +77,9 @@ function StatisticheAdmin() {
         );
     }
 
-    // Anni accademici con prenotazioni o recensioni (dal backend), con proposte o con ricerche delle scuole
-    const anni = [...new Set([
-        ...statistiche.anni,
-        ...elencoAnniAccademici([
-            ...proposte.map(proposta => proposta.data),
-            ...ricerche.map(ricerca => ricerca.data)
-        ])
-    ])].sort().reverse();
-
-    const anno = annoSelezionato ?? annoIniziale(anni);
-
-    // Statistiche dell'anno scelto (vuote se nell'anno non c'è attività)
-    const datiAnno = statistiche.perAnno[anno] ?? {
-        riepilogo: {
-            totaleSeminari: seminari.length,
-            studentiCoinvolti: 0,
-            docentiAttivi: 0,
-            totaleRecensioni: 0
-        },
-        prenotazioni: { completati: 0, prenotati: 0, disdette: 0 },
-        seminariPiuRichiesti: []
-    };
+    // Anni con prenotazioni, recensioni, proposte o ricerche: il backend dà i dati di ciascuno
+    const anno = annoSelezionato ?? annoIniziale(statistiche.anni);
+    const datiAnno = statistiche.perAnno[anno];
 
     const dipartimenti = valoriDistinti(seminari, "dipartimento");
     const categorie = valoriDistinti(seminari, "categoria");
@@ -107,7 +88,7 @@ function StatisticheAdmin() {
         <div className="page-content flex-column gap-2">
             <IntestazioneStatistiche
                 sottotitolo="Monitora l'attività della piattaforma, analizza il coinvolgimento delle scuole e consulta i dati relativi ai seminari."
-                anni={anni}
+                anni={statistiche.anni}
                 anno={anno}
                 onCambiaAnno={setAnnoSelezionato}
             />
@@ -138,15 +119,11 @@ function StatisticheAdmin() {
                 <div className="flex-column gap-05">
                     <h2 className="color-granato">Stato delle prenotazioni</h2>
                     <p className="color-grey">
-                        Distribuzione delle prenotazioni tra completate, prenotate e disdette.
+                        Distribuzione delle prenotazioni tra seminari conclusi, prenotati e disdetti.
                     </p>
                 </div>
 
-                <GraficoStatoPrenotazioni
-                    completati={datiAnno.prenotazioni.completati}
-                    prenotati={datiAnno.prenotazioni.prenotati}
-                    disdette={datiAnno.prenotazioni.disdette}
-                />
+                <GraficoStatoPrenotazioni prenotazioni={datiAnno.prenotazioni} />
             </div>
 
             <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">

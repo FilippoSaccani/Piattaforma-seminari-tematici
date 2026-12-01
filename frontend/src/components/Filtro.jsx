@@ -1,5 +1,6 @@
 
-function Filtro({ opzioni, opzioneSelezionata, onChange, testoPredefinito, mostraAltro = false }) {
+// etichette: testo da mostrare per alcune opzioni, se diverso dal valore
+function Filtro({ opzioni, opzioneSelezionata, onChange, testoPredefinito, mostraAltro = false, etichette = {} }) {
     return (
         <select
             value={opzioneSelezionata}
@@ -12,7 +13,7 @@ function Filtro({ opzioni, opzioneSelezionata, onChange, testoPredefinito, mostr
 
             {opzioni.map(valore => (
                 <option key={valore} value={valore}>
-                    {valore}
+                    {etichette[valore] ?? valore}
                 </option>
             ))}
 

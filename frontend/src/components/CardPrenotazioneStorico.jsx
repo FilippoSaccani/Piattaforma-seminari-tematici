@@ -4,6 +4,7 @@ import { disdettaPossibile, giorniTermineDisdetta } from "../utils/disponibilita
 
 import FormRecensione from "./FormRecensione";
 import Pulsante from "./Pulsante";
+import PopupConferma from "./PopupConferma";
 
 function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente }) {
     const svolta = prenotazione.stato === "Concluso";
@@ -20,6 +21,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
     const [mostraFormRecensione, setMostraFormRecensione] = useState(false);
     const [mostraRecensione, setMostraRecensione] = useState(false);
+    const [mostraConfermaDisdetta, setMostraConfermaDisdetta] = useState(false);
 
     const cardRef = useRef(null);
 
@@ -184,7 +186,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                         ) : (
                             <Pulsante
                                 testo="Disdici prenotazione"
-                                onClick={() => onDisdici(prenotazione)}
+                                onClick={() => setMostraConfermaDisdetta(true)}
                                 disabled={!disdicibile}
                             />
                         )}
@@ -192,6 +194,22 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                 </>
             )}
 
+            {mostraConfermaDisdetta && (
+                <PopupConferma
+                    titolo="Disdici prenotazione"
+                    messaggio={`Vuoi davvero disdire la prenotazione di "${prenotazione.titolo}"?`}
+                    testoConferma="Disdici"
+                    onConferma={() => {
+                        // Il termine per disdire potrebbe essere scaduto mentre il popup era aperto
+                        if (disdettaPossibile(dataPrenotazione, oraInizio)) {
+                            onDisdici(prenotazione);
+                        }
+
+                        setMostraConfermaDisdetta(false);
+                    }}
+                    onAnnulla={() => setMostraConfermaDisdetta(false)}
+                />
+            )}
         </div>
     );
 }

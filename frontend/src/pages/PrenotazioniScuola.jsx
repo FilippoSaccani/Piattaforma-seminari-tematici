@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
-import { disdettaPossibile } from "../utils/disponibilita";
+import { ETICHETTE_STATI } from "../utils/stati";
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import BarraRicerca from "../components/BarraRicerca";
@@ -13,7 +13,6 @@ import CardPrenotazioneStorico from "../components/CardPrenotazioneStorico";
 import CardPrenotazioneCarrello from "../components/CardPrenotazioneCarrello";
 import CardPrenotazioneAttesa from "../components/CardPrenotazioneAttesa";
 import StatoVuoto from "../components/StatoVuoto";
-import PopupConferma from "../components/PopupConferma";
 
 function PrenotazioniScuola() {
     const { utente } = useOutletContext();
@@ -32,7 +31,6 @@ function PrenotazioniScuola() {
     const [statoSelezionato, setStatoSelezionato] = useState(
         statoIniziale || ""
     );
-    const [prenotazioneDaDisdire, setPrenotazioneDaDisdire] = useState(null);
 
     useEffect(() => {
         api.get("/prenotazioni").then(risposta => {
@@ -109,41 +107,30 @@ function PrenotazioniScuola() {
         // TODO: fetch DELETE per eliminare la data proposta
     }
 
-    function annullaRichiesta(prenotazione) {
+    // Toglie dall'elenco una prenotazione annullata, disdetta o rimossa dal carrello
+    // (le conferme le chiedono le card)
+    function togliPrenotazione(prenotazione) {
         setPrenotazioni(precedenti =>
             precedenti.filter(p => p.id !== prenotazione.id)
         );
+    }
+
+    function annullaRichiesta(prenotazione) {
+        togliPrenotazione(prenotazione);
 
         // TODO: fetch DELETE per annullare la richiesta
     }
 
     function disdiciPrenotazione(prenotazione) {
-        setPrenotazioneDaDisdire(prenotazione);
-    }
-
-    function confermaDisdetta() {
-        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
-            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
-        );
-
-        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
-        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
-
-        if (
-            prenotazioneDaDisdire.stato === "Prenotato" &&
-            !disdettaPossibile(data, oraInizio)
-        ) {
-            setPrenotazioneDaDisdire(null);
-            return;
-        }
-
-        setPrenotazioni(precedenti =>
-            precedenti.filter(p => p.id !== prenotazioneDaDisdire.id)
-        );
-
-        setPrenotazioneDaDisdire(null);
+        togliPrenotazione(prenotazione);
 
         // TODO: fetch DELETE per disdire la prenotazione
+    }
+
+    function rimuoviDalCarrello(prenotazione) {
+        togliPrenotazione(prenotazione);
+
+        // TODO: fetch DELETE per rimuovere la richiesta dal carrello
     }
 
     function salvaRecensione(prenotazione, recensione) {
@@ -185,16 +172,9 @@ function PrenotazioniScuola() {
 
                         <Filtro
                             opzioni={statiPrenotazioni}
-                            opzioneSelezionata={
-                                statoSelezionato === "Prenotato" ? "Prenotati" :
-                                statoSelezionato === "Concluso" ? "Conclusi" :
-                                statoSelezionato
-                            }
-                            onChange={stato => setStatoSelezionato(
-                                stato === "Prenotati" ? "Prenotato" :
-                                stato === "Conclusi" ? "Concluso" :
-                                stato
-                            )}
+                            etichette={ETICHETTE_STATI}
+                            opzioneSelezionata={statoSelezionato}
+                            onChange={setStatoSelezionato}
                             testoPredefinito="Tutte le prenotazioni"
                         />
                     </div>
@@ -210,7 +190,7 @@ function PrenotazioniScuola() {
                                             inviaProposta(prenotazione, proposta)
                                         }
                                         onRimuovi={() =>
-                                            disdiciPrenotazione(prenotazione)
+                                            rimuoviDalCarrello(prenotazione)
                                         }
                                     />
                                 ) : prenotazione.stato === "In attesa di conferma" ? (
@@ -237,24 +217,6 @@ function PrenotazioniScuola() {
                             </p>
                         )}
                     </div>
-
-                    {prenotazioneDaDisdire && (
-                        <PopupConferma
-                            {...(prenotazioneDaDisdire.stato === "Da confermare"
-                                ? {
-                                    titolo: "Rimuovi richiesta",
-                                    messaggio: `Vuoi davvero rimuovere la richiesta per "${prenotazioneDaDisdire.titolo}"?`,
-                                    testoConferma: "Rimuovi"
-                                }
-                                : {
-                                    titolo: "Conferma disdetta",
-                                    messaggio: `Vuoi davvero disdire la prenotazione di "${prenotazioneDaDisdire.titolo}"?`,
-                                    testoConferma: "Disdici"
-                                })}
-                            onConferma={confermaDisdetta}
-                            onAnnulla={() => setPrenotazioneDaDisdire(null)}
-                        />
-                    )}
                 </>
             )}
         </div>

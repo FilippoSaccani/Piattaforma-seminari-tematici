@@ -31,16 +31,10 @@ export function disdettaPossibile(data, oraInizio) {
     return mancanoAlmenoGiorni(data, oraInizio, giorniTermineDisdetta());
 }
 
-// Elenca le prenotazioni di un seminario (già in ordine di data dal backend),
-// con lo stato da mostrare in tabella
+// Elenca le prenotazioni di un seminario (già in ordine di data dal backend), con l'orario da mostrare in tabella
 export function elencoPrenotazioni(seminario) {
     return (seminario.prenotazioni ?? []).map(prenotazione => ({
         ...prenotazione,
-        orario: `${prenotazione.oraInizio} - ${calcolaOraFine(prenotazione.oraInizio, seminario.durata)}`,
-        conclusa: prenotazione.stato === "Concluso",
-        disdetta: prenotazione.stato === "Disdetto",
-        stato: prenotazione.stato === "Disdetto"
-            ? "Disdetta"
-            : prenotazione.stato === "Concluso" ? "Conclusa" : "In programma"
+        orario: `${prenotazione.oraInizio} - ${calcolaOraFine(prenotazione.oraInizio, seminario.durata)}`
     }));
 }

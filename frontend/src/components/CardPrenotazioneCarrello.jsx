@@ -4,6 +4,7 @@ import { calcolaOraFine, formattaData } from "../utils/date";
 
 import InserimentoProposte from "./InserimentoProposte";
 import Pulsante from "./Pulsante";
+import PopupConferma from "./PopupConferma";
 
 const MAX_STUDENTI = 1000;
 
@@ -24,6 +25,7 @@ function CardPrenotazioneCarrello({
     const storicoDateProposte = seminario.storicoDateProposte || [];
 
     const [mostraErrori, setMostraErrori] = useState(false);
+    const [mostraConfermaRimozione, setMostraConfermaRimozione] = useState(false);
 
     function aggiornaCampo(campo, valore) {
         setDatiProposta(precedenti => ({
@@ -241,10 +243,23 @@ function CardPrenotazioneCarrello({
 
                     <Pulsante
                         testo="Rimuovi"
-                        onClick={onRimuovi}
+                        onClick={() => setMostraConfermaRimozione(true)}
                     />
                 </div>
             </div>
+
+            {mostraConfermaRimozione && (
+                <PopupConferma
+                    titolo="Rimuovi richiesta"
+                    messaggio={`Vuoi davvero rimuovere la richiesta per "${seminario.titolo}"?`}
+                    testoConferma="Rimuovi"
+                    onConferma={() => {
+                        onRimuovi();
+                        setMostraConfermaRimozione(false);
+                    }}
+                    onAnnulla={() => setMostraConfermaRimozione(false)}
+                />
+            )}
 
         </div>
     );

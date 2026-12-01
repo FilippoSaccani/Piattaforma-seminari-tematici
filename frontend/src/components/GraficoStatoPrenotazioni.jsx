@@ -1,6 +1,7 @@
 
 import { Bar } from "react-chartjs-2";
 import { formattaDecimale } from "../utils/statistiche";
+import { ETICHETTE_STATI } from "../utils/stati";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -16,38 +17,29 @@ ChartJS.register(
     Tooltip
 );
 
-function GraficoStatoPrenotazioni({ completati, prenotati, disdette }) {
+// Le tre parti della barra, con lo stato a cui corrispondono e il loro colore
+const PARTI = [
+    { chiave: "conclusi", stato: "Concluso", colore: "#93021F", classe: "color-granato" },
+    { chiave: "prenotati", stato: "Prenotato", colore: "#D14124", classe: "color-red" },
+    { chiave: "disdetti", stato: "Disdetto", colore: "#B0B0B0", classe: "color-grey" }
+];
 
-    const totale = completati + prenotati + disdette;
+// prenotazioni: conteggio dal backend, per esempio { conclusi: 3, prenotati: 1, disdetti: 1 }
+function GraficoStatoPrenotazioni({ prenotazioni }) {
+    const totale = PARTI.reduce((somma, parte) => somma + prenotazioni[parte.chiave], 0);
 
-    const percentuali = totale > 0 ? [
-        completati / totale * 100,
-        prenotati / totale * 100,
-        disdette / totale * 100
-    ] : [0, 0, 0];
+    const percentuali = PARTI.map(parte =>
+        totale > 0 ? prenotazioni[parte.chiave] / totale * 100 : 0
+    );
 
     const dati = {
         labels: ["Prenotazioni"],
-        datasets: [
-            {
-                label: "Completati",
-                data: [percentuali[0]],
-                backgroundColor: "#93021F",
-                borderSkipped: false
-            },
-            {
-                label: "Prenotati",
-                data: [percentuali[1]],
-                backgroundColor: "#D14124",
-                borderSkipped: false
-            },
-            {
-                label: "Disdette",
-                data: [percentuali[2]],
-                backgroundColor: "#B0B0B0",
-                borderSkipped: false
-            }
-        ]
+        datasets: PARTI.map((parte, indice) => ({
+            label: ETICHETTE_STATI[parte.stato],
+            data: [percentuali[indice]],
+            backgroundColor: parte.colore,
+            borderSkipped: false
+        }))
     };
 
     const opzioni = {
@@ -86,26 +78,14 @@ function GraficoStatoPrenotazioni({ completati, prenotati, disdette }) {
             </div>
 
             <div className="grid-3">
-                <div className="flex-column flex-align-center gap-05">
-                    <h2 className="color-granato">
-                        {formattaDecimale(percentuali[0])}%
-                    </h2>
-                    <p className="info-label">Completati</p>
-                </div>
-
-                <div className="flex-column flex-align-center gap-05">
-                    <h2 className="color-red">
-                        {formattaDecimale(percentuali[1])}%
-                    </h2>
-                    <p className="info-label">Prenotati</p>
-                </div>
-
-                <div className="flex-column flex-align-center gap-05">
-                    <h2 className="color-grey">
-                        {formattaDecimale(percentuali[2])}%
-                    </h2>
-                    <p className="info-label">Disdette</p>
-                </div>
+                {PARTI.map((parte, indice) => (
+                    <div key={parte.chiave} className="flex-column flex-align-center gap-05">
+                        <h2 className={parte.classe}>
+                            {formattaDecimale(percentuali[indice])}%
+                        </h2>
+                        <p className="info-label">{ETICHETTE_STATI[parte.stato]}</p>
+                    </div>
+                ))}
             </div>
         </>
     );

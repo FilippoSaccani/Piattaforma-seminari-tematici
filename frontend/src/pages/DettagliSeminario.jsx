@@ -55,7 +55,7 @@ function DettagliSeminario() {
     const mediaRecensioni = seminario.mediaRecensioni;
 
     const numeroPrenotazioniConcluse = prenotazioni.filter(
-        prenotazione => prenotazione.conclusa
+        prenotazione => prenotazione.stato === "Concluso"
     ).length;
 
     // Un seminario si può eliminare solo se non ha incontri svolti, recensioni,
@@ -185,18 +185,24 @@ function DettagliSeminario() {
             )}
 
             {utente.ruolo === "Docente" && utente.email === seminario.email && (
-                <div className={eliminabile ? "grid-2 grid-phone" : "width-100"}>
-                    <Pulsante
-                        testo="Modifica"
-                        classe="width-100"
-                        onClick={() => navigate(`/modifica-seminario/${seminario.id}`)}
-                    />
+                <div className="flex-column gap-05">
+                    <div className="grid-2 grid-phone">
+                        <Pulsante
+                            testo="Modifica"
+                            onClick={() => navigate(`/modifica-seminario/${seminario.id}`)}
+                        />
 
-                    {eliminabile && (
                         <Pulsante
                             testo="Elimina"
                             onClick={() => setMostraPopupElimina(true)}
+                            disabled={!eliminabile}
                         />
+                    </div>
+
+                    {!eliminabile && (
+                        <p className="info-label">
+                            Non è possibile eliminare un seminario con prenotazioni attive, incontri svolti o recensioni.
+                        </p>
                     )}
                 </div>
             )}
@@ -218,7 +224,7 @@ function DettagliSeminario() {
 
             {mostraPopupElimina && (
                 <PopupConferma
-                    titolo="Eliminare il seminario?"
+                    titolo="Elimina seminario"
                     messaggio="Vuoi davvero eliminare questo seminario?"
                     testoAnnulla="Annulla"
                     testoConferma="Elimina"

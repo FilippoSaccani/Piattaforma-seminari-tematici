@@ -1033,13 +1033,7 @@ def componi_seminario(seminario):
         "numeroRecensioni": len(voti),
         "recensioni": recensioni,
         "prenotazioni": prenotazioni_seminario(seminario, adesso),
-        "haPrenotazioniAttive": len(attive) > 0,
-        # Date di creazione delle richieste che il docente deve ancora accettare
-        # (le statistiche le contano nell'anno accademico in cui sono state create)
-        "richiesteInAttesa": [
-            elemento["dataCreazione"] for elemento in attive
-            if elemento["stato"] == "In attesa di conferma"
-        ]
+        "haPrenotazioniAttive": len(attive) > 0
     }
 
 
@@ -1061,14 +1055,14 @@ def riassumi_seminario(seminario):
 
 
 # Prenotazioni della scuola collegata: quelle nel carrello, quelle in attesa e quelle confermate
-def prenotazioni_scuola(scuola, adesso, includi_disdette=False):
+def prenotazioni_scuola(scuola, adesso):
     risultato = []
 
     for elemento in PRENOTAZIONI:
         if elemento["scuola"] != scuola:
             continue
 
-        if elemento["stato"] == "Disdetto" and not includi_disdette:
+        if elemento["stato"] == "Disdetto":
             continue
 
         seminario = trova_seminario(elemento["idSeminario"])
@@ -1225,16 +1219,16 @@ def stati_prenotazioni():
     if ruolo == "Docente":
         return jsonify([
             "In attesa di conferma",
-            "Prenotati",
-            "Conclusi"
+            "Prenotato",
+            "Concluso"
         ])
 
     if ruolo == "Scuola":
         return jsonify([
             "Da confermare",
             "In attesa di conferma",
-            "Prenotati",
-            "Conclusi"
+            "Prenotato",
+            "Concluso"
         ])
 
     return jsonify([])
@@ -1269,16 +1263,6 @@ def prenotazioni_docente():
         recupera_prenotazioni_docente(
             UTENTE_DOCENTE["id"],
             datetime.now()
-        )
-    )
-
-@api_bp.get("/prenotazioni-statistiche")
-def prenotazioni_statistiche():
-    return jsonify(
-        prenotazioni_scuola(
-            UTENTE_SCUOLA["nome"],
-            datetime.now(),
-            includi_disdette=True
         )
     )
 
@@ -1319,39 +1303,30 @@ def anno_accademico(data):
     return f"{inizio}/{inizio + 1}"
 
 
-# Statistiche dell'amministrazione, divise per anno accademico
-# (la pagina sceglie l'anno con il filtro, anche nel sito statico)
-def statistiche_admin(adesso):
+# Statistiche
+# Tutti i ruoli usano le stesse regole, così i numeri sono coerenti tra le pagine:
+# - le richieste ancora nel carrello ("Da confermare") non sono state inviate e non contano;
+# - l'anno accademico è quello dell'incontro se la data è fissata,
+#   altrimenti quello in cui la richiesta è stata creata;
+# - gli studenti coinvolti sono quelli degli incontri già svolti.
+# Ogni pagina sceglie l'anno con il filtro, anche nel sito statico: per questo i dati sono divisi per anno.
+
+# Prenotazioni inviate che soddisfano il filtro, divise per anno accademico,
+# ciascuna con il suo seminario e lo stato calcolato
+def prenotazioni_per_anno(filtro, adesso):
     per_anno = {}
 
-    def dati_anno(anno):
-        if anno not in per_anno:
-            per_anno[anno] = {
-                "studenti": 0,
-                "docenti": set(),
-                "recensioni": 0,
-                "prenotazioni": {"completati": 0, "prenotati": 0, "disdette": 0},
-                "richieste": {},
-                "voti": {}
-            }
-
-        return per_anno[anno]
-
     for elemento in PRENOTAZIONI:
-        # Le richieste ancora da compilare non sono state inviate: non contano
         if elemento["stato"] == "Da confermare":
             continue
 
         seminario = trova_seminario(elemento["idSeminario"])
 
-        if seminario is None:
+        if seminario is None or not filtro(elemento, seminario):
             continue
 
         data_accettata = trova_data_accettata(elemento)
-        stato = calcola_stato_prenotazione(elemento, data_accettata, seminario["durata"], adesso)
 
-        # Per l'anno accademico conta la data dell'incontro, se è fissata,
-        # altrimenti la data in cui la richiesta è stata creata
         data_riferimento = (
             data_accettata["data"] if data_accettata is not None
             else elemento["dataCreazione"]
@@ -1360,37 +1335,123 @@ def statistiche_admin(adesso):
         if data_riferimento is None:
             continue
 
-        dati = dati_anno(anno_accademico(data_riferimento))
+        stato = calcola_stato_prenotazione(elemento, data_accettata, seminario["durata"], adesso)
 
-        if stato == "Disdetto":
-            dati["prenotazioni"]["disdette"] += 1
-            continue
+        per_anno.setdefault(anno_accademico(data_riferimento), []).append(
+            (elemento, seminario, stato)
+        )
 
-        # Richieste inviate al docente e non disdette
-        dati["richieste"][seminario["id"]] = dati["richieste"].get(seminario["id"], 0) + 1
+    return per_anno
 
+
+# Quante prenotazioni ci sono per ogni stato e quanti studenti hanno partecipato agli incontri svolti
+def conta_prenotazioni(prenotazioni):
+    conteggio = {"conclusi": 0, "prenotati": 0, "disdetti": 0, "inAttesa": 0, "studentiCoinvolti": 0}
+
+    for elemento, _, stato in prenotazioni:
         if stato == "Concluso":
-            dati["prenotazioni"]["completati"] += 1
-            dati["studenti"] += elemento["numeroStudenti"]
-            dati["docenti"].add(seminario["idDocente"])
-
+            conteggio["conclusi"] += 1
+            conteggio["studentiCoinvolti"] += elemento["numeroStudenti"]
         elif stato == "Prenotato":
-            dati["prenotazioni"]["prenotati"] += 1
-            dati["docenti"].add(seminario["idDocente"])
+            conteggio["prenotati"] += 1
+        elif stato == "Disdetto":
+            conteggio["disdetti"] += 1
+        elif stato == "In attesa di conferma":
+            conteggio["inAttesa"] += 1
 
-    for recensione in RECENSIONI:
-        dati = dati_anno(anno_accademico(recensione["data"]))
-        dati["recensioni"] += 1
-        dati["voti"].setdefault(recensione["idSeminario"], []).append(recensione["voto"])
+    return conteggio
+
+
+# Media dei voti, oppure None se non ci sono voti
+def media(voti):
+    return sum(voti) / len(voti) if voti else None
+
+
+# Anni accademici delle date indicate, dal più recente
+def elenco_anni(date):
+    return sorted({anno_accademico(data) for data in date}, reverse=True)
+
+
+# Anni da mostrare nel filtro: quelli con prenotazioni e quelli delle altre date indicate.
+# Se non ce n'è nessuno resta l'anno in corso, così la pagina mostra i totali a zero
+def anni_statistiche(per_anno, altre_date, adesso):
+    anni = set(per_anno) | set(elenco_anni(altre_date))
+
+    return sorted(anni, reverse=True) or [anno_accademico(adesso.strftime("%Y-%m-%d"))]
+
+
+def statistiche_docente(id_docente, adesso):
+    per_anno = prenotazioni_per_anno(
+        lambda elemento, seminario: seminario["idDocente"] == id_docente,
+        adesso
+    )
+
+    id_seminari = {s["id"] for s in SEMINARI if s["idDocente"] == id_docente}
+    recensioni = [r for r in RECENSIONI if r["idSeminario"] in id_seminari]
+
+    # Il docente vede le proposte di tutte le scuole
+    anni = anni_statistiche(per_anno, [r["data"] for r in recensioni] + [p["data"] for p in PROPOSTE], adesso)
+
+    return {
+        "anni": anni,
+        "perAnno": {
+            anno: {
+                "prenotazioni": conta_prenotazioni(per_anno.get(anno, [])),
+                "mediaRecensioni": media([
+                    r["voto"] for r in recensioni if anno_accademico(r["data"]) == anno
+                ])
+            }
+            for anno in anni
+        }
+    }
+
+
+def statistiche_scuola(scuola, adesso):
+    per_anno = prenotazioni_per_anno(
+        lambda elemento, seminario: elemento["scuola"] == scuola,
+        adesso
+    )
+
+    anni = anni_statistiche(per_anno, [p["data"] for p in PROPOSTE if p["scuola"] == scuola], adesso)
+
+    return {
+        "anni": anni,
+        "perAnno": {
+            anno: {"prenotazioni": conta_prenotazioni(per_anno.get(anno, []))}
+            for anno in anni
+        }
+    }
+
+
+def statistiche_admin(adesso):
+    per_anno = prenotazioni_per_anno(lambda elemento, seminario: True, adesso)
+
+    anni = anni_statistiche(
+        per_anno,
+        [r["data"] for r in RECENSIONI]
+        + [p["data"] for p in PROPOSTE]
+        + [data for elemento in RICERCHE for data in elemento["date"]],
+        adesso
+    )
 
     risultato = {}
 
-    for anno, dati in per_anno.items():
+    for anno in anni:
+        prenotazioni = per_anno.get(anno, [])
+        recensioni = [r for r in RECENSIONI if anno_accademico(r["data"]) == anno]
+
+        # Richieste inviate ai docenti e non disdette, per seminario
+        richieste = {}
+
+        for _, seminario, stato in prenotazioni:
+            if stato != "Disdetto":
+                richieste[seminario["id"]] = richieste.get(seminario["id"], 0) + 1
+
         seminari_piu_richiesti = []
 
-        for id_seminario, numero in dati["richieste"].items():
+        for id_seminario, numero in richieste.items():
             seminario = trova_seminario(id_seminario)
-            voti = dati["voti"].get(id_seminario, [])
+            media_seminario = media([r["voto"] for r in recensioni if r["idSeminario"] == id_seminario])
 
             seminari_piu_richiesti.append({
                 "id": seminario["id"],
@@ -1399,26 +1460,42 @@ def statistiche_admin(adesso):
                 "categoria": seminario["categoria"],
                 "prenotazioni": numero,
                 # Media delle recensioni dello stesso anno
-                "mediaRecensioni": round(sum(voti) / len(voti), 1) if voti else None
+                "mediaRecensioni": round(media_seminario, 1) if media_seminario is not None else None
             })
 
         seminari_piu_richiesti.sort(key=lambda s: s["prenotazioni"], reverse=True)
 
+        conteggio = conta_prenotazioni(prenotazioni)
+
         risultato[anno] = {
             "riepilogo": {
                 "totaleSeminari": len(SEMINARI),
-                "studentiCoinvolti": dati["studenti"],
-                "docentiAttivi": len(dati["docenti"]),
-                "totaleRecensioni": dati["recensioni"]
+                "studentiCoinvolti": conteggio["studentiCoinvolti"],
+                # Docenti con almeno un incontro svolto o da svolgere nell'anno
+                "docentiAttivi": len({
+                    seminario["idDocente"] for _, seminario, stato in prenotazioni
+                    if stato in ("Concluso", "Prenotato")
+                }),
+                "totaleRecensioni": len(recensioni)
             },
-            "prenotazioni": dati["prenotazioni"],
+            "prenotazioni": conteggio,
             "seminariPiuRichiesti": seminari_piu_richiesti
         }
 
     return {
-        "anni": sorted(per_anno, reverse=True),
+        "anni": anni,
         "perAnno": risultato
     }
+
+
+@api_bp.get("/statistiche-docente")
+def statistiche_docente_endpoint():
+    return jsonify(statistiche_docente(UTENTE_DOCENTE["id"], datetime.now()))
+
+
+@api_bp.get("/statistiche-scuola")
+def statistiche_scuola_endpoint():
+    return jsonify(statistiche_scuola(UTENTE_SCUOLA["nome"], datetime.now()))
 
 
 @api_bp.get("/statistiche-admin")
