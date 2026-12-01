@@ -354,7 +354,7 @@ function InserimentoProposte({
                                 key={fascia.idTemporaneo}
                                 className="width-100 flex-between flex-align-end gap-1"
                             >
-                                <div className="grid-2 width-80 grid-phone">
+                                <div className="grid-2 grid-phone width-100 gap-1">
                                     <div className="flex-column gap-05">
                                         <label
                                             htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
@@ -404,10 +404,8 @@ function InserimentoProposte({
 
                                         <input
                                             id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
-                                            type="text"
+                                            type="time"
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
-                                            placeholder="--:--"
-                                            title="Calcolata automaticamente dalla durata"
                                             className="border rounded padding-05-1 color-grey"
                                             readOnly
                                             disabled

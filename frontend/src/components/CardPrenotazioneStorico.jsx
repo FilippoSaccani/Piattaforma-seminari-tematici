@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { formattaData, calcolaOraFine } from "../utils/date";
 import { disdettaPossibile, giorniTermineDisdetta } from "../utils/disponibilita";
 
@@ -21,8 +21,21 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
     const [mostraFormRecensione, setMostraFormRecensione] = useState(false);
     const [mostraRecensione, setMostraRecensione] = useState(false);
 
+    const cardRef = useRef(null);
+
+    useEffect(() => {
+        if (mostraFormRecensione || mostraRecensione) {
+            setTimeout(() => {
+                cardRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }, 100);
+        }
+    }, [mostraFormRecensione, mostraRecensione]);
+
     return (
-        <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
+        <div ref={cardRef} className="scroll-card background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
 
             {mostraFormRecensione ? (
                 <>
