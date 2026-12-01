@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { formattaData, calcolaOraFine } from "../utils/date";
 import { disdettaPossibile, giorniTermineDisdetta } from "../utils/disponibilita";
+import { trovaDataAccettata } from "../utils/prenotazioni";
 
 import FormRecensione from "./FormRecensione";
 import Pulsante from "./Pulsante";
@@ -9,12 +10,7 @@ import PopupConferma from "./PopupConferma";
 function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente }) {
     const svolta = prenotazione.stato === "Concluso";
 
-    const dataAccettata = prenotazione.dateProposte?.find(
-        proposta => proposta.id === prenotazione.idDataAccettata
-    );
-
-    const dataPrenotazione = dataAccettata?.data ?? prenotazione.data;
-    const oraInizio = dataAccettata?.oraInizio ?? prenotazione.oraInizio;
+    const { data: dataPrenotazione, oraInizio } = trovaDataAccettata(prenotazione);
 
     const disdicibile = prenotazione.stato === "Prenotato" &&
         disdettaPossibile(dataPrenotazione, oraInizio);

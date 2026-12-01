@@ -7,6 +7,7 @@ import carrello_vuoto from "../assets/carrello_vuoto.png";
 import api from "../services/api";
 import { ETICHETTE_STATI } from "../utils/stati";
 import { convertiDataOra } from "../utils/date";
+import { filtraPrenotazioni } from "../utils/prenotazioni";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
@@ -39,18 +40,11 @@ function PrenotazioniDocente() {
         });
     }, []);
 
-    const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
-        const corrispondeStato =
-            statoSelezionato === "" ||
-            prenotazione.stato === statoSelezionato;
-
-        const corrispondeRicerca =
-            prenotazione.titolo.toLowerCase().includes(
-                testoRicerca.trim().toLowerCase()
-            );
-
-        return corrispondeStato && corrispondeRicerca;
-    });
+    const prenotazioniFiltrate = filtraPrenotazioni(
+        prenotazioni,
+        statoSelezionato,
+        testoRicerca
+    );
 
     // Indica se una data proposta si sovrappone a un incontro già prenotato del docente
     function dataOccupata(prenotazione, proposta) {

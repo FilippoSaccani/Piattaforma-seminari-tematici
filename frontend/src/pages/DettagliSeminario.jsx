@@ -114,10 +114,7 @@ function DettagliSeminario() {
                         Prenotazioni
                     </h2>
 
-                    <TabellaPrenotazioni
-                        prenotazioni={prenotazioni}
-                        formattaData={formattaData}
-                    />
+                    <TabellaPrenotazioni prenotazioni={prenotazioni} />
                 </div>
             )}
 
@@ -139,7 +136,7 @@ function DettagliSeminario() {
                         <div className="flex-align-center gap-05">
                             <i className="fa-solid fa-star stella"></i>
                             <span>{formattaDecimale(mediaRecensioni)}</span>
-                            <span className="info-label numero-tra-parentesi">({numeroRecensioni})</span>
+                            <span className="info-label">({numeroRecensioni})</span>
                         </div>
                     )}
                 </div>

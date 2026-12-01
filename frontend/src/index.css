@@ -136,6 +136,7 @@ h3 { font-size: 1.2rem; }
 h1 { font-size: 2rem; }
 
 .text-center { text-align: center; }
+.white-space-nowrap { white-space: nowrap; }
 
 
 /*Width*/
@@ -189,7 +190,6 @@ button:disabled {
 .pointer { cursor: pointer; }
 .shadow { box-shadow: 0 1px 3px rgb(128 128 128 / 0.30); }
 
-/* Ombra più marcata al passaggio del mouse, da aggiungere solo agli elementi scelti */
 .shadow-hover { transition: box-shadow 0.2s; }
 .shadow-hover:hover { box-shadow: 0 4px 12px rgb(128 128 128 / 0.35); }
 
@@ -243,13 +243,6 @@ textarea {
     cursor: not-allowed;
 }
 
-.numero-tra-parentesi {
-    position: relative;
-    top: 1px;
-}
-
-.senza-a-capo { white-space: nowrap; flex-shrink: 0; }
-
 .stella-voto { padding: 0.25rem; }
 .stella-voto i { font-size: 1.6rem; top: 0; }
 
@@ -297,10 +290,10 @@ textarea {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 28px 16px;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
     border: 1px dashed var(--bordo);
-    border-radius: 8px;
+    border-radius: 5px;
     background-color: rgba(239, 239, 239, 0.3);
     cursor: pointer;
     transition: background-color 0.2s, border-color 0.2s;
@@ -312,7 +305,7 @@ textarea {
 }
 
 .video-upload-icon {
-    font-size: 28px;
+    font-size: 2rem;
     color: var(--granato);
 }
 
@@ -327,7 +320,7 @@ textarea {
     gap: 12px;
     padding: 12px;
     border: 1px solid var(--bordo);
-    border-radius: 8px;
+    border-radius: 5px;
     background-color: rgba(239, 239, 239, 0.3);
 }
 
@@ -413,9 +406,6 @@ textarea {
     .navbar span { display: none; }
     .navbar i { font-size: 1.5rem; top: 0; }
 
-    /* Il testo "Rimuovi fascia" è nascosto: l'icona resta da sola nel pulsante */
-    button i.visible { top: 0; }
-
     .page-content { padding: 6rem 0.7rem 5rem 0.7rem; }
     
     .navbar { padding: 0.4rem 2rem}
@@ -424,9 +414,7 @@ textarea {
 
     .column { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 
-    .none { display: none; }
-
-    .visible { display: flex; height: 21.6px; align-items: center; align-content: center; }
+    .none-tablet { display: none; }
 }
 
 @media only screen and (max-width: 650px) {
@@ -478,11 +466,6 @@ textarea {
     }
 
     .width-phone { width: 100%; }
-
-    button:has(> i.visible) { padding: 0.5rem; }
-
-    i.visible { display: none; }
-    .normal.none { display: inline; }
 }
 
 @media only screen and (max-width: 360px) {

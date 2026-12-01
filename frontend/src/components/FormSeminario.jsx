@@ -376,7 +376,11 @@ function FormSeminario({
             />
 
             <div className="width-100 grid-2 grid-phone">
-                <Pulsante testo="Annulla" variante="secondario" onClick={onClickAnnulla} />
+                <Pulsante
+                    testo="Annulla"
+                    variante="secondario"
+                    onClick={onClickAnnulla}
+                />
 
                 <Pulsante
                     testo={testoPulsante}

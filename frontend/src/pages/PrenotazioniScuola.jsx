@@ -4,6 +4,7 @@ import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { ETICHETTE_STATI } from "../utils/stati";
+import { filtraPrenotazioni } from "../utils/prenotazioni";
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import BarraRicerca from "../components/BarraRicerca";
@@ -47,18 +48,11 @@ function PrenotazioniScuola() {
 
     const nessunaPrenotazione = prenotazioni.length === 0;
 
-    const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
-        const corrispondeStato =
-            statoSelezionato === "" ||
-            prenotazione.stato === statoSelezionato;
-
-        const corrispondeRicerca =
-            prenotazione.titolo.toLowerCase().includes(
-                testoRicerca.trim().toLowerCase()
-            );
-
-        return corrispondeStato && corrispondeRicerca;
-    });
+    const prenotazioniFiltrate = filtraPrenotazioni(
+        prenotazioni,
+        statoSelezionato,
+        testoRicerca
+    );
 
     function inviaProposta(prenotazione, proposta) {
         setPrenotazioni(precedenti =>
