@@ -5,8 +5,21 @@ import { calcolaOraFine, formattaData } from "../utils/date";
 import InserimentoProposte from "./InserimentoProposte";
 import Pulsante from "./Pulsante";
 import PopupConferma from "./PopupConferma";
+import TabellaResponsive from "./TabellaResponsive";
 
 const MAX_STUDENTI = 1000;
+
+// Colonne della tabella delle date già rifiutate dal docente (la durata serve per l'orario di fine)
+function colonneStorico(durata) {
+    return [
+        { titolo: "Giorno proposto", valore: proposta => formattaData(proposta.data) },
+        {
+            titolo: "Fascia oraria",
+            valore: proposta => `${proposta.oraInizio} - ${calcolaOraFine(proposta.oraInizio, durata)}`
+        },
+        { titolo: "Stato", valore: proposta => proposta.stato }
+    ];
+}
 
 function CardPrenotazioneCarrello({
     seminario,
@@ -124,47 +137,12 @@ function CardPrenotazioneCarrello({
                 </span>
             </div>
 
+            {/* Date già rifiutate dal docente */}
             {storicoDateProposte.length > 0 && (
-                <div className="flex-column gap-1">
-                    <div className="grid-3 flex-align-center none-tablet">
-                        <p className="info-value">Giorno proposto</p>
-                        <p className="info-value">Fascia oraria</p>
-                        <p className="info-value">Stato</p>
-                    </div>
-
-                    <div className="flex-column gap-1">
-                        {storicoDateProposte.map(proposta => (
-                            <div
-                                key={proposta.id}
-                                className="grid-3 border-top flex-align-center"
-                            >
-                                <span
-                                    className="info-label span-flex-between"
-                                    data-label="Giorno proposto"
-                                >
-                                    {formattaData(proposta.data)}
-                                </span>
-
-                                <span
-                                    className="info-label span-flex-between"
-                                    data-label="Fascia oraria"
-                                >
-                                    {proposta.oraInizio} - {calcolaOraFine(
-                                        proposta.oraInizio,
-                                        seminario.durata
-                                    )}
-                                </span>
-
-                                <span
-                                    className="info-label span-flex-between"
-                                    data-label="Stato"
-                                >
-                                    {proposta.stato}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <TabellaResponsive
+                    colonne={colonneStorico(seminario.durata)}
+                    righe={storicoDateProposte}
+                />
             )}
 
             <InserimentoProposte

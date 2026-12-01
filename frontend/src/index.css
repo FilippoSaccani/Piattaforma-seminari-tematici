@@ -466,6 +466,7 @@ textarea {
     }
 
     .width-phone { width: 100%; }
+    .none-phone { display: none; }
 }
 
 @media only screen and (max-width: 360px) {

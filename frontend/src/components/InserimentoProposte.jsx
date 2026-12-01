@@ -1,7 +1,7 @@
 import { Fragment, useId, useState } from "react";
 
 import Pulsante from "./Pulsante";
-import { calcolaOraFine } from "../utils/date";
+import { calcolaOraFine, convertiMinuti, formattaOra } from "../utils/date";
 import { leggiImpostazioni } from "../utils/disponibilita";
 
 function InserimentoProposte({
@@ -14,11 +14,6 @@ function InserimentoProposte({
     const [erroriDate, setErroriDate] = useState({});
     const [erroriFasce, setErroriFasce] = useState({});
     const impostazioni = leggiImpostazioni();
-
-    function convertiMinuti(orario) {
-        const [ore, minuti] = orario.split(":").map(Number);
-        return ore * 60 + minuti;
-    }
 
     function fasceSovrapposte(oraInizio1, oraInizio2) {
         const inizio1 = convertiMinuti(oraInizio1);
@@ -52,12 +47,7 @@ function InserimentoProposte({
             return "";
         }
 
-        const minutiTotali = convertiMinuti(impostazioni.oraFineDisponibilita) - Number(durata);
-
-        const oreFormattate = String(Math.floor(minutiTotali / 60)).padStart(2, "0");
-        const minutiFormattati = String(minutiTotali % 60).padStart(2, "0");
-
-        return `${oreFormattate}:${minutiFormattati}`;
+        return formattaOra(convertiMinuti(impostazioni.oraFineDisponibilita) - Number(durata));
     }
 
     function aggiungiData() {

@@ -23,6 +23,21 @@ export function annoAccademicoCorrente() {
     return annoAccademico(`${oggi.getFullYear()}-${oggi.getMonth() + 1}-${oggi.getDate()}`);
 }
 
+// Converte un orario HH:MM nei minuti passati dalla mezzanotte, per esempio "09:30" -> 570
+export function convertiMinuti(orario) {
+    const [ore, minuti] = orario.split(":").map(Number);
+
+    return ore * 60 + minuti;
+}
+
+// Converte i minuti passati dalla mezzanotte in un orario HH:MM, per esempio 570 -> "09:30"
+export function formattaOra(minutiTotali) {
+    const ore = String(Math.floor(minutiTotali / 60)).padStart(2, "0");
+    const minuti = String(minutiTotali % 60).padStart(2, "0");
+
+    return `${ore}:${minuti}`;
+}
+
 // Calcola l'orario di fine.
 // Restituisce una stringa vuota se l'orario o la durata non sono ancora stati inseriti
 // (per esempio mentre il docente compila il form) o se la fine andrebbe oltre la mezzanotte.
@@ -31,34 +46,19 @@ export function calcolaOraFine(oraInizio, durata) {
         return "";
     }
 
-    const [ore, minuti] = oraInizio.split(":").map(Number);
-
-    const minutiTotali = ore * 60 + minuti + Number(durata);
+    const minutiTotali = convertiMinuti(oraInizio) + Number(durata);
 
     if (minutiTotali >= 24 * 60) {
         return "";
     }
 
-    const oreFine = Math.floor(minutiTotali / 60);
-    const minutiFine = minutiTotali % 60;
-
-    return (
-        String(oreFine).padStart(2, "0") +
-        ":" +
-        String(minutiFine).padStart(2, "0")
-    );
+    return formattaOra(minutiTotali);
 }
 
 // Converte una data e un orario nel formato Date
 export function convertiDataOra(data, oraInizio, durata) {
     const [anno, mese, giorno] = data.split("-").map(Number);
-    const [ore, minuti] = oraInizio.split(":").map(Number);
 
-    return new Date(
-        anno,
-        mese - 1,
-        giorno,
-        ore,
-        minuti + Number(durata)
-    );
+    // Date accetta anche più di 59 minuti e li converte in ore
+    return new Date(anno, mese - 1, giorno, 0, convertiMinuti(oraInizio) + Number(durata));
 }

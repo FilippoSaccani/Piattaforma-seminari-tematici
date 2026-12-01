@@ -5,6 +5,7 @@ import { calcolaOraFine, formattaData } from "../utils/date";
 
 import Pulsante from "./Pulsante";
 import PopupConferma from "./PopupConferma";
+import TabellaResponsive from "./TabellaResponsive";
 
 function CardPrenotazioneAttesa({
     prenotazione,
@@ -15,7 +16,6 @@ function CardPrenotazioneAttesa({
     dataOccupata = () => false,
     utente
 }) {
-    const [mostraTutte, setMostraTutte] = useState(false);
     const [mostraConfermaRifiuto, setMostraConfermaRifiuto] = useState(false);
     const [mostraConfermaAnnullamento, setMostraConfermaAnnullamento] = useState(false);
     const [propostaDaEliminare, setPropostaDaEliminare] = useState(null);
@@ -26,9 +26,32 @@ function CardPrenotazioneAttesa({
         return 0;
     });
 
-    const dateVisibili = mostraTutte
-        ? dateOrdinate
-        : dateOrdinate.slice(0, 3);
+    // Pulsante di ogni data ancora in attesa: il docente la accetta, la scuola la elimina
+    function azione(proposta) {
+        if (proposta.stato !== "In attesa") {
+            return null;
+        }
+
+        if (utente.ruolo !== "Docente") {
+            return <Pulsante testo="Elimina" onClick={() => setPropostaDaEliminare(proposta)} />;
+        }
+
+        return dataOccupata(proposta) ? (
+            <span className="info-label">Hai già un incontro in questa fascia</span>
+        ) : (
+            <Pulsante testo="Accetta" onClick={() => onAccetta(prenotazione, proposta)} />
+        );
+    }
+
+    const colonne = [
+        { titolo: "Giorno proposto", valore: proposta => formattaData(proposta.data) },
+        {
+            titolo: "Fascia oraria",
+            valore: proposta => `${proposta.oraInizio} - ${calcolaOraFine(proposta.oraInizio, prenotazione.durata)}`
+        },
+        { titolo: "Stato", valore: proposta => proposta.stato },
+        { titolo: "Azione", senzaEtichetta: true, valore: azione }
+    ];
 
     return (
         <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
@@ -60,65 +83,12 @@ function CardPrenotazioneAttesa({
                 </span>
             </div>
 
-            {/* Intestazione tabella */}
-            <div className="grid-4 flex-align-center none-tablet">
-                <p className="info-value">Giorno proposto</p>
-                <p className="info-value">Fascia oraria</p>
-                <p className="info-value">Stato</p>
-                <p className="info-value">Azione</p>
-            </div>
-
             {/* Date proposte */}
-            <div className="flex-column gap-1">
-                {dateVisibili.map(proposta => (
-                    <div
-                        key={proposta.id}
-                        className="grid-4 border-top flex-align-center"
-                    >
-                        <span className="info-label span-flex-between" data-label="Giorno proposto">
-                            {formattaData(proposta.data)}
-                        </span>
-
-                        <span className="info-label span-flex-between" data-label="Fascia oraria">
-                            {proposta.oraInizio} - {calcolaOraFine(proposta.oraInizio, prenotazione.durata)}
-                        </span>
-
-                        <span className="info-label span-flex-between" data-label="Stato">
-                            {proposta.stato}
-                        </span>
-
-                        <div className="flex-align-center">
-                            {proposta.stato === "In attesa" && (
-                                utente.ruolo === "Docente" ? (
-                                    dataOccupata(proposta) ? (
-                                        <span className="info-label">
-                                            Hai già un incontro in questa fascia
-                                        </span>
-                                    ) : (
-                                        <Pulsante
-                                            testo="Accetta"
-                                            onClick={() => onAccetta(prenotazione, proposta)}
-                                        />
-                                    )
-                                ) : (
-                                    <Pulsante
-                                        testo="Elimina"
-                                        onClick={() => setPropostaDaEliminare(proposta)}
-                                    />
-                                )
-                            )}
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Mostra tutte */}
-            {prenotazione.dateProposte.length > 3 && (
-                <Pulsante
-                    testo={mostraTutte ? "Mostra meno" : "Mostra tutte"}
-                    onClick={() => setMostraTutte(!mostraTutte)}
-                />
-            )}
+            <TabellaResponsive
+                colonne={colonne}
+                righe={dateOrdinate}
+                limite={3}
+            />
 
             {/* Azione finale */}
             <div className="border-top width-100">

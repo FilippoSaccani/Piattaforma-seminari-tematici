@@ -3,6 +3,9 @@ import { useState } from "react";
 import GestioneVideo from "../components/GestioneVideo";
 import Pulsante from "../components/Pulsante";
 
+// Classi destinatarie divise nelle due colonne del form
+const COLONNE_CLASSI = [[1, 2, 3], [4, 5]];
+
 function FormSeminario({
     seminario,
     setSeminario,
@@ -321,35 +324,22 @@ function FormSeminario({
                         </label>
 
                         <div className="grid-2 grid-phone">
-                            <div className="flex-column gap-05">
-                                {[1, 2, 3].map(anno => (
-                                    <label key={anno} className="flex-align-center gap-05">
-                                        <input
-                                            type="checkbox"
-                                            checked={seminario.anni.includes(anno)}
-                                            onChange={() => aggiornaAnno(anno)}
-                                            disabled={classeBloccata(anno)}
-                                            className="checkbox-custom"
-                                        />
-                                        {anno}° anno
-                                    </label>
-                                ))}
-                            </div>
-
-                            <div className="flex-column gap-05">
-                                {[4, 5].map(anno => (
-                                    <label key={anno} className="flex-align-center gap-05">
-                                        <input
-                                            type="checkbox"
-                                            checked={seminario.anni.includes(anno)}
-                                            onChange={() => aggiornaAnno(anno)}
-                                            disabled={classeBloccata(anno)}
-                                            className="checkbox-custom"
-                                        />
-                                        {anno}° anno
-                                    </label>
-                                ))}
-                            </div>
+                            {COLONNE_CLASSI.map(anni => (
+                                <div key={anni[0]} className="flex-column gap-05">
+                                    {anni.map(anno => (
+                                        <label key={anno} className="flex-align-center gap-05">
+                                            <input
+                                                type="checkbox"
+                                                checked={seminario.anni.includes(anno)}
+                                                onChange={() => aggiornaAnno(anno)}
+                                                disabled={classeBloccata(anno)}
+                                                className="checkbox-custom"
+                                            />
+                                            {anno}° anno
+                                        </label>
+                                    ))}
+                                </div>
+                            ))}
                         </div>
 
                         {haPrenotazioniAttive && (
