@@ -13,16 +13,16 @@ function InserimentoProposte({
 }) {
     const [erroriDate, setErroriDate] = useState({});
     const [erroriFasce, setErroriFasce] = useState({});
-    // Impostazioni già caricate dall'app all'avvio (App.jsx aspetta di averle)
     const impostazioni = leggiImpostazioni();
 
-    // Indica se due fasce che iniziano a questi orari si sovrappongono
-    function fasceSovrapposte(oraInizio1, oraInizio2) {
-        const [ore1, minuti1] = oraInizio1.split(":").map(Number);
-        const [ore2, minuti2] = oraInizio2.split(":").map(Number);
+    function convertiMinuti(orario) {
+        const [ore, minuti] = orario.split(":").map(Number);
+        return ore * 60 + minuti;
+    }
 
-        const inizio1 = ore1 * 60 + minuti1;
-        const inizio2 = ore2 * 60 + minuti2;
+    function fasceSovrapposte(oraInizio1, oraInizio2) {
+        const inizio1 = convertiMinuti(oraInizio1);
+        const inizio2 = convertiMinuti(oraInizio2);
 
         const fine1 = inizio1 + Number(durata);
         const fine2 = inizio2 + Number(durata);
@@ -30,7 +30,6 @@ function InserimentoProposte({
         return inizio1 < fine2 && inizio2 < fine1;
     }
 
-    // Prefisso unico per gli id dei campi: nella pagina possono esserci più card del carrello
     const prefissoId = useId();
 
     function calcolaDataMinima() {
@@ -46,7 +45,6 @@ function InserimentoProposte({
         return `${anno}-${mese}-${giorno}`;
     }
 
-    // Calcolata una volta sola all'apertura della card
     const [dataMinima] = useState(calcolaDataMinima);
 
     function calcolaUltimoOrarioInizio() {
@@ -54,11 +52,7 @@ function InserimentoProposte({
             return "";
         }
 
-        const [ore, minuti] = impostazioni.oraFineDisponibilita
-            .split(":")
-            .map(Number);
-
-        const minutiTotali = ore * 60 + minuti - Number(durata);
+        const minutiTotali = convertiMinuti(impostazioni.oraFineDisponibilita) - Number(durata);
 
         const oreFormattate = String(Math.floor(minutiTotali / 60)).padStart(2, "0");
         const minutiFormattati = String(minutiTotali % 60).padStart(2, "0");
@@ -218,19 +212,16 @@ function InserimentoProposte({
         const fascia = elemento.fasceOrarie[indiceFascia];
 
         if (valore) {
-            const [ore, minuti] = valore.split(":").map(Number);
-            const minutiInizio = ore * 60 + minuti;
+            const minutiInizio = convertiMinuti(valore);
             const minutiFine = minutiInizio + Number(durata);
 
-            const [oreMinime, minutiMinimi] =
-                impostazioni.oraInizioDisponibilita.split(":").map(Number);
+            const inizioConsentito = convertiMinuti(
+                impostazioni.oraInizioDisponibilita
+            );
 
-            const inizioConsentito = oreMinime * 60 + minutiMinimi;
-
-            const [oreMassime, minutiMassimi] =
-                impostazioni.oraFineDisponibilita.split(":").map(Number);
-
-            const fineConsentita = oreMassime * 60 + minutiMassimi;
+            const fineConsentita = convertiMinuti(
+                impostazioni.oraFineDisponibilita
+            );
 
             if (
                 minutiInizio < inizioConsentito ||
@@ -353,7 +344,7 @@ function InserimentoProposte({
                             <>
                                 <div
                                     key={fascia.idTemporaneo}
-                                    className="width-100 flex-between flex-align-end gap-1 column-phone"
+                                    className="width-100 flex-between flex-align-end gap-1 column"
                                 >
                                     <div className="grid-2 grid-phone width-100 gap-1">
                                         <div className="flex-column gap-05">
@@ -404,13 +395,7 @@ function InserimentoProposte({
 
                                     {elemento.fasceOrarie.length > 1 && (
                                         <Pulsante
-                                            testo={
-                                                <span className="none normal">
-                                                    Rimuovi fascia
-                                                </span>
-                                            }
-                                            icona="fa-solid fa-trash visible"
-                                            classe="senza-a-capo"
+                                            testo={<span className='white-space-nowrap normal'>Rimuovi fascia</span>}
                                             onClick={() =>
                                                 rimuoviFascia(indiceData, indiceFascia)
                                             }

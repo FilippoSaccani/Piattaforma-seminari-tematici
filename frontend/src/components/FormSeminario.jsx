@@ -376,13 +376,11 @@ function FormSeminario({
             />
 
             <div className="width-100 grid-2 grid-phone">
-                <button
-                    type="button"
-                    className="border color-granato background-white rounded padding-05-1 hover pointer"
+                <Pulsante
+                    testo="Annulla"
+                    variante="secondario"
                     onClick={onClickAnnulla}
-                >
-                    Annulla
-                </button>
+                />
 
                 <Pulsante
                     testo={testoPulsante}

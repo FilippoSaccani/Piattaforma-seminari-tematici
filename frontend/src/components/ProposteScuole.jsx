@@ -56,7 +56,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                         {modificabili ? "Le mie proposte" : "Proposte ricevute"}
                     </h2>
 
-                    <span className="info-label numero-tra-parentesi">
+                    <span className="info-label">
                         ({proposte.length})
                     </span>
                 </div>
@@ -104,16 +104,14 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                                     />
 
                                     <div className="flex gap-05 flex-end">
-                                        <button
-                                            type="button"
-                                            className="background-white color-granato border rounded padding-05-1 pointer hover"
+                                        <Pulsante
+                                            testo="Annulla"
+                                            variante="secondario"
                                             onClick={() => {
                                                 setPropostaInModifica(null);
                                                 setTestoModificato("");
                                             }}
-                                        >
-                                            Annulla
-                                        </button>
+                                        />
 
                                         <Pulsante
                                             testo="Salva"

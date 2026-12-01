@@ -4,6 +4,8 @@ import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
+import { filtraPrenotazioni, trovaDataAccettata } from "../utils/prenotazioni";
+
 import carrello_vuoto from "../assets/carrello_vuoto.png";
 
 import BarraRicerca from "../components/BarraRicerca";
@@ -49,18 +51,11 @@ function PrenotazioniScuola() {
 
     const nessunaPrenotazione = prenotazioni.length === 0;
 
-    const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
-        const corrispondeStato =
-            statoSelezionato === "" ||
-            prenotazione.stato === statoSelezionato;
-
-        const corrispondeRicerca =
-            prenotazione.titolo.toLowerCase().includes(
-                testoRicerca.trim().toLowerCase()
-            );
-
-        return corrispondeStato && corrispondeRicerca;
-    });
+    const prenotazioniFiltrate = filtraPrenotazioni(
+        prenotazioni,
+        statoSelezionato,
+        testoRicerca
+    );
 
     function inviaProposta(prenotazione, proposta) {
         setPrenotazioni(precedenti =>
@@ -122,12 +117,7 @@ function PrenotazioniScuola() {
     }
 
     function confermaDisdetta() {
-        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
-            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
-        );
-
-        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
-        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
+        const { data, oraInizio } = trovaDataAccettata(prenotazioneDaDisdire);
 
         if (
             prenotazioneDaDisdire.stato === "Prenotato" &&

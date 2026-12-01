@@ -61,7 +61,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                 ) : (
                     <>
 
-                        <div className="grid-3 flex-align-center none">
+                        <div className="grid-3 flex-align-center none-tablet">
                             <p className="info-value">Seminario</p>
                             <p className="info-value flex-center">Prenotazioni</p>
                             <p className="info-value flex-end">Media recensioni</p>

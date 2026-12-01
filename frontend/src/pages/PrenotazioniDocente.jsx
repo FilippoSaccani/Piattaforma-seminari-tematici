@@ -7,6 +7,7 @@ import carrello_vuoto from "../assets/carrello_vuoto.png";
 import api from "../services/api";
 import { disdettaPossibile } from "../utils/disponibilita";
 import { convertiDataOra } from "../utils/date";
+import { filtraPrenotazioni, trovaDataAccettata } from "../utils/prenotazioni";
 
 import StatoVuoto from "../components/StatoVuoto";
 import BarraRicerca from "../components/BarraRicerca";
@@ -41,18 +42,11 @@ function PrenotazioniDocente() {
         });
     }, []);
 
-    const prenotazioniFiltrate = prenotazioni.filter(prenotazione => {
-        const corrispondeStato =
-            statoSelezionato === "" ||
-            prenotazione.stato === statoSelezionato;
-
-        const corrispondeRicerca =
-            prenotazione.titolo.toLowerCase().includes(
-                testoRicerca.trim().toLowerCase()
-            );
-
-        return corrispondeStato && corrispondeRicerca;
-    });
+    const prenotazioniFiltrate = filtraPrenotazioni(
+        prenotazioni,
+        statoSelezionato,
+        testoRicerca
+    );
 
     // Indica se una data proposta si sovrappone a un incontro già prenotato del docente
     function dataOccupata(prenotazione, proposta) {
@@ -106,12 +100,7 @@ function PrenotazioniDocente() {
     }
 
     function confermaDisdetta() {
-        const dataAccettata = prenotazioneDaDisdire.dateProposte?.find(
-            proposta => proposta.id === prenotazioneDaDisdire.idDataAccettata
-        );
-
-        const data = dataAccettata?.data ?? prenotazioneDaDisdire.data;
-        const oraInizio = dataAccettata?.oraInizio ?? prenotazioneDaDisdire.oraInizio;
+        const { data, oraInizio } = trovaDataAccettata(prenotazioneDaDisdire);
 
         if (!disdettaPossibile(data, oraInizio)) {
             setPrenotazioneDaDisdire(null);

@@ -124,7 +124,7 @@ function CardPrenotazioneCarrello({
 
             {storicoDateProposte.length > 0 && (
                 <div className="flex-column gap-1">
-                    <div className="grid-3 flex-align-center none">
+                    <div className="grid-3 flex-align-center none-tablet">
                         <p className="info-value">Giorno proposto</p>
                         <p className="info-value">Fascia oraria</p>
                         <p className="info-value">Stato</p>

@@ -1,8 +1,15 @@
-function Pulsante({ testo, icona = "", classe = "",onClick, disabled = false }) {
+function Pulsante({
+    testo,
+    icona = "",
+    classe = "",
+    variante = "primario",
+    onClick,
+    disabled = false
+}) {
     return (
         <button
             type="button"
-            className={`flex-center gap-05 background-red border-red color-cream padding-05-1 rounded pointer hover ${classe}`}
+            className={`flex-center gap-05 ${variante === "primario" ? "border-red color-cream background-red" : "border color-granato background-white"} padding-05-1 rounded pointer hover ${classe}`}
             onClick={onClick}
             disabled={disabled}
         >

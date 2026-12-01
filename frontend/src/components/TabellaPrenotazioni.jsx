@@ -1,9 +1,11 @@
 
 import { useState } from "react";
 
+import { formattaData } from "../utils/date";
+
 import Pulsante from "./Pulsante";
 
-function TabellaPrenotazioni({ prenotazioni, formattaData }) {
+function TabellaPrenotazioni({ prenotazioni }) {
 
     const [mostraTutte, setMostraTutte] = useState(false);
 
@@ -19,7 +21,7 @@ function TabellaPrenotazioni({ prenotazioni, formattaData }) {
         <div className="flex-column gap-1">
 
             {/* Intestazione */}
-            <div className="grid-4 flex-align-center none">
+            <div className="grid-4 flex-align-center none-tablet">
                 <p className="info-value">Scuola</p>
                 <p className="info-value">Data</p>
                 <p className="info-value">Orario</p>
