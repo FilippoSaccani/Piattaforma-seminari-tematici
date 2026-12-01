@@ -53,7 +53,7 @@ function CardPrenotazioneAttesa({
                         </p>
                     )}
                 </div>
-
+                
                 <span className="background-cream color-granato width-fit padding-03-1 rounded-20 flex gap-05 flex-align-center">
                     <i className="fa-solid fa-clock"></i>
                     In attesa di conferma
@@ -87,7 +87,7 @@ function CardPrenotazioneAttesa({
                             {proposta.stato}
                         </span>
 
-                        <div className="flex-align-center flex-end-phone">
+                        <div className="flex-align-center">
                             {proposta.stato === "In attesa" && (
                                 utente.ruolo === "Docente" ? (
                                     dataOccupata(proposta) ? (

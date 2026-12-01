@@ -478,7 +478,6 @@ textarea {
     }
 
     .width-phone { width: 100%; }
-    .flex-end-phone { justify-content: flex-end; }
     .width-80 { width: 100%; }
 
     button:has(> i.visible) { padding: 0.5rem; }
