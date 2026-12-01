@@ -54,13 +54,7 @@ function FormRecensione({ onInvia, onAnnulla }) {
             </div>
 
             <div className="flex-end gap-1">
-                <button
-                    type="button"
-                    className="background-white color-granato border rounded padding-05-1 pointer hover"
-                    onClick={onAnnulla}
-                >
-                    Annulla
-                </button>
+                <Pulsante testo="Annulla" variante="secondario" onClick={onAnnulla} />
                 
                 <Pulsante testo="Invia" onClick={inviaRecensione} disabled={voto === 0 || testo.trim() === ""} />
             </div>

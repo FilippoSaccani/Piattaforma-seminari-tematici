@@ -116,7 +116,7 @@ function GestioneVideo({ video, setVideo }) {
             )}
 
             {errore && (
-                <p className="color-red">{errore}</p>
+                <span className="color-red">{errore}</span>
             )}
 
             <p className="info-label">

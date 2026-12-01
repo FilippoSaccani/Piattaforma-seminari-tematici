@@ -134,7 +134,7 @@ function StatisticheAdmin() {
                 classe="grid-4"
             />
 
-            <div className="background-white border rounded padding-1 shadow flex-column gap-1">
+            <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
                 <div className="flex-column gap-05">
                     <h2 className="color-granato">Stato delle prenotazioni</h2>
                     <p className="color-grey">
@@ -149,7 +149,7 @@ function StatisticheAdmin() {
                 />
             </div>
 
-            <div className="background-white border rounded padding-1 shadow flex-column gap-1">
+            <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
                 <div className="flex-column gap-05">
                     <h2 className="color-granato">Gradimento dei seminari</h2>
                     <p className="color-grey">
@@ -167,7 +167,7 @@ function StatisticheAdmin() {
                 />
             </div>
 
-            <div className="background-white border rounded padding-1 shadow flex-column gap-1">
+            <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
                 <div className="flex-column gap-05">
                     <h2 className="color-granato">Seminari più richiesti</h2>
                     <p className="color-grey">

@@ -75,14 +75,12 @@ function PopupConferma({
                 </div>
 
                 <div className="grid-2">
-                    <button
+                    <Pulsante
                         ref={pulsanteAnnullaRef}
-                        type="button"
-                        className="background-white color-granato border rounded padding-05-1 pointer hover"
+                        testo={testoAnnulla}
+                        variante="secondario"
                         onClick={onAnnulla}
-                    >
-                        {testoAnnulla}
-                    </button>
+                    />
 
                     <Pulsante testo={testoConferma} onClick={onConferma} />
                 </div>

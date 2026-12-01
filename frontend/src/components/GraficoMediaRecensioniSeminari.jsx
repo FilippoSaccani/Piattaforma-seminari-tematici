@@ -156,34 +156,29 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
 
     return (
         <>   
-            <div className="flex-align-center gap-1 column wrap width-100">
-                <div className="flex-align-center gap-1 column-phone">
+            <div className="flex-align-center gap-1 wrap column-phone">
+                <Filtro
+                    opzioni={dipartimenti}
+                    opzioneSelezionata={dipartimentoSelezionato}
+                    onChange={setDipartimentoSelezionato}
+                    testoPredefinito="Tutti i dipartimenti"
+                />
+
+                <Filtro
+                    opzioni={categorie}
+                    opzioneSelezionata={categoriaSelezionata}
+                    onChange={setCategoriaSelezionata}
+                    testoPredefinito="Tutte le categorie"
+                />
+
+                {docenti && (
                     <Filtro
-                        opzioni={dipartimenti}
-                        opzioneSelezionata={dipartimentoSelezionato}
-                        onChange={setDipartimentoSelezionato}
-                        testoPredefinito="Tutti i dipartimenti"
+                        opzioni={docenti}
+                        opzioneSelezionata={docenteSelezionato}
+                        onChange={setDocenteSelezionato}
+                        testoPredefinito="Tutti i docenti"
                     />
-
-                </div>
-
-                <div className="flex-align-center gap-1 column-phone">
-                    <Filtro
-                        opzioni={categorie}
-                        opzioneSelezionata={categoriaSelezionata}
-                        onChange={setCategoriaSelezionata}
-                        testoPredefinito="Tutte le categorie"
-                    />
-
-                    {docenti && (
-                        <Filtro
-                            opzioni={docenti}
-                            opzioneSelezionata={docenteSelezionato}
-                            onChange={setDocenteSelezionato}
-                            testoPredefinito="Tutti i docenti"
-                        />
-                    )}
-                </div>
+                )}
             </div>
 
             {recensioniFiltrate.length > 0 ? (

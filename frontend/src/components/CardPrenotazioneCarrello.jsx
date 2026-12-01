@@ -108,7 +108,7 @@ function CardPrenotazioneCarrello({
     const errori = mostraErrori ? verificaValidita() : {};
 
     return (
-        <div className="background-white border rounded padding-1 shadow flex-column gap-2 shadow-hover">
+        <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
 
             <div className="flex-align-center flex-between column-phone reverse">
                 <div className="flex-column gap-05">
@@ -174,7 +174,7 @@ function CardPrenotazioneCarrello({
             />
 
             {mostraErrori && errori.dateProposte && (
-                <p className="color-red">{errori.dateProposte}</p>
+                <span className="color-red">{errori.dateProposte}</span>
             )}
 
             <div className="flex-column gap-05">
@@ -196,11 +196,11 @@ function CardPrenotazioneCarrello({
                                 : Number(event.target.value)
                         )
                     }
-                    className="border rounded padding-05-1"
+                    className={`border rounded padding-05-1 ${mostraErrori && errori.numeroStudenti ? "border-red" : ""}`}
                 />
 
                 {mostraErrori && errori.numeroStudenti && (
-                    <p className="color-red">{errori.numeroStudenti}</p>
+                    <span className="color-red">{errori.numeroStudenti}</span>
                 )}
             </div>
 
@@ -215,7 +215,7 @@ function CardPrenotazioneCarrello({
                     onChange={event =>
                         aggiornaCampo("modalita", event.target.value)
                     }
-                    className="border rounded padding-05-1 background-white"
+                    className={`border rounded padding-05-1 background-white ${mostraErrori && errori.modalita ? "border-red" : ""}`}
                     required
                 >
                     <option value="">Seleziona una modalità</option>
@@ -228,7 +228,7 @@ function CardPrenotazioneCarrello({
                 </select>
 
                 {mostraErrori && errori.modalita && (
-                    <p className="color-red">{errori.modalita}</p>
+                    <span className="color-red">{errori.modalita}</span>
                 )}
             </div>
 

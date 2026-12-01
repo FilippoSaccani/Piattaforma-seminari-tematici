@@ -31,7 +31,7 @@ function CardPrenotazioneAttesa({
         : dateOrdinate.slice(0, 3);
 
     return (
-        <div className="background-white border rounded padding-1 shadow flex-column gap-1">
+        <div className="background-white border rounded padding-1 shadow flex-column gap-1 shadow-hover">
 
             {/* Intestazione */}
             <div className="flex-align-center flex-between column-phone reverse">

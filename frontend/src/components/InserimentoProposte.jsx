@@ -329,20 +329,20 @@ function InserimentoProposte({
                             onChange={event =>
                                 aggiornaData(indiceData, event.target.value)
                             }
-                            className="border rounded padding-05-1 background-white"
+                            className={`border rounded padding-05-1 background-white ${erroriDate[elemento.idTemporaneo] || errori[`data_${indiceData}`] ? "border-red" : ""}`}
                             required
                         />
 
                         {erroriDate[elemento.idTemporaneo] && (
-                            <p className="color-red">
+                            <span className="color-red">
                                 {erroriDate[elemento.idTemporaneo]}
-                            </p>
+                            </span>
                         )}
 
                         {errori[`data_${indiceData}`] && (
-                            <p className="color-red">
+                            <span className="color-red">
                                 {errori[`data_${indiceData}`]}
-                            </p>
+                            </span>
                         )}
                     </div>
 
@@ -377,7 +377,7 @@ function InserimentoProposte({
                                                         event.target.value
                                                     )
                                                 }
-                                                className="border rounded padding-05-1 width-100 background-white"
+                                                className={`border rounded padding-05-1 width-100 background-white ${erroriFasce[fascia.idTemporaneo] || errori[`fascia_${indiceData}_${indiceFascia}`] ? "border-red" : ""}`}
                                                 required
                                             />
                                         </div>
@@ -418,15 +418,15 @@ function InserimentoProposte({
                                 </div>
 
                                 {erroriFasce[fascia.idTemporaneo] && (
-                                    <p className="color-red">
+                                    <span className="color-red">
                                         {erroriFasce[fascia.idTemporaneo]}
-                                    </p>
+                                    </span>
                                 )}
 
                                 {errori[`fascia_${indiceData}_${indiceFascia}`] && (
-                                    <p className="color-red">
+                                    <span className="color-red">
                                         {errori[`fascia_${indiceData}_${indiceFascia}`]}
-                                    </p>
+                                    </span>
                                 )}
                             </Fragment>
                         ))}
@@ -434,9 +434,9 @@ function InserimentoProposte({
                         
 
                         {errori[`fasce_${indiceData}`] && (
-                            <p className="color-red">
+                            <span className="color-red">
                                 {errori[`fasce_${indiceData}`]}
-                            </p>
+                            </span>
                         )}
 
                         <Pulsante

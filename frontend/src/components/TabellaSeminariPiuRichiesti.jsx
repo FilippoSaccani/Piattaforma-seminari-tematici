@@ -25,25 +25,23 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
 
     const seminariVisibili = mostraTutte
         ? seminariFiltrati
-        : seminariFiltrati.slice(0, 5);
+        : seminariFiltrati.slice(0, 3);
 
     return (
         <div className="flex-column gap-1">
-            <div className="flex-align-center gap-1 column">
-                <div className="flex-align-center gap-1 column-phone width-100">
-                    <Filtro
-                        opzioni={["Dal più richiesto", "Dal meno richiesto"]}
-                        opzioneSelezionata={ordinamento}
-                        onChange={setOrdinamento}
-                    />
+            <div className="flex-align-center gap-1 wrap column-phone">
+                <Filtro
+                    opzioni={["Dal più richiesto", "Dal meno richiesto"]}
+                    opzioneSelezionata={ordinamento}
+                    onChange={setOrdinamento}
+                />
 
-                    <Filtro
-                        opzioni={dipartimenti}
-                        opzioneSelezionata={dipartimentoSelezionato}
-                        onChange={setDipartimentoSelezionato}
-                        testoPredefinito="Tutti i dipartimenti"
-                    />
-                </div>
+                <Filtro
+                    opzioni={dipartimenti}
+                    opzioneSelezionata={dipartimentoSelezionato}
+                    onChange={setDipartimentoSelezionato}
+                    testoPredefinito="Tutti i dipartimenti"
+                />
 
                 <Filtro
                     opzioni={categorie}

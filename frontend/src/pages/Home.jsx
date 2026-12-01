@@ -67,24 +67,21 @@ function Home() {
                             onChange={setTestoRicerca}
                         />
 
-                        <div className="flex-align-center gap-1 column">
-                            <div className="flex-align-center gap-1 column-phone width-phone">
-                                <Filtro
-                                    opzioni={dipartimenti}
-                                    opzioneSelezionata={dipartimentoSelezionato}
-                                    onChange={setDipartimentoSelezionato}
-                                    testoPredefinito="Tutti i dipartimenti"
-                                />
-                                
-                                <Filtro
-                                    opzioni={categorie}
-                                    opzioneSelezionata={categoriaSelezionata}
-                                    onChange={setCategoriaSelezionata}
-                                    testoPredefinito="Tutte le categorie"
-                                    mostraAltro={utente.ruolo === "Scuola"}
-                                />
-                            </div>
+                        <div className="flex-align-center gap-1 wrap column-phone">
+                            <Filtro
+                                opzioni={dipartimenti}
+                                opzioneSelezionata={dipartimentoSelezionato}
+                                onChange={setDipartimentoSelezionato}
+                                testoPredefinito="Tutti i dipartimenti"
+                            />
 
+                            <Filtro
+                                opzioni={categorie}
+                                opzioneSelezionata={categoriaSelezionata}
+                                onChange={setCategoriaSelezionata}
+                                testoPredefinito="Tutte le categorie"
+                                mostraAltro={utente.ruolo === "Scuola"}
+                            />
 
                             {utente.ruolo === "Docente" && (
                                 <Filtro
