@@ -56,7 +56,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                         {modificabili ? "Le mie proposte" : "Proposte ricevute"}
                     </h2>
 
-                    <span className="info-label">
+                    <span className="info-label numero-tra-parentesi">
                         ({proposte.length})
                     </span>
                 </div>
@@ -83,10 +83,10 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                             key={proposta.id}
                             className={`${index > 0 ? "border-top " : ""}flex-column gap-05`}
                         >
-                            <div className={`${modificabili ? "flex-end" : "flex-between column-phone"} flex-align-center gap-1`}>
-                                {!modificabili && (
-                                    <p className="info-value">{proposta.scuola}</p>
-                                )}
+                            <div className="flex-between flex-align-center gap-1 column-phone">
+                                <p className="info-value">
+                                    {modificabili ? `Proposta ${proposta.numero ?? index + 1}` : proposta.scuola}
+                                </p>
 
                                 <span className="info-label">
                                     {formattaData(proposta.data)}

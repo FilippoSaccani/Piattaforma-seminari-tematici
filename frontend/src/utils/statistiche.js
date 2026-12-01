@@ -1,4 +1,4 @@
-import { annoAccademico } from "./date";
+import { annoAccademico, annoAccademicoCorrente } from "./date";
 
 // Conta le prenotazioni dei seminari del docente (stato calcolato dal backend).
 // Se viene indicato un anno accademico, considera solo le date di quell'anno.
@@ -26,6 +26,18 @@ export function contaPrenotazioni(seminari, anno = null) {
     });
 
     return { completati, prenotati, disdette, studentiCoinvolti };
+}
+
+// Elenca gli anni accademici delle date indicate (YYYY-MM-DD), dal più recente
+export function elencoAnniAccademici(date) {
+    return [...new Set(date.filter(Boolean).map(annoAccademico))].sort().reverse();
+}
+
+// Anno da mostrare all'apertura della pagina: quello in corso se ha dati, altrimenti il più recente
+export function annoIniziale(anni) {
+    const corrente = annoAccademicoCorrente();
+
+    return anni.includes(corrente) ? corrente : anni[0] ?? corrente;
 }
 
 // Scrive un numero con un decimale e la virgola, per esempio 4,5

@@ -38,6 +38,7 @@ ENDPOINT = [
     "miei-seminari",
     "recensioni",
     "proposte",
+    "ricerche",
     "statistiche-admin"
 ]
 
@@ -93,9 +94,14 @@ def esporta_api():
 
 
 def scrivi_redirects():
-    # Gli indirizzi che non corrispondono a un file (per esempio /prenotazioni)
-    # vengono serviti da index.html, che poi mostra la pagina giusta
-    (CARTELLA_SITO / "_redirects").write_text("/*    /index.html    200\n", encoding="utf-8")
+    # Le API che non corrispondono a un file (per esempio un seminario inesistente) rispondono 404;
+    # gli altri indirizzi (per esempio /prenotazioni) vengono serviti da index.html,
+    # che poi mostra la pagina giusta
+    (CARTELLA_SITO / "_redirects").write_text(
+        "/api/*    /index.html    404\n"
+        "/*    /index.html    200\n",
+        encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

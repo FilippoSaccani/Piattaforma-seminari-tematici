@@ -40,17 +40,18 @@ function CardPrenotazioneAttesa({
                         {prenotazione.titolo}
                     </h2>
 
-                    <p className="color-grey">
-                        {utente.ruolo === "Docente" ? (
-                            <>
-                                {prenotazione.scuola} - {prenotazione.indirizzoScuola} - {prenotazione.emailScuola}
-                            </>
-                        ) : (
-                            <>
-                                {prenotazione.docente} - {prenotazione.email}
-                            </>
-                        )}
-                    </p>
+                    {utente.ruolo === "Docente" ? (
+                        <div className="flex-column">
+                            <p className="color-grey">{prenotazione.scuola}</p>
+                            <p className="info-label a-capo">
+                                {prenotazione.indirizzoScuola} - {prenotazione.emailScuola}
+                            </p>
+                        </div>
+                    ) : (
+                        <p className="color-grey a-capo">
+                            {prenotazione.docente} - {prenotazione.email}
+                        </p>
+                    )}
                 </div>
 
                 <span className="background-cream color-granato width-fit padding-03-1 rounded-20 flex gap-05 flex-align-center">
@@ -86,7 +87,7 @@ function CardPrenotazioneAttesa({
                             {proposta.stato}
                         </span>
 
-                        <div className="flex-align-center">
+                        <div className="flex-align-center azione-riga">
                             {proposta.stato === "In attesa" && (
                                 utente.ruolo === "Docente" ? (
                                     dataOccupata(proposta) ? (

@@ -25,12 +25,12 @@ function FormRecensione({ onInvia, onAnnulla }) {
             <div className="flex-column gap-05">
                 <p>Come valuti questo seminario?</p>
 
-                <div className="flex gap-1 flex-align-center">
+                <div className="flex gap-05 flex-align-center">
                     {[1, 2, 3, 4, 5].map(stella => (
                         <button
                             key={stella}
                             type="button"
-                            className={`pointer background-white ${voto >= stella ? "stella" : "color-grey"}`}
+                            className={`stella-voto pointer background-white ${voto >= stella ? "stella" : "color-grey"}`}
                             onClick={() => setVoto(stella)}
                             aria-label={`${stella} stelle`}
                         >

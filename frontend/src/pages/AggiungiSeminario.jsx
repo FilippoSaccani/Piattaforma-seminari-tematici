@@ -50,7 +50,7 @@ function AggiungiSeminario() {
                 dipartimenti={dipartimenti}
                 onSubmit={aggiungiSeminario}
                 testoPulsante="Aggiungi seminario"
-                onClickAnnulla={() => navigate("/docente/prenotazioni")}
+                onClickAnnulla={() => navigate("/")}
             />
 
         </div>

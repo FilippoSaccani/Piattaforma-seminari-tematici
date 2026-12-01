@@ -6,6 +6,7 @@ import { useCategorieDipartimenti } from "../hooks/useCategorieDipartimenti";
 
 import Titolo from "../components/Titolo";
 import FormSeminario from "../components/FormSeminario";
+import PaginaNonTrovata from "./PaginaNonTrovata";
 
 function ModificaSeminario() {
     const { id } = useParams();
@@ -13,15 +14,27 @@ function ModificaSeminario() {
 
     const { categorie, dipartimenti } = useCategorieDipartimenti();
     const [seminario, setSeminario] = useState(null);
+    const [nonTrovato, setNonTrovato] = useState(false);
 
     useEffect(() => {
-        api.get(`/seminari/${id}`).then(risposta => setSeminario(risposta.data));
+        api.get(`/seminari/${id}`)
+            .then(risposta => setSeminario(risposta.data))
+            // Il seminario non esiste (per esempio un indirizzo scritto a mano)
+            .catch(errore => {
+                if (errore.response?.status === 404) {
+                    setNonTrovato(true);
+                }
+            });
     }, [id]);
 
     function salvaModifiche(event) {
         event.preventDefault();
 
         navigate(`/dettagli-seminario/${id}`);
+    }
+
+    if (nonTrovato) {
+        return <PaginaNonTrovata />;
     }
 
     if (!seminario) return null;

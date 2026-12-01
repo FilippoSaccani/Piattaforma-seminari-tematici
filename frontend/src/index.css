@@ -33,6 +33,21 @@
 /* Contorno solo quando serve (navigazione da tastiera), invece di toglierlo a tutti */
 :focus { outline: none; }
 
+/* Icone di FontAwesome: sono disegnate al centro della riga, mentre lettere e cifre stanno
+   un po' più in basso. Accanto a un testo le abbassiamo leggermente per allinearle. */
+i[class*="fa-"] {
+    position: relative;
+    top: 0.1em;
+}
+
+/* Icone senza testo accanto o allineate alla linea di base: restano dove sono */
+.flex-align-baseline > i,
+.avatar > i,
+.video-upload-icon,
+button[aria-label] > i {
+    top: 0;
+}
+
 input[type="time"] {
     height: 39.2px;
 }
@@ -72,6 +87,7 @@ body, #root {
 
 /*Flex*/
 .flex { display: flex; }
+.wrap { flex-wrap: wrap; }
 .flex-column { display: flex; flex-direction: column; }
 .flex-align-center { display: flex; align-items: center; }
 .flex-center { display: flex; align-items: center; justify-content: center; }
@@ -234,6 +250,22 @@ textarea {
 }
 
 
+/* Numeri piccoli tra parentesi accanto a un testo più grande, per esempio "Le mie proposte (2)":
+   centrati sembrano un po' alti, quindi si abbassano di poco */
+.numero-tra-parentesi {
+    position: relative;
+    top: 1px;
+}
+
+
+/* Pulsante che non si restringe e non va a capo accanto a campi larghi */
+.senza-a-capo { white-space: nowrap; flex-shrink: 0; }
+
+/* Stelle per dare il voto nella recensione: abbastanza grandi da toccare col dito */
+.stella-voto { padding: 0.25rem; }
+.stella-voto i { font-size: 1.6rem; top: 0; }
+
+
 /*Informazioni*/
 .info-label {
     font-size: 14px;
@@ -244,6 +276,10 @@ textarea {
     margin-top: 3px;
     font-weight: 500;
 }
+
+/* Email e indirizzi: senza spazi possono essere più larghi dello schermo,
+   quindi vanno a capo in qualsiasi punto invece di uscire dalla card */
+.a-capo { overflow-wrap: anywhere; }
 
 
 /*Avatar*/
@@ -387,7 +423,10 @@ textarea {
 
 @media only screen and (max-width: 868px) {
     .navbar span { display: none; }
-    .navbar i { font-size: 1.5rem; }
+    .navbar i { font-size: 1.5rem; top: 0; }
+
+    /* Il testo "Rimuovi fascia" è nascosto: l'icona resta da sola nel pulsante */
+    button i.visible { top: 0; }
 
     .page-content { padding: 6rem 0.7rem 5rem 0.7rem; }
     

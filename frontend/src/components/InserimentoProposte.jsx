@@ -406,7 +406,8 @@ function InserimentoProposte({
                                             id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
                                             type="text"
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
-                                            placeholder="Calcolata automaticamente"
+                                            placeholder="--:--"
+                                            title="Calcolata automaticamente dalla durata"
                                             className="border rounded padding-05-1 color-grey"
                                             readOnly
                                             disabled
@@ -422,6 +423,7 @@ function InserimentoProposte({
                                             </p>
                                         }
                                         icona="fa-solid fa-trash visible"
+                                        classe="senza-a-capo"
                                         onClick={() =>
                                             rimuoviFascia(indiceData, indiceFascia)
                                         }
