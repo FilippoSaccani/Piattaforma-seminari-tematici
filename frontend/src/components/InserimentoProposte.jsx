@@ -329,7 +329,7 @@ function InserimentoProposte({
                             onChange={event =>
                                 aggiornaData(indiceData, event.target.value)
                             }
-                            className="border rounded padding-05-1"
+                            className="border rounded padding-05-1 background-white"
                             required
                         />
 
@@ -350,85 +350,89 @@ function InserimentoProposte({
                         <p>Fasce orarie</p>
 
                         {elemento.fasceOrarie.map((fascia, indiceFascia) => (
-                            <div
-                                key={fascia.idTemporaneo}
-                                className="width-100 flex-between flex-align-end gap-1 column-phone"
-                            >
-                                <div className="grid-2 grid-phone width-100 gap-1">
-                                    <div className="flex-column gap-05">
-                                        <label
-                                            htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
-                                            className="info-label"
-                                        >
-                                            Ora di inizio
-                                        </label>
+                            <>
+                                <div
+                                    key={fascia.idTemporaneo}
+                                    className="width-100 flex-between flex-align-end gap-1 column-phone"
+                                >
+                                    <div className="grid-2 grid-phone width-100 gap-1">
+                                        <div className="flex-column gap-05">
+                                            <label
+                                                htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
+                                                className="info-label"
+                                            >
+                                                Ora di inizio
+                                            </label>
 
-                                        <input
-                                            id={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
-                                            name={`fascia_${indiceData}_${indiceFascia}`}
-                                            type="time"
-                                            min={impostazioni.oraInizioDisponibilita}
-                                            max={calcolaUltimoOrarioInizio()}
-                                            value={fascia.oraInizio}
-                                            onChange={event =>
-                                                aggiornaOraInizio(
-                                                    indiceData,
-                                                    indiceFascia,
-                                                    event.target.value
-                                                )
+                                            <input
+                                                id={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
+                                                name={`fascia_${indiceData}_${indiceFascia}`}
+                                                type="time"
+                                                min={impostazioni.oraInizioDisponibilita}
+                                                max={calcolaUltimoOrarioInizio()}
+                                                value={fascia.oraInizio}
+                                                onChange={event =>
+                                                    aggiornaOraInizio(
+                                                        indiceData,
+                                                        indiceFascia,
+                                                        event.target.value
+                                                    )
+                                                }
+                                                className="border rounded padding-05-1 width-100 background-white"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="flex-column gap-05">
+                                            <label
+                                                htmlFor={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
+                                                className="info-label"
+                                            >
+                                                Ora di fine
+                                            </label>
+
+                                            <input
+                                                id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
+                                                type="time"
+                                                value={calcolaOraFine(fascia.oraInizio, durata)}
+                                                className="border rounded padding-05-1 color-grey"
+                                                readOnly
+                                                disabled
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {elemento.fasceOrarie.length > 1 && (
+                                        <Pulsante
+                                            testo={
+                                                <span className="none normal">
+                                                    Rimuovi fascia
+                                                </span>
                                             }
-                                            className="border rounded padding-05-1 width-100"
-                                            required
+                                            icona="fa-solid fa-trash visible"
+                                            classe="senza-a-capo"
+                                            onClick={() =>
+                                                rimuoviFascia(indiceData, indiceFascia)
+                                            }
                                         />
-
-                                        {erroriFasce[fascia.idTemporaneo] && (
-                                            <p className="color-red">
-                                                {erroriFasce[fascia.idTemporaneo]}
-                                            </p>
-                                        )}
-
-                                        {errori[`fascia_${indiceData}_${indiceFascia}`] && (
-                                            <p className="color-red">
-                                                {errori[`fascia_${indiceData}_${indiceFascia}`]}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="flex-column gap-05">
-                                        <label
-                                            htmlFor={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
-                                            className="info-label"
-                                        >
-                                            Ora di fine
-                                        </label>
-
-                                        <input
-                                            id={`${prefissoId}ora_fine_${indiceData}_${indiceFascia}`}
-                                            type="time"
-                                            value={calcolaOraFine(fascia.oraInizio, durata)}
-                                            className="border rounded padding-05-1 color-grey"
-                                            readOnly
-                                            disabled
-                                        />
-                                    </div>
+                                    )}
                                 </div>
 
-                                {elemento.fasceOrarie.length > 1 && (
-                                    <Pulsante
-                                        testo={
-                                            <span className="none normal">
-                                                Rimuovi fascia
-                                            </span>
-                                        }
-                                        icona="fa-solid fa-trash visible"
-                                        classe="senza-a-capo"
-                                        onClick={() =>
-                                            rimuoviFascia(indiceData, indiceFascia)
-                                        }
-                                    />
+                                {erroriFasce[fascia.idTemporaneo] && (
+                                    <p className="color-red">
+                                        {erroriFasce[fascia.idTemporaneo]}
+                                    </p>
                                 )}
-                            </div>
+
+                                {errori[`fascia_${indiceData}_${indiceFascia}`] && (
+                                    <p className="color-red">
+                                        {errori[`fascia_${indiceData}_${indiceFascia}`]}
+                                    </p>
+                                )}
+                            </>
                         ))}
+
+                        
 
                         {errori[`fasce_${indiceData}`] && (
                             <p className="color-red">
