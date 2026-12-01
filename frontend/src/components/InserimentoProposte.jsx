@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 
 import Pulsante from "./Pulsante";
 import { calcolaOraFine } from "../utils/date";
@@ -341,7 +341,7 @@ function InserimentoProposte({
                         <p>Fasce orarie</p>
 
                         {elemento.fasceOrarie.map((fascia, indiceFascia) => (
-                            <>
+                            <Fragment key={fascia.idTemporaneo}>
                                 <div
                                     key={fascia.idTemporaneo}
                                     className="width-100 flex-between flex-align-end gap-1 column"
@@ -414,7 +414,7 @@ function InserimentoProposte({
                                         {errori[`fascia_${indiceData}_${indiceFascia}`]}
                                     </p>
                                 )}
-                            </>
+                            </Fragment>
                         ))}
 
                         
