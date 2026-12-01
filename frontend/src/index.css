@@ -478,7 +478,6 @@ textarea {
     }
 
     .width-phone { width: 100%; }
-    .width-80 { width: 100%; }
 
     button:has(> i.visible) { padding: 0.5rem; }
 }
