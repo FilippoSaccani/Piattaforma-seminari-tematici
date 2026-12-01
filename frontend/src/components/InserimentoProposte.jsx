@@ -352,7 +352,7 @@ function InserimentoProposte({
                         {elemento.fasceOrarie.map((fascia, indiceFascia) => (
                             <div
                                 key={fascia.idTemporaneo}
-                                className="width-100 flex-between flex-align-end gap-1"
+                                className="width-100 flex-between flex-align-end gap-1 column-phone"
                             >
                                 <div className="grid-2 grid-phone width-100 gap-1">
                                     <div className="flex-column gap-05">
@@ -377,7 +377,7 @@ function InserimentoProposte({
                                                     event.target.value
                                                 )
                                             }
-                                            className="border rounded padding-05-1"
+                                            className="border rounded padding-05-1 width-100"
                                             required
                                         />
 

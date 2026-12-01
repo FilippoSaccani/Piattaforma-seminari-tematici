@@ -87,7 +87,7 @@ function CardPrenotazioneAttesa({
                             {proposta.stato}
                         </span>
 
-                        <div className="flex-align-center azione-riga">
+                        <div className="flex-align-center flex-end-phone">
                             {proposta.stato === "In attesa" && (
                                 utente.ruolo === "Docente" ? (
                                     dataOccupata(proposta) ? (
