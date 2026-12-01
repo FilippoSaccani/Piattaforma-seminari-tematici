@@ -169,7 +169,7 @@ function FormSeminario({
                             name="dipartimento"
                             value={seminario.dipartimento}
                             onChange={aggiornaCampo}
-                            className={`border rounded padding-05-1 width-100 ${mostraErrori && errori.dipartimento ? "border-red" : ""}`}
+                            className={`border rounded background-white padding-05-1 width-100 ${mostraErrori && errori.dipartimento ? "border-red" : ""}`}
                             required
                         >
                             <option value="">Seleziona un dipartimento</option>
@@ -196,7 +196,7 @@ function FormSeminario({
                             name="categoria"
                             value={seminario.categoria}
                             onChange={aggiornaCampo}
-                            className={`border rounded padding-05-1 ${mostraErrori && errori.categoria ? "border-red" : ""}`}
+                            className={`border rounded background-white padding-05-1 ${mostraErrori && errori.categoria ? "border-red" : ""}`}
                             required
                         >
                             <option value="">Seleziona una categoria</option>

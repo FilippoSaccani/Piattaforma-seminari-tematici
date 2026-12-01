@@ -354,7 +354,7 @@ function InserimentoProposte({
                                 key={fascia.idTemporaneo}
                                 className="width-100 flex-between flex-align-end gap-1"
                             >
-                                <div className="grid-2 width-80">
+                                <div className="grid-2 width-80 grid-phone">
                                     <div className="flex-column gap-05">
                                         <label
                                             htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
@@ -417,9 +417,9 @@ function InserimentoProposte({
                                 {elemento.fasceOrarie.length > 1 && (
                                     <Pulsante
                                         testo={
-                                            <span className="none">
+                                            <p className="none">
                                                 Rimuovi fascia
-                                            </span>
+                                            </p>
                                         }
                                         icona="fa-solid fa-trash visible"
                                         onClick={() =>

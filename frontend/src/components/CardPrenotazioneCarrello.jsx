@@ -215,7 +215,7 @@ function CardPrenotazioneCarrello({
                     onChange={event =>
                         aggiornaCampo("modalita", event.target.value)
                     }
-                    className="border rounded padding-05-1"
+                    className="border rounded padding-05-1 background-white"
                     required
                 >
                     <option value="">Seleziona una modalità</option>

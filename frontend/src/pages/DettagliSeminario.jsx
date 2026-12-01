@@ -66,7 +66,7 @@ function DettagliSeminario() {
                 />
             </div>
 
-            <div className="grid-2">
+            <div className="grid-2 gap-2">
                 <div className="background-white border rounded padding-1 flex-column gap-1 shadow shadow-hover">
                     <h2 className="color-granato">Descrizione</h2>
                     <p className="color-grey">{seminario.descrizione_dettagliata}</p>
@@ -172,7 +172,7 @@ function DettagliSeminario() {
             )}
 
             {utente.ruolo === "Docente" && utente.email === seminario.email && (
-                <div className={eliminabile ? "grid-2" : "width-100"}>
+                <div className={eliminabile ? "grid-2 grid-phone" : "width-100"}>
                     <Pulsante
                         testo="Modifica"
                         classe="width-100"
