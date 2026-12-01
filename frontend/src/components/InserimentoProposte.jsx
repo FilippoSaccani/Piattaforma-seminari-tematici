@@ -352,9 +352,9 @@ function InserimentoProposte({
                         {elemento.fasceOrarie.map((fascia, indiceFascia) => (
                             <div
                                 key={fascia.idTemporaneo}
-                                className="width-100 flex-between flex-align-end gap-1"
+                                className="width-100 flex-between flex-align-end gap-1 column-phone"
                             >
-                                <div className="grid-2 width-80 grid-phone">
+                                <div className="grid-2 width-80 grid-phone width-phone">
                                     <div className="flex-column gap-05">
                                         <label
                                             htmlFor={`${prefissoId}ora_inizio_${indiceData}_${indiceFascia}`}
@@ -377,7 +377,7 @@ function InserimentoProposte({
                                                     event.target.value
                                                 )
                                             }
-                                            className="border rounded padding-05-1"
+                                            className="border rounded padding-05-1 width-100"
                                             required
                                         />
 
@@ -408,7 +408,7 @@ function InserimentoProposte({
                                             value={calcolaOraFine(fascia.oraInizio, durata)}
                                             placeholder="--:--"
                                             title="Calcolata automaticamente dalla durata"
-                                            className="border rounded padding-05-1 color-grey"
+                                            className="border rounded padding-05-1 color-grey width-100"
                                             readOnly
                                             disabled
                                         />
