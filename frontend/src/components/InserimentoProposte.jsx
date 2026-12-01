@@ -416,9 +416,9 @@ function InserimentoProposte({
                                 {elemento.fasceOrarie.length > 1 && (
                                     <Pulsante
                                         testo={
-                                            <p className="none">
+                                            <span className="none normal">
                                                 Rimuovi fascia
-                                            </p>
+                                            </span>
                                         }
                                         icona="fa-solid fa-trash visible"
                                         classe="senza-a-capo"

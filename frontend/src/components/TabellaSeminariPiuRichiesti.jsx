@@ -64,7 +64,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                         <div className="grid-3 flex-align-center none">
                             <p className="info-value">Seminario</p>
                             <p className="info-value flex-center">Prenotazioni</p>
-                            <p className="info-value flex-end">Media stelle</p>
+                            <p className="info-value flex-end">Media recensioni</p>
                         </div>
 
                         <div className="flex-column gap-1">
@@ -73,7 +73,7 @@ function TabellaSeminariPiuRichiesti({ seminari, dipartimenti, categorie }) {
                                     key={seminario.id}
                                     className="grid-3 border-top flex-align-center"
                                 >
-                                    <span className="info-label span-flex-between" data-label="Titolo">
+                                    <span className="info-label span-flex-between" data-label="Seminario">
                                         {seminario.titolo}
                                     </span>
 
