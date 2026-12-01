@@ -97,6 +97,7 @@ function ProposteScuole({ proposte, setProposte, utente }) {
                                 <>
                                     <textarea
                                         className="width-100 border rounded padding-05"
+                                        rows="4"
                                         value={testoModificato}
                                         onChange={evento =>
                                             setTestoModificato(evento.target.value)

@@ -224,7 +224,7 @@ function FormSeminario({
                         name="titolo"
                         value={seminario.titolo}
                         onChange={aggiornaCampo}
-                        placeholder="Es. Intelligenza artificiale: applicazioni e prospettive"
+                        placeholder="Es. Intelligenza artificiale"
                         className={`border rounded padding-05-1 ${mostraErrori && errori.titolo ? "border-red" : ""}`}
                         required
                     />
@@ -242,6 +242,7 @@ function FormSeminario({
                     <textarea
                         id="descrizione_breve"
                         name="descrizione_breve"
+                        rows="3"
                         value={seminario.descrizione_breve}
                         onChange={aggiornaCampo}
                         placeholder="Presenta in poche righe il tema del seminario e gli argomenti principali che verranno affrontati."
@@ -262,6 +263,7 @@ function FormSeminario({
                     <textarea
                         id="descrizione_dettagliata"
                         name="descrizione_dettagliata"
+                        rows="5"
                         value={seminario.descrizione_dettagliata}
                         onChange={aggiornaCampo}
                         placeholder="Approfondisci i contenuti, le attività previste e gli eventuali esempi pratici proposti durante il seminario."
@@ -280,6 +282,7 @@ function FormSeminario({
                     <textarea
                         id="requisiti"
                         name="requisiti"
+                        rows="3"
                         value={seminario.requisiti}
                         onChange={aggiornaCampo}
                         placeholder="Es. Conoscenze di base di matematica e informatica. Lascia vuoto se non sono richieste competenze preliminari."

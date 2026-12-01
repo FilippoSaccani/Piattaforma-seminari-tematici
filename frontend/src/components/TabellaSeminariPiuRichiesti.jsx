@@ -1,10 +1,18 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Filtro from "./Filtro";
 import TabellaResponsive from "./TabellaResponsive";
 import { formattaDecimale } from "../utils/statistiche";
 
 const COLONNE = [
-    { titolo: "Seminario", valore: seminario => seminario.titolo },
+    {
+        titolo: "Seminario",
+        valore: seminario => (
+            <Link to={`/dettagli-seminario/${seminario.id}`} className="underline-hover">
+                {seminario.titolo}
+            </Link>
+        )
+    },
     { titolo: "Prenotazioni", classe: "flex-center", valore: seminario => seminario.prenotazioni },
     {
         titolo: "Media recensioni",

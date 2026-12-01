@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -62,6 +63,7 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
     const [categoriaSelezionata, setCategoriaSelezionata] = useState("");
     const [docenteSelezionato, setDocenteSelezionato] = useState("");
     const orizzontale = useSchermoStretto();
+    const navigate = useNavigate();
 
     // Calcolo della media per seminario e anno accademico
     const medie = {};
@@ -137,6 +139,15 @@ function GraficoMediaRecensioniSeminari({ seminari, recensioni, anno, dipartimen
 
     const opzioni = {
         indexAxis: orizzontale ? "y" : "x",
+        // Cliccando una barra si apre la pagina del seminario
+        onClick: (_, barre) => {
+            if (barre.length > 0) {
+                navigate(`/dettagli-seminario/${recensioniFiltrate[barre[0].index].idSeminario}`);
+            }
+        },
+        onHover: (evento, barre) => {
+            evento.native.target.style.cursor = barre.length > 0 ? "pointer" : "default";
+        },
         responsive: true,
         maintainAspectRatio: false,
         plugins: {

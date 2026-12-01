@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { formattaData, calcolaOraFine } from "../utils/date";
 import { disdettaPossibile, giorniTermineDisdetta } from "../utils/disponibilita";
 import { trovaDataAccettata } from "../utils/prenotazioni";
@@ -21,6 +22,15 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
     const cardRef = useRef(null);
 
+    // Il nome del seminario porta alla sua pagina (uguale nelle tre viste della card)
+    const titolo = (
+        <h2 className="color-granato">
+            <Link to={`/dettagli-seminario/${prenotazione.idSeminario}`} className="underline-hover">
+                {prenotazione.titolo}
+            </Link>
+        </h2>
+    );
+
     useEffect(() => {
         if (mostraFormRecensione || mostraRecensione) {
             setTimeout(() => {
@@ -37,7 +47,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
 
             {mostraFormRecensione ? (
                 <>
-                    <h2 className="color-granato">{prenotazione.titolo}</h2>
+                    {titolo}
 
                     <FormRecensione
                         onInvia={(recensione) => {
@@ -49,7 +59,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                 </>
             ) : mostraRecensione ? (
                 <>
-                    <h2 className="color-granato">{prenotazione.titolo}</h2>
+                    {titolo}
 
                     <div className="flex-column gap-1">
                         <div className="flex-column gap-2">
@@ -85,7 +95,7 @@ function CardPrenotazioneStorico({ prenotazione, onDisdici, onRecensisci, utente
                 <>
                     <div className="flex-between flex-align-center column-phone reverse">
                         <div className="flex-column gap-05">
-                            <h2 className="color-granato">{prenotazione.titolo}</h2>
+                            {titolo}
                             <p className="color-grey">{prenotazione.dipartimento}</p>
                         </div>
 

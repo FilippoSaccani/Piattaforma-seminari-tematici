@@ -1095,6 +1095,7 @@ def prenotazioni_scuola(scuola, adesso):
 
         risultato.append({
             "id": elemento["id"],
+            "idSeminario": seminario["id"],
             "titolo": seminario["titolo"],
             "dipartimento": seminario["dipartimento"],
             "docente": docente["nome"],
@@ -1166,6 +1167,7 @@ def recupera_prenotazioni_docente(id_docente, adesso):
         
         risultato.append({
             "id": elemento["id"],
+            "idSeminario": seminario["id"],
             "titolo": seminario["titolo"],
             "dipartimento": seminario["dipartimento"],
             "scuola": elemento["scuola"],

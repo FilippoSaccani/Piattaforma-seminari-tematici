@@ -23,7 +23,7 @@ function TabellaResponsive({ colonne, righe, limite = null, testoMostraTutte = "
 
     return (
         <div className="flex-column gap-1">
-            <div className={`${griglia} flex-align-center none-phone`}>
+            <div className={`${griglia} gap-05 flex-align-center none-phone`}>
                 {colonne.map(colonna => (
                     <p key={colonna.titolo} className={`info-value ${colonna.classe ?? ""}`}>
                         {colonna.titolo}
@@ -33,7 +33,7 @@ function TabellaResponsive({ colonne, righe, limite = null, testoMostraTutte = "
 
             <div className="flex-column gap-1">
                 {righeVisibili.map(riga => (
-                    <div key={riga.id} className={`${griglia} border-top flex-align-center`}>
+                    <div key={riga.id} className={`${griglia} gap-05 border-top flex-align-center`}>
                         {colonne.map(colonna => colonna.senzaEtichetta ? (
                             <div key={colonna.titolo} className={`flex-align-center ${colonna.classe ?? ""}`}>
                                 {colonna.valore(riga)}

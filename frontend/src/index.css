@@ -188,6 +188,8 @@ button:disabled {
 
 /*Evidenze*/
 .pointer { cursor: pointer; }
+a { font-size: inherit; font-weight: inherit; }
+.underline-hover:hover { text-decoration: underline; }
 .shadow { box-shadow: 0 1px 3px rgb(128 128 128 / 0.30); }
 
 .shadow-hover { transition: box-shadow 0.2s; }

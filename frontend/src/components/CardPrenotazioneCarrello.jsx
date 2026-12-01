@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import { calcolaOraFine, formattaData } from "../utils/date";
 
@@ -127,7 +128,7 @@ function CardPrenotazioneCarrello({
 
             <div className="flex-align-center flex-between column-phone reverse">
                 <div className="flex-column gap-05">
-                    <h2 className="color-granato">{seminario.titolo}</h2>
+                    <h2 className="color-granato"><Link to={`/dettagli-seminario/${seminario.idSeminario}`} className="underline-hover">{seminario.titolo}</Link></h2>
                     <p className="color-grey">{seminario.dipartimento}</p>
                 </div>
 
